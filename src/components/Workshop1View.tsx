@@ -1567,7 +1567,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 steps={[
                   { text: 'Изучи выходные данные на титульном листе слева', done: true },
                   {
-                    text: 'Исправь неверный год издания в карточке справа (2024 → 2023)',
+                    text: 'Исправь неверный год издания в карточке справа (2019 → 2022)',
                     done: fixedYear,
                   },
                   {

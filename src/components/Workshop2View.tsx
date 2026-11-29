@@ -798,13 +798,7 @@ export const Workshop2View: React.FC<Workshop2ViewProps> = ({
                 <span>Полистать готовый журнал</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={onNextWorkshop}
-              className="min-h-[34px] px-3 rounded-lg text-xs font-bold bg-[#135c75] hover:bg-[#0f485c] text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs cursor-pointer ml-auto"
-            >
-              <span>Трек 03: Медиа →</span>
-            </button>
+
           </div>
           <span
             className={`text-xs font-mono-tabular hidden sm:inline ${

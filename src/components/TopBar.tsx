@@ -90,42 +90,18 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="relative shrink-0 h-16 bg-[#13294b] text-white border-b border-white/15 px-4 sm:px-6 flex items-center justify-between gap-4 z-30">
-      <div className="flex items-center gap-3 min-w-0">
-        {showBackToMain && (
-          <button
-            type="button"
-            onClick={handleGoMain}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 sm:px-3.5 rounded-xl bg-white hover:bg-[#e0f2fe] active:scale-[0.98] text-xs sm:text-sm font-display font-extrabold text-[#13294b] transition-all whitespace-nowrap shrink-0 shadow-sm cursor-pointer"
-            title="Вернуться на главную страницу"
-          >
-            <ArrowLeft className="w-4 h-4 shrink-0 text-[#c41e2e]" />
-            <span>На главную</span>
-          </button>
-        )}
-
-        {/* Dedicated 3D Mode Link accessible from ANY task, workshop, or showcase */}
-        {onGo3DHub && (route.view !== 'hub' || hubMode === '2d') && (
-          <button
-            type="button"
-            onClick={onGo3DHub}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 sm:px-3.5 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#135c75] hover:from-[#0369a1] hover:to-[#0f485c] active:scale-[0.98] text-xs sm:text-sm font-display font-extrabold text-white transition-all whitespace-nowrap shrink-0 shadow-sm cursor-pointer border border-[#7dd3fc]/40"
-            title="Открыть интерактивный 3D-тур по залам Инфополиса"
-          >
-            <Box className="w-4 h-4 shrink-0 text-[#ffd66b]" />
-            <span>3D-тур</span>
-          </button>
-        )}
-
+      <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+        {/* Main Brand Link — always visible, returns home */}
         <button
           type="button"
           onClick={handleGoMain}
-          className={`${showBackToMain ? 'hidden sm:flex' : 'flex'} items-center gap-2 text-left group min-h-[40px] rounded-lg hover:bg-white/8 transition-colors px-1.5 min-w-0 overflow-hidden`}
-          title="Вернуться на главную страницу"
+          className="flex items-center gap-2.5 text-left group min-h-[42px] rounded-xl hover:bg-white/8 transition-colors px-1.5 sm:px-2 min-w-0 overflow-hidden cursor-pointer"
+          title="Вернуться на главную страницу Инфополиса"
         >
           <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#c41e2e] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
             <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </span>
-          <div className="hidden sm:flex flex-col leading-tight min-w-0">
+          <div className="flex flex-col leading-tight min-w-0">
             <span className="font-display font-extrabold text-sm sm:text-base tracking-tight text-white truncate">
               ИНФОПОЛИС БИД · БГИИК
             </span>
@@ -135,22 +111,28 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
         </button>
 
-        {route.view === 'hub' && hubMode === '3d' && (
-          <div className="hidden md:flex items-center gap-2 pl-3 border-l border-white/15 text-xs font-bold text-[#7dd3fc]">
-            <span>3D-тур по Инфополису</span>
-          </div>
-        )}
-
-        {activeWorkshopMeta && (
-          <div className="hidden lg:flex items-center gap-2 pl-3 border-l border-white/15 text-xs sm:text-sm min-w-0">
-            <span className="text-white/75 whitespace-nowrap">{activeWorkshopMeta.shortTitle}</span>
-            <span className="text-white/35">/</span>
-            <span className="font-bold text-[#7dd3fc] truncate">
-              {route.view === 'workshop'
-                ? activeWorkshopMeta.tasks[route.task]?.title ?? ''
-                : 'Готовый результат'}
-            </span>
-          </div>
+        {/* 3D-тур button — placed immediately after the brand */}
+        {onGo3DHub && (
+          route.view === 'hub' && hubMode === '3d' ? (
+            <button
+              type="button"
+              onClick={handleGoMain}
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 sm:px-3.5 rounded-xl bg-white/12 hover:bg-white/20 active:scale-[0.98] text-xs sm:text-sm font-display font-extrabold text-white transition-all whitespace-nowrap shrink-0 shadow-xs cursor-pointer border border-white/20"
+              title="Перейти в режим 2D-карты"
+            >
+              <span>← В 2D-карту</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onGo3DHub}
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 sm:px-3.5 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#135c75] hover:from-[#0369a1] hover:to-[#0f485c] active:scale-[0.98] text-xs sm:text-sm font-display font-extrabold text-white transition-all whitespace-nowrap shrink-0 shadow-sm cursor-pointer border border-[#7dd3fc]/40"
+              title="Открыть интерактивный 3D-тур по залам Инфополиса"
+            >
+              <Box className="w-4 h-4 shrink-0 text-[#ffd66b]" />
+              <span>3D-тур</span>
+            </button>
+          )
         )}
       </div>
 

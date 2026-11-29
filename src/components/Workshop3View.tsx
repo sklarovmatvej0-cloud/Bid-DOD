@@ -504,14 +504,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
               <span>Готовая «Библионочь»</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={onOpenResults}
-            className="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-[#ffd66b] text-[#13294b] hover:bg-[#ffdf85] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs cursor-pointer ml-auto transition-transform active:scale-95"
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Итоги игры →</span>
-          </button>
+
         </div>
 
         <div

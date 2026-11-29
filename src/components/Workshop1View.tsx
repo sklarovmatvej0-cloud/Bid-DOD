@@ -631,13 +631,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
               <span>Посмотреть выставку</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={onNextWorkshop}
-            className="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-[#c41e2e] hover:bg-[#a21725] text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs cursor-pointer ml-auto transition-transform active:scale-95"
-          >
-            <span>Трек 02: Редактор →</span>
-          </button>
+
         </div>
       </div>
 

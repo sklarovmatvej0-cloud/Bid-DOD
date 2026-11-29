@@ -45,7 +45,7 @@ const WORKSHOP_CARDS: Record<
     img: MEDIA.sceneEditorDesk,
     roleBadge: 'Трек 02 · Редактор-издатель',
     summary:
-      'Отбор авторских материалов в номер, вёрстка журнальной полосы по модульной сетке, оформление обложки и предпечатная проверка издания перед типографией.',
+      'Редакторская подготовка авторских материалов, анализ и редактирование текста по стенограмме интервью, модульная вёрстка журнального разворота и выпуск издания.',
   },
   3: {
     img: MEDIA.sceneSmmFestival,
@@ -63,13 +63,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onSwitchTo3D,
 }) => {
   const [selectedProgramId, setSelectedProgramId] = useState<string>(DEPARTMENT_PROGRAMS[0].id);
-
-  const scrollToTracks = () => {
-    const el = document.getElementById('professional-tracks');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
   const activeProgram =
     DEPARTMENT_PROGRAMS.find((p) => p.id === selectedProgramId) ?? DEPARTMENT_PROGRAMS[0];
 
@@ -88,118 +81,128 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   return (
     <div className="h-full overflow-y-auto desk-scroll px-4 sm:px-6 lg:px-8 py-6">
       <div className="max-w-6xl mx-auto space-y-6 animate-card-in">
-        {/* 1. MODERN SBERGRADUATE-STYLE HERO WITH MASCOT («ИНФОПОЛИС БИД») */}
+        {/* 1. CLEAN HOOK-FIRST HERO BANNER («ИНФОПОЛИС БИД») */}
         <section
-          className="relative overflow-hidden rounded-3xl bg-[#091527] text-white px-6 py-7 sm:px-8 sm:py-10 shadow-2xl border border-white/15"
-          style={{ background: 'linear-gradient(135deg, #071324 0%, #0d1e38 55%, #13395c 100%)' }}
+          className="relative overflow-hidden rounded-3xl bg-[#13294b] text-white px-6 py-7 sm:px-8 sm:py-9 shadow-2xl border border-white/15"
+          style={{ background: 'linear-gradient(135deg, #0c1d36 0%, #13294b 55%, #164265 100%)' }}
         >
-          {/* Animated Ambient Background Glows */}
+          {/* Animated Ambient Background Orbs */}
           <div
-            className="pointer-events-none absolute -top-24 -right-16 w-80 h-80 rounded-full bg-[#38bdf8]/25 blur-3xl animate-hero-float"
+            className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#38bdf8]/20 blur-3xl animate-hero-float"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-[#c41e2e]/25 blur-3xl animate-hero-float"
+            className="pointer-events-none absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-[#c41e2e]/20 blur-3xl animate-hero-float"
             style={{ animationDelay: '1.8s' }}
             aria-hidden="true"
           />
 
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left 7 cols: Punchy Copy & CTAs */}
-            <div className="lg:col-span-7 space-y-5">
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#7dd3fc]/30 text-xs sm:text-sm font-extrabold text-[#7dd3fc] tracking-wide">
-                  <Sparkles className="w-4 h-4 shrink-0 text-[#ffd66b]" />
-                  <span>ИНТЕРАКТИВНЫЙ ПРОФ-КВЕСТ · КАФЕДРА БИД</span>
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#7dd3fc]">
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>Кафедра библиотечно-информационной деятельности</span>
                 </div>
-                <h1 className="font-display font-extrabold text-2xl sm:text-4xl lg:text-[38px] leading-tight tracking-tight text-white">
-                  Твой старт в мире медиа, книг и креативных проектов
+                <h1 className="font-display font-extrabold text-2xl sm:text-4xl leading-tight tracking-tight text-white">
+                  Информация управляет миром.{' '}
+                  <span className="text-[#7dd3fc]">А кто управляет информацией?</span>
                 </h1>
               </div>
 
-              <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-xl">
-                Попробуй себя в трёх реальных профессиях кафедры БИД: находи редкие издания в фондах,
-                верстай молодёжный журнал и запускай фестиваль «Библионочь». Решай кейсы,
-                зарабатывай библики и собери своё цифровое портфолио!
+              <p className="text-sm sm:text-base text-white/90 leading-relaxed">
+                Попробуй себя в мире профессий «Инфополис БИД» на реальных рабочих задачах: управляй
+                информационными ресурсами и электронным каталогом, редактируй и верстай новый выпуск
+                журнала, запускай культурный проект и продвигай его в цифровой среде.
               </p>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={scrollToTracks}
-                  className="min-h-[48px] px-6 rounded-2xl bg-[#c41e2e] hover:bg-[#a21725] active:scale-[0.98] text-white font-display font-extrabold text-sm sm:text-base inline-flex items-center gap-2.5 transition-all shadow-lg cursor-pointer"
-                >
-                  <span>Выбрать направление</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
+              {/* Prominent Call-to-Action Block + Primary 3D Tour Button */}
+              <div className="rounded-2xl bg-white/10 border border-[#7dd3fc]/35 p-4 sm:p-5 space-y-3.5">
+                <div className="font-display font-extrabold text-sm sm:text-base text-white leading-snug">
+                  Твоим идеям пора получить профессию — исследуй 3D-залы «Инфополиса БИД» или выбери
+                  проф-трек ниже!
+                </div>
                 {onSwitchTo3D && (
-                  <button
-                    type="button"
-                    onClick={onSwitchTo3D}
-                    className="min-h-[48px] px-5 rounded-2xl bg-white/12 hover:bg-white/20 active:scale-[0.98] text-white font-display font-bold text-sm sm:text-base inline-flex items-center gap-2 transition-all border border-white/20 cursor-pointer shadow-sm"
-                  >
-                    <Box className="w-4 h-4 text-[#ffd66b]" />
-                    <span>3D-тур по Инфополису</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={onSwitchTo3D}
+                      className="min-h-[52px] px-6 rounded-2xl bg-[#c41e2e] hover:brightness-110 active:scale-[0.99] text-white font-display font-extrabold text-sm sm:text-base inline-flex items-center gap-2.5 transition-all shadow-lg"
+                      style={{ background: 'linear-gradient(90deg, #c41e2e 0%, #dc2638 50%, #e11d48 100%)' }}
+                    >
+                      <Box className="w-5 h-5 text-white shrink-0" />
+                      <span>Открыть 3D-тур по Инфополису БИД</span>
+                      <ArrowRight className="w-5 h-5 shrink-0" />
+                    </button>
+                  </div>
                 )}
-              </div>
-
-              {/* Quick stats pills */}
-              <div className="grid grid-cols-3 gap-2.5 pt-2 max-w-lg">
-                <div className="rounded-xl bg-white/8 border border-white/12 px-3 py-2 text-center">
-                  <div className="font-display font-extrabold text-lg sm:text-xl text-[#7dd3fc] font-mono-tabular">
-                    3
-                  </div>
-                  <div className="text-[11px] font-bold text-white/80">проф-трека</div>
-                </div>
-                <div className="rounded-xl bg-white/8 border border-white/12 px-3 py-2 text-center">
-                  <div className="font-display font-extrabold text-lg sm:text-xl text-[#7dd3fc] font-mono-tabular">
-                    12
-                  </div>
-                  <div className="text-[11px] font-bold text-white/80">практических кейсов</div>
-                </div>
-                <div className="rounded-xl bg-white/8 border border-white/12 px-3 py-2 text-center">
-                  <div className="font-display font-extrabold text-lg sm:text-xl text-[#ffd66b] font-mono-tabular">
-                    36
-                  </div>
-                  <div className="text-[11px] font-bold text-white/80">библиков на кону</div>
-                </div>
               </div>
             </div>
 
-            {/* Right 5 cols: Mascot Presentation (SberGraduate style) */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="relative group w-full max-w-[340px] sm:max-w-[380px] flex items-center justify-center">
-                {/* Glow backlight behind mascot */}
-                <div
-                  className="absolute inset-0 bg-gradient-to-tr from-[#0284c7]/40 via-[#c41e2e]/30 to-[#ffd66b]/30 blur-2xl rounded-full scale-90 group-hover:scale-100 transition-transform duration-700 pointer-events-none"
-                  aria-hidden="true"
-                />
-
-                {/* Mascot sticker card */}
-                <div className="relative z-10 w-full aspect-square rounded-3xl overflow-hidden bg-black/60 border-2 border-white/20 p-2 sm:p-3 shadow-2xl backdrop-blur-md flex items-center justify-center animate-hero-float">
+            {/* Right Interactive 3D Preview Card (Enlarged!) + Game Stats */}
+            <div className="lg:col-span-5 space-y-3.5">
+              {onSwitchTo3D && (
+                <button
+                  type="button"
+                  onClick={onSwitchTo3D}
+                  className="group w-full relative rounded-2xl overflow-hidden border-2 border-[#7dd3fc]/55 shadow-2xl text-left block transition-transform hover:-translate-y-0.5"
+                >
                   <img
-                    src={`${import.meta.env.BASE_URL}mascot_bid_bgiik.jpg`}
-                    alt="Маскот Инфополиса БИД · БГИИК"
-                    className="w-full h-full object-contain drop-shadow-2xl rounded-2xl transition-transform duration-500 group-hover:scale-105"
+                    src={MEDIA.studioRoom}
+                    alt="3D-тур по залам Инфополиса БИД"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-56 sm:h-64 object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   />
-                </div>
-
-                {/* Floating Speech Bubble */}
-                <div className="absolute -top-3 sm:-top-4 -left-2 sm:-left-4 z-20 bg-white text-[#13294b] px-3.5 py-1.5 rounded-2xl shadow-xl border border-stone-200 text-xs sm:text-sm font-display font-extrabold flex items-center gap-1.5 animate-bounce-slow">
-                  <span>Привет! Я маскот БИД</span>
-                  <span className="text-base" aria-hidden="true">👋</span>
-                </div>
-
-                {/* Floating Stat Chip */}
-                <div className="absolute -bottom-2 sm:-bottom-3 -right-2 sm:-right-4 z-20 bg-[#13294b]/95 border border-[#7dd3fc]/50 text-white px-3.5 py-2 rounded-2xl shadow-xl flex items-center gap-2 backdrop-blur-md">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-                  <div className="text-left leading-tight">
-                    <div className="text-[10px] uppercase font-bold text-sky-300">Кафедра БИД</div>
-                    <div className="text-xs font-extrabold">36 библиков в игре</div>
+                  <div
+                    className="absolute inset-0"
+                    style={{ background: 'linear-gradient(to top, rgba(13,31,58,0.95) 0%, rgba(13,31,58,0.28) 55%, transparent 100%)' }}
+                  />
+                  <div className="absolute top-3 left-3 px-3 py-1 rounded-xl bg-[#c41e2e] text-white font-mono-tabular text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-md z-10">
+                    <Box className="w-3.5 h-3.5" /> Интерактивный 3D-режим
                   </div>
+
+                  {/* Official BID BGIIK Mascot sticker embedded into 3D banner */}
+                  <div className="absolute right-2 bottom-12 sm:bottom-14 w-28 sm:w-36 pointer-events-none drop-shadow-[0_10px_25px_rgba(0,0,0,0.8)] z-10 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-2 animate-hero-float">
+                    <img
+                      src={`${import.meta.env.BASE_URL}mascot_bid_bgiik.png`}
+                      alt="Маскот Инфополиса БИД"
+                      className="w-full h-auto object-contain"
+                    />
+                  </div>
+                  <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-3 text-white z-10">
+                    <div className="max-w-[72%]">
+                      <div className="font-display font-extrabold text-sm sm:text-base text-[#7dd3fc]">
+                        Виртуальный 3D-мир «Инфополис БИД»
+                      </div>
+                      <div className="text-xs text-white/90 mt-0.5">
+                        Холл · Библиотека · Редакция и типография · Зал «Библионочи»
+                      </div>
+                    </div>
+                    <span className="w-10 h-10 rounded-xl bg-[#0284c7] text-white flex items-center justify-center font-extrabold text-base shrink-0 shadow">
+                      →
+                    </span>
+                  </div>
+                </button>
+              )}
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="rounded-2xl bg-white/10 border border-white/12 px-3 py-2.5 text-center">
+                  <div className="font-display font-extrabold text-xl text-[#7dd3fc] font-mono-tabular">
+                    3
+                  </div>
+                  <div className="text-[11px] font-bold text-white/85">проф-трека</div>
+                </div>
+                <div className="rounded-2xl bg-white/10 border border-white/12 px-3 py-2.5 text-center">
+                  <div className="font-display font-extrabold text-xl text-[#7dd3fc] font-mono-tabular">
+                    12
+                  </div>
+                  <div className="text-[11px] font-bold text-white/85">заданий</div>
+                </div>
+                <div className="rounded-2xl bg-white/10 border border-white/12 px-3 py-2.5 text-center">
+                  <div className="font-display font-extrabold text-xl text-[#7dd3fc] font-mono-tabular">
+                    36
+                  </div>
+                  <div className="text-[11px] font-bold text-white/85">макс. библиков</div>
                 </div>
               </div>
             </div>
@@ -214,11 +217,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <Compass className="w-5 h-5" />
               </div>
               <h2 className="font-display font-extrabold text-base text-[#13294b]">
-                1. Попробуй 3 направления
+                1. Выбери роль и проф-трек
               </h2>
             </div>
             <p className="text-sm text-[#13294b]/75 leading-relaxed">
-              Выбирай любое направление кафедры БИД ниже. В каждом тебя ждут 4 практических задания и реальный результат: книжная выставка об океане, молодёжный журнал или фестиваль «Библионочь».
+              Заходи в 3D-тур или открывай любой из 3 профессиональных треков ниже. В каждом тебя
+              ждут 4 практических кейса и готовый итоговый проект.
             </p>
           </div>
 
@@ -253,17 +257,18 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <Sparkles className="w-5 h-5" />
               </div>
               <h2 className="font-display font-extrabold text-base text-[#13294b]">
-                3. Сформируй портфолио
+                3. Узнай, какая роль тебе ближе
               </h2>
             </div>
             <p className="text-sm text-[#13294b]/75 leading-relaxed">
-              Набери максимум из 36 библиков за 12 заданий. В финале игра покажет твою диаграмму компетенций во всех трёх сферах культуры и медиа и присвоит профессиональный ранг!
+              После прохождения игра покажет диаграмму твоих результатов и подскажет, какое
+              направление или профиль на кафедре БИД подходит именно тебе.
             </p>
           </div>
         </section>
 
         {/* 3. THREE PROFESSIONAL TRACKS TO PLAY */}
-        <div id="professional-tracks" className="flex flex-wrap items-baseline justify-between gap-2 scroll-mt-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2 className="font-display font-extrabold text-xl sm:text-2xl text-[#13294b]">
               Выбери профессиональный трек
@@ -284,7 +289,18 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <span>Открыть 3D-тур</span>
               </button>
             )}
-            
+            {completedTasks > 0 && (
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'results' })}
+                className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#c41e2e] hover:underline whitespace-nowrap"
+              >
+                <BiblikCoin size="sm" />
+                <span>
+                  Посмотреть итоги ({completedTasks} из 12 · {totalBibliks} Б) →
+                </span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -394,7 +410,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       className="min-h-[46px] px-4 rounded-2xl bg-[#e9f7ef] hover:bg-[#d5f0e1] text-[#157a4f] text-xs font-extrabold inline-flex items-center gap-1 whitespace-nowrap"
                     >
                       <CheckCircle2 className="w-4 h-4" />
-                      Готовый проект
+                      Итог
                     </button>
                   )}
                 </div>

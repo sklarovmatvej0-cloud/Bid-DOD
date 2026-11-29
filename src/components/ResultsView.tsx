@@ -4,6 +4,7 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  Gift,
   Home,
   RotateCcw,
   Sparkles,
@@ -236,6 +237,132 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           </div>
         </section>
 
+        {/* Prize Exchange Booth Card («Заработай библики — обменяй на приз!») */}
+        {(() => {
+          const prizeTiers = [
+            {
+              id: 'bronze',
+              minBibliks: 10,
+              label: 'Бронзовый приз',
+              reward: 'Фирменная закладка или наклейка кафедры БИД',
+              accent: '#b45309',
+              bg: '#fefce8',
+            },
+            {
+              id: 'silver',
+              minBibliks: 20,
+              label: 'Серебряный приз',
+              reward: 'Мини-стикерпак или значок «Инфополис БИД»',
+              accent: '#0369a1',
+              bg: '#f0f9ff',
+            },
+            {
+              id: 'gold',
+              minBibliks: 30,
+              label: 'Золотой приз',
+              reward: 'Главный фирменный сувенир кафедры БИД · БГИИК',
+              accent: '#157a4f',
+              bg: '#ecfdf5',
+            },
+          ];
+          const unlockedTier =
+            [...prizeTiers].reverse().find((t) => totalBibliks >= t.minBibliks) ?? null;
+          const nextTier = prizeTiers.find((t) => totalBibliks < t.minBibliks) ?? null;
+
+          return (
+            <section className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-[#0284c7]/25 shadow-md space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-[#c41e2e] text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <Gift className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#c41e2e]">
+                      Обмен библиков на стенде кафедры БИД
+                    </div>
+                    <h2 className="font-display font-extrabold text-lg sm:text-xl text-[#13294b]">
+                      Твой купон на приз
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="inline-flex items-center gap-2.5 rounded-2xl bg-[#f0f7ff] border border-[#0284c7]/30 px-4 py-2">
+                  <BiblikCoin size="sm" />
+                  <span className="font-mono-tabular font-extrabold text-base text-[#13294b]">
+                    {totalBibliks} / 36 Б
+                  </span>
+                  <span className="text-xs font-bold text-[#135c75]">
+                    {unlockedTier
+                      ? `· ${unlockedTier.label} открыт!`
+                      : `· до первого приза ещё ${10 - totalBibliks} Б`}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                {prizeTiers.map((tier) => {
+                  const unlocked = totalBibliks >= tier.minBibliks;
+                  return (
+                    <div
+                      key={tier.id}
+                      className={`rounded-2xl p-4 border-2 flex flex-col justify-between gap-2 transition-all ${
+                        unlocked
+                          ? 'border-[#16a34a]/45 shadow-xs'
+                          : 'bg-[#f6f8fc] border-dashed border-[#13294b]/15 opacity-80'
+                      }`}
+                      style={unlocked ? { backgroundColor: tier.bg } : undefined}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className="font-display font-extrabold text-sm"
+                          style={{ color: unlocked ? tier.accent : '#13294b' }}
+                        >
+                          {tier.label}
+                        </span>
+                        <span
+                          className={`font-mono-tabular text-xs font-extrabold px-2 py-0.5 rounded-lg ${
+                            unlocked
+                              ? 'bg-[#157a4f] text-white'
+                              : 'bg-white text-[#13294b]/70 border border-[#13294b]/10'
+                          }`}
+                        >
+                          от {tier.minBibliks} Б
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#13294b]/85 leading-snug">{tier.reward}</p>
+                      <div
+                        className={`text-[11px] font-extrabold ${
+                          unlocked ? 'text-[#157a4f]' : 'text-[#13294b]/55'
+                        }`}
+                      >
+                        {unlocked
+                          ? '✓ Доступно к получению'
+                          : `Не хватает ${tier.minBibliks - totalBibliks} Б`}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-2xl bg-[#13294b] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                <div className="flex items-center gap-2.5">
+                  <Sparkles className="w-4 h-4 text-[#ffd66b] shrink-0" />
+                  <span>
+                    {unlockedTier
+                      ? 'Покажи этот экран преподавателю или волонтёру кафедры БИД, чтобы обменять библики на приз!'
+                      : 'Выполни несколько заданий в мастерских и набери от 10 библиков, чтобы получить первый приз на стенде кафедры!'}
+                  </span>
+                </div>
+                {nextTier && (
+                  <span className="font-mono-tabular text-xs font-extrabold text-[#ffd66b] whitespace-nowrap">
+                    До «{nextTier.label}»: +{nextTier.minBibliks - totalBibliks} Б
+                  </span>
+                )}
+              </div>
+            </section>
+          );
+        })()}
+
         {/* Breakdown Across 3 Tracks */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {workshopStats.map(({ ws, done, bibliks }) => {
@@ -310,78 +437,127 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
 
         {/* Collectible Mascot Stickers Section */}
         <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#13294b]/12 shadow-md space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-xs font-extrabold uppercase tracking-wider text-[#c41e2e]">
-                Коллекция достижений · Маскот кафедры БИД
+          {(() => {
+          const stickerPack = [
+            {
+              title: 'Я не душню, я уточняю источник',
+              hint: 'Выполни 1-е задание Трека 01 или 02',
+              unlocked: Boolean(save.w1[0]?.completed || save.w2[0]?.completed),
+              img: STICKERS.sourceCheck,
+            },
+            {
+              title: 'Не трогай, я систематизирую',
+              hint: 'Выполни «Расстановку фонда» (Трек 01)',
+              unlocked: Boolean(save.w1[1]?.completed),
+              img: STICKERS.systematize,
+            },
+            {
+              title: 'У меня всё по ГОСТу',
+              hint: 'Выполни «Сверку каталога» (Трек 01)',
+              unlocked: Boolean(save.w1[2]?.completed),
+              img: STICKERS.gost,
+            },
+            {
+              title: 'Я в ресурсе. Информационном',
+              hint: 'Собери «Виртуальную выставку» (Трек 01)',
+              unlocked: Boolean(save.w1[3]?.completed),
+              img: STICKERS.inResource,
+            },
+            {
+              title: 'Не форматируй меня под себя',
+              hint: 'Собери «Вёрстку полосы» (Трек 02)',
+              unlocked: Boolean(save.w2[1]?.completed),
+              img: STICKERS.noFormat,
+            },
+            {
+              title: 'Я не придираюсь. Я редактирую',
+              hint: 'Заверши «Обложку» и «Проверку» (Трек 02)',
+              unlocked: Boolean(save.w2[2]?.completed || save.w2[3]?.completed),
+              img: STICKERS.editing,
+            },
+            {
+              title: 'Тихо! Я генерирую идеи',
+              hint: 'Выполни «Концепцию и афишу» (Трек 03)',
+              unlocked: Boolean(save.w3[0]?.completed),
+              img: STICKERS.ideasFull,
+            },
+            {
+              title: 'У нас есть идея',
+              hint: 'Распредели грант на площадки (Трек 03)',
+              unlocked: Boolean(save.w3[1]?.completed),
+              img: STICKERS.teamIdea,
+            },
+            {
+              title: 'Сейчас будет контент',
+              hint: 'Сделай «Анонс в соцсетях» (Трек 03)',
+              unlocked: Boolean(save.w3[2]?.completed),
+              img: STICKERS.content,
+            },
+            {
+              title: 'Мой вайб: интеллектуальный',
+              hint: 'Ответь гостям «Библионочи» (Трек 03)',
+              unlocked: Boolean(save.w3[3]?.completed),
+              img: STICKERS.vibe,
+            },
+            {
+              title: 'БИД · БГИИК (Супер-стикер)',
+              hint: 'Выполни все 12 заданий игры',
+              unlocked: completedTasks === 12,
+              img: STICKERS.heroBid,
+            },
+          ];
+          const unlockedCount = stickerPack.filter((s) => s.unlocked).length;
+          return (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-[#c41e2e]">
+                    Коллекция достижений · Маскот кафедры БИД
+                  </div>
+                  <h2 className="font-display font-extrabold text-lg sm:text-xl text-[#13294b]">
+                    Коллекция стикеров «Инфополис БИД»
+                  </h2>
+                </div>
+                <span className="text-xs font-bold text-[#135c75] bg-[#f0f7ff] px-3 py-1.5 rounded-xl border border-[#0284c7]/20">
+                  Открыто: {unlockedCount} из {stickerPack.length}
+                </span>
               </div>
-              <h2 className="font-display font-extrabold text-lg sm:text-xl text-[#13294b]">
-                Стикерпак «Инфополис БИД»
-              </h2>
-            </div>
-            <span className="text-xs font-bold text-[#135c75] bg-[#f0f7ff] px-3 py-1.5 rounded-xl border border-[#0284c7]/20">
-              Открыто:{' '}
-              {workshopStats.filter((s) => s.done === 4).length + (completedTasks === 12 ? 1 : 0)} из 4
-            </span>
-          </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              {
-                title: 'Это база. Данных',
-                hint: 'Пройди все 4 задания Трека 01',
-                unlocked: workshopStats[0].done === 4,
-                img: STICKERS.database,
-              },
-              {
-                title: 'Я не придираюсь. Я редактирую',
-                hint: 'Пройди все 4 задания Трека 02',
-                unlocked: workshopStats[1].done === 4,
-                img: STICKERS.editing,
-              },
-              {
-                title: 'Сейчас будет контент',
-                hint: 'Пройди все 4 задания Трека 03',
-                unlocked: workshopStats[2].done === 4,
-                img: STICKERS.content,
-              },
-              {
-                title: 'БИД · БГИИК (Супер-стикер)',
-                hint: 'Выполни все 12 заданий игры',
-                unlocked: completedTasks === 12,
-                img: STICKERS.heroBid,
-              },
-            ].map((st) => (
-              <div
-                key={st.title}
-                className={`rounded-2xl p-4 border-2 flex flex-col items-center text-center gap-2.5 transition-all ${
-                  st.unlocked
-                    ? 'bg-[#f0f7ff] border-[#0284c7]/40 shadow-sm'
-                    : 'bg-[#f6f8fc] border-dashed border-[#13294b]/15 opacity-75'
-                }`}
-              >
-                <div className="w-24 h-24 flex items-center justify-center">
-                  <img
-                    src={st.img}
-                    alt={st.title}
-                    className={`w-full h-full object-contain transition-all ${
-                      st.unlocked ? 'drop-shadow-md' : 'grayscale opacity-45'
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {stickerPack.map((st) => (
+                  <div
+                    key={st.title}
+                    className={`rounded-2xl p-4 border-2 flex flex-col items-center text-center gap-2.5 transition-all ${
+                      st.unlocked
+                        ? 'bg-[#f0f7ff] border-[#0284c7]/40 shadow-sm'
+                        : 'bg-[#f6f8fc] border-dashed border-[#13294b]/15 opacity-80'
                     }`}
-                  />
-                </div>
-                <div className="font-display font-extrabold text-xs sm:text-sm text-[#13294b] leading-snug">
-                  {st.title}
-                </div>
-                <div
-                  className={`text-[11px] font-bold ${
-                    st.unlocked ? 'text-[#157a4f]' : 'text-[#13294b]/55'
-                  }`}
-                >
-                  {st.unlocked ? '✓ Стикер открыт' : st.hint}
-                </div>
+                  >
+                    <div className="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+                      <img
+                        src={st.img}
+                        alt={st.title}
+                        className={`w-full h-full object-contain transition-all ${
+                          st.unlocked ? 'drop-shadow-md' : 'grayscale opacity-45'
+                        }`}
+                      />
+                    </div>
+                    <div className="font-display font-extrabold text-xs sm:text-sm text-[#13294b] leading-snug">
+                      {st.title}
+                    </div>
+                    <div
+                      className={`text-[11px] font-bold ${
+                        st.unlocked ? 'text-[#157a4f]' : 'text-[#13294b]/55'
+                      }`}
+                    >
+                      {st.unlocked ? '✓ Стикер открыт' : st.hint}
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          );
+        })()}
         </section>
 
         {/* Recommended Profile Card */}

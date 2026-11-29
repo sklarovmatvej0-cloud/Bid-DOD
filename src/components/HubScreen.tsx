@@ -45,7 +45,7 @@ const WORKSHOP_CARDS: Record<
     img: MEDIA.sceneEditorDesk,
     roleBadge: 'Трек 02 · Редактор-издатель',
     summary:
-      'Редакторская подготовка авторских материалов, анализ и редактирование текста по стенограмме интервью, модульная вёрстка журнального разворота и выпуск издания.',
+      'Отбор авторских материалов в номер, вёрстка журнальной полосы по модульной сетке, оформление обложки и предпечатная проверка издания перед типографией.',
   },
   3: {
     img: MEDIA.sceneSmmFestival,
@@ -112,8 +112,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">
                 Попробуй себя в мире профессий «Инфополис БИД» на реальных рабочих задачах: управляй
-                информационными ресурсами и электронным каталогом, редактируй и верстай новый выпуск
-                журнала, запускай культурный проект и продвигай его в цифровой среде.
+                информационными ресурсами и электронным каталогом, отбирай материалы, верстай и
+                готовь к печати новый выпуск журнала, запускай культурный проект и продвигай его в
+                цифровой среде.
               </p>
 
               {/* Prominent Call-to-Action Block + Primary 3D Tour Button */}
@@ -131,7 +132,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       style={{ background: 'linear-gradient(90deg, #c41e2e 0%, #dc2638 50%, #e11d48 100%)' }}
                     >
                       <Box className="w-5 h-5 text-white shrink-0" />
-                      <span>Открыть 3D-тур по Инфополису БИД</span>
+                      <span>Исследовать 3D-залы Инфополиса</span>
                       <ArrowRight className="w-5 h-5 shrink-0" />
                     </button>
                   </div>
@@ -139,7 +140,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               </div>
             </div>
 
-            {/* Right Interactive 3D Preview Card (Enlarged!) + Game Stats */}
+            {/* Right Interactive 3D Preview Card + Game Stats */}
             <div className="lg:col-span-5 space-y-3.5">
               {onSwitchTo3D && (
                 <button
@@ -149,7 +150,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 >
                   <img
                     src={MEDIA.studioRoom}
-                    alt="3D-тур по залам Инфополиса БИД"
+                    alt="3D-залы Инфополиса БИД"
                     referrerPolicy="no-referrer"
                     className="w-full h-56 sm:h-64 object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   />
@@ -158,15 +159,15 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     style={{ background: 'linear-gradient(to top, rgba(13,31,58,0.95) 0%, rgba(13,31,58,0.28) 55%, transparent 100%)' }}
                   />
                   <div className="absolute top-3 left-3 px-3 py-1 rounded-xl bg-[#c41e2e] text-white font-mono-tabular text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-md">
-                    <Box className="w-3.5 h-3.5" /> Интерактивный 3D-режим
+                    <Box className="w-3.5 h-3.5" /> 3D-прогулка по залам
                   </div>
                   <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-3 text-white">
                     <div>
                       <div className="font-display font-extrabold text-sm sm:text-base text-[#7dd3fc]">
-                        Виртуальный 3D-мир «Инфополис БИД»
+                        3D-мир «Инфополис БИД»
                       </div>
                       <div className="text-xs text-white/90 mt-0.5">
-                        Холл · Библиотека · Редакция и типография · Зал «Библионочи»
+                        Гуляй по трём залам, подходи к станциям и выполняй 12 заданий
                       </div>
                     </div>
                     <span className="w-10 h-10 rounded-xl bg-[#0284c7] text-white flex items-center justify-center font-extrabold text-base shrink-0 shadow">
@@ -248,12 +249,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <Sparkles className="w-5 h-5" />
               </div>
               <h2 className="font-display font-extrabold text-base text-[#13294b]">
-                3. Узнай, какая роль тебе ближе
+                3. Узнай свою роль и забери приз
               </h2>
             </div>
             <p className="text-sm text-[#13294b]/75 leading-relaxed">
-              После прохождения игра покажет диаграмму твоих результатов и подскажет, какое
-              направление или профиль на кафедре БИД подходит именно тебе.
+              В финале игра покажет, какая профессия кафедры БИД тебе ближе, а накопленные библики
+              можно обменять на приз на стенде кафедры!
             </p>
           </div>
         </section>
@@ -401,7 +402,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       className="min-h-[46px] px-4 rounded-2xl bg-[#e9f7ef] hover:bg-[#d5f0e1] text-[#157a4f] text-xs font-extrabold inline-flex items-center gap-1 whitespace-nowrap"
                     >
                       <CheckCircle2 className="w-4 h-4" />
-                      Итог
+                      Готовый проект
                     </button>
                   )}
                 </div>

@@ -65,7 +65,7 @@ function buildMagazineSpreadCanvas(pageIdx: number, headline: string): HTMLCanva
 
     ctx.fillStyle = '#13294b';
     ctx.font = '700 22px Manrope, sans-serif';
-    ctx.fillText('14 · За кулисами фестиваля', 42, 304);
+    ctx.fillText('14 · Советы второкурсников', 42, 304);
     ctx.fillStyle = '#64748b';
     ctx.font = '600 17px Manrope, sans-serif';
     ctx.fillText('Илья Родин · Фото: Анна Лебедева', 42, 336);
@@ -86,7 +86,7 @@ function buildMagazineSpreadCanvas(pageIdx: number, headline: string): HTMLCanva
     // Page 8 main article
     ctx.fillStyle = '#c41e2e';
     ctx.font = '800 18px Manrope, sans-serif';
-    ctx.fillText('МАСТЕРСКАЯ · СТР. 8', 40, 58);
+    ctx.fillText('ТЕМА НОМЕРА · СТР. 8', 40, 58);
     ctx.fillStyle = '#13294b';
     ctx.font = '800 24px Unbounded, Manrope, sans-serif';
     ctx.fillText(headline.slice(0, 22), 40, 106);
@@ -108,7 +108,7 @@ function buildMagazineSpreadCanvas(pageIdx: number, headline: string): HTMLCanva
     ctx.font = '600 16px Manrope, sans-serif';
     ctx.fillText('Фото: Алексей Климов', 418, 412);
   } else {
-    // Page 14 festival reportage
+    // Page 14 print workshop reportage
     ctx.fillStyle = '#13294b';
     ctx.fillRect(40, 54, 306, 326);
     for (let i = 0; i < 5; i++) {
@@ -123,11 +123,11 @@ function buildMagazineSpreadCanvas(pageIdx: number, headline: string): HTMLCanva
 
     ctx.fillStyle = '#135c75';
     ctx.font = '800 18px Manrope, sans-serif';
-    ctx.fillText('ФОТОРЕПОРТАЖ · СТР. 14', 418, 64);
+    ctx.fillText('СТУДЕНЧЕСТВО · СТР. 14', 418, 64);
     ctx.fillStyle = '#13294b';
-    ctx.font = '800 28px Unbounded, Manrope, sans-serif';
-    ctx.fillText('За кулисами', 418, 114);
-    ctx.fillText('фестиваля', 418, 148);
+    ctx.font = '800 26px Unbounded, Manrope, sans-serif';
+    ctx.fillText('Первая сессия', 418, 114);
+    ctx.fillText('и жизнь в вузе', 418, 148);
     ctx.fillStyle = '#334155';
     for (let i = 0; i < 8; i++) {
       ctx.fillRect(418, 188 + i * 26, i === 7 ? 170 : 296, 12);

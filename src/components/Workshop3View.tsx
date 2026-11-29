@@ -7,7 +7,6 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
-  Clock,
   Flame,
   Heart,
   MapPin,
@@ -32,7 +31,6 @@ import { soundEngine } from '../game/sound';
 import { MissionBanner } from './MissionBanner';
 import { ProjectShowcase3D } from './ProjectShowcase3D';
 import { AnimatedNumber } from './VisualEffects';
-import { WorkshopStepper } from './WorkshopStepper';
 
 interface Workshop3ViewProps {
   taskIdx: number;
@@ -59,8 +57,8 @@ const ZONE_IMAGES: Record<string, string> = {
 };
 
 const SMM_VISUAL_PREVIEWS: Record<string, string> = {
+  photo: MEDIA.w3SmmEmptyHall,
   best: MEDIA.w3SmmCards,
-  wall: MEDIA.w3SmmTextwall,
 };
 
 export const Workshop3View: React.FC<Workshop3ViewProps> = ({
@@ -148,11 +146,15 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
       if (!chosen?.isBest) {
         onRecordMistake(0);
         setConceptStepIdx(i);
-        onShowError('Афишу можно сделать ярче!', chosen?.feedback ?? 'Сверься с данными опроса аудитории.');
+        onShowError(
+          'Афишу можно сделать ярче!',
+          chosen?.feedback ?? 'Сверься с данными опроса аудитории.'
+        );
         return;
       }
     }
 
+    soundEngine.playStampThud();
     onCompleteTask(
       0,
       {
@@ -164,7 +166,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
         nextActionLabel: 'Распределить грант по площадкам (шаг 2)',
         onNext: 'next_task',
       },
-      { festivalName: 'Библионочь: квиз, книги и мастер-классы' }
+      { festivalName: 'Библионочь: квиз, профессии и живое общение' }
     );
   };
 
@@ -194,6 +196,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
       return;
     }
 
+    soundEngine.playStampThud();
     onCompleteTask(1, {
       success: true,
       title: `Грант библиотеки распределён! Использовано ${budgetMetrics.cost} из 300 тыс. ₽`,
@@ -215,7 +218,8 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
         setSmmStepIdx(i);
         onShowError(
           `Игровой прогноз регистраций сейчас: ${smmMetrics.regs} (цель: 400)`,
-          chosen?.feedback ?? 'Доработай этот блок поста слева и следи за игровым прогнозом регистраций на экране смартфона.'
+          chosen?.feedback ??
+            'Доработай этот блок поста слева и следи за игровым прогнозом регистраций на экране смартфона.'
         );
         return;
       }
@@ -244,16 +248,16 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
     soundEngine.playSuccessChime();
     setChatWarning(null);
     const reactions: Record<string, string> = {
-      cm1: 'Ольга ответила ❤️: «Спасибо за быстрый ответ! Обязательно придём с семьёй к 18:30!»',
-      cm2: 'Алина ответила 👍: «Здорово, что прислушались! Обязательно придём на следующую акцию!»',
-      cm3: 'Кира ответила 🤩: «Конечно, делитесь фото! Спасибо за такой тёплый вечер!»',
-      cm4: 'Подписчики отметили 👍: «Спасибо за разъяснение — здорово, что вход бесплатный!»',
+      cm1: 'Ольга ответила: «Спасибо за быстрый ответ! Обязательно придём с семьёй к 18:30!»',
+      cm2: 'Алина ответила: «Здорово, что прислушались! Обязательно придём на следующую акцию!»',
+      cm3: 'Кира ответила: «Конечно, делитесь фото! Спасибо за такой тёплый вечер!»',
+      cm4: 'Подписчики отметили: «Спасибо за разъяснение — здорово, что вход бесплатный!»',
     };
     const nextResolved = {
       ...resolvedChats,
       [currentComment.id]: {
         reply: opt.label,
-        guestReaction: reactions[currentComment.id] ?? 'Читатель доволен ответом! ❤️',
+        guestReaction: reactions[currentComment.id] ?? 'Читатель доволен ответом!',
       },
     };
     setResolvedChats(nextResolved);
@@ -282,11 +286,11 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
     const hints = [
       {
         title: 'Подсказка · Шаг 1',
-        body: 'По опросу 76% хотят живое общение и интерактивы: выбери формат «Вечерняя акция «Библионочь»», название «Библионочь: квиз, книги и мастер-классы» и партнёров «Студенческий книжный клуб + локальный книжный магазин».',
+        body: 'По опросу 76% хотят живое общение и интерактивы: выбери формат «Вечерняя акция «Библионочь»», название «Библионочь: квиз, профессии и живое общение» и партнёров «Студенческий книжный клуб + локальный книжный магазин».',
       },
       {
         title: 'Подсказка · Шаг 2',
-        body: 'Распредели грант библиотеки 300 тыс. ₽ сбалансированно: 1) Книжный квиз и встреча с автором (120 тыс.), 2) Фотозона, открытки и буккроссинг (105 тыс.), 3) Волонтёры, указатели и книжные призы (65 тыс.). Итого 290 тыс. ₽.',
+        body: 'Распредели грант библиотеки 300 тыс. ₽ сбалансированно: 1) Квиз о творческих профессиях и встреча с выпускниками (120 тыс.), 2) Фотозона, открытый разговор со студентами и буккроссинг (105 тыс.), 3) Волонтёры, указатели и книжные призы (65 тыс.). Итого 290 тыс. ₽.',
       },
       {
         title: 'Подсказка · Шаг 3',
@@ -303,20 +307,20 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
   /* ================= SHOWCASE: LAUNCHED FESTIVAL ================= */
   if (isShowcase) {
     return (
-      <div className="h-full overflow-y-auto desk-scroll px-4 sm:px-6 lg:px-8 py-6">
+      <div className="h-full overflow-y-auto desk-scroll px-4 sm:px-6 lg:px-8 py-6 bg-[#0b1626] text-white">
         <div className="max-w-5xl mx-auto space-y-6 animate-card-in">
-          <div className="rounded-3xl overflow-hidden bg-[#13294b] text-white shadow-2xl">
+          <div className="rounded-2xl overflow-hidden bg-[#13294b] text-white border border-white/12 shadow-2xl">
             <div className="relative h-64 sm:h-72">
               <img
                 src={MEDIA.sceneSmmFestival}
-                alt="Запущенный фестиваль БиблиоРитм"
+                alt="Запущенный фестиваль Библионочь"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#13294b] via-[#13294b]/40 to-transparent" />
               <div className="absolute bottom-5 left-6 right-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <div className="text-xs font-extrabold uppercase tracking-widest text-[#7dd3fc]">
+                  <div className="text-xs font-semibold text-sky-300">
                     Готовый результат · Проф-трек 03
                   </div>
                   <h1 className="font-display font-extrabold text-2xl sm:text-4xl mt-1">
@@ -327,17 +331,17 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectTask(0)}
-                    className="min-h-[42px] px-4 rounded-xl bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-bold"
+                    className="min-h-[42px] px-4 rounded-xl bg-white/12 hover:bg-white/22 text-xs sm:text-sm font-semibold"
                   >
                     К заданиям
                   </button>
                   <button
                     type="button"
                     onClick={onOpenResults}
-                    className="min-h-[42px] px-5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-sm"
+                    className="min-h-[42px] px-5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2"
                   >
                     <Award className="w-4 h-4" />
-                    Мои итоги и профиль
+                    <span>Мои итоги и купон на приз</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -349,35 +353,45 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
             </div>
 
             <div className="p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="rounded-2xl bg-white/10 p-4 space-y-2">
+              <div className="rounded-xl bg-white/8 border border-white/10 p-4 space-y-2">
                 <img
                   src={MEDIA.sceneFestivalStage}
                   alt="Главный зал"
                   referrerPolicy="no-referrer"
-                  className="w-full aspect-[4/3] object-cover rounded-xl"
+                  className="w-full aspect-[4/3] object-cover rounded-lg"
                 />
-                <div className="font-display font-bold text-sm text-[#7dd3fc]">Главный зал</div>
-                <p className="text-xs text-white/80">Книжный квиз с ведущим и творческая встреча с автором</p>
+                <div className="font-display font-bold text-sm text-sky-300">Главный зал</div>
+                <p className="text-xs text-white/80">
+                  Квиз о творческих профессиях и встреча с выпускниками
+                </p>
               </div>
-              <div className="rounded-2xl bg-white/10 p-4 space-y-2">
+              <div className="rounded-xl bg-white/8 border border-white/10 p-4 space-y-2">
                 <img
                   src={MEDIA.sceneFestivalComics}
                   alt="Интерактивные зоны"
                   referrerPolicy="no-referrer"
-                  className="w-full aspect-[4/3] object-cover rounded-xl"
+                  className="w-full aspect-[4/3] object-cover rounded-lg"
                 />
-                <div className="font-display font-bold text-sm text-[#7dd3fc]">Интерактивные зоны</div>
-                <p className="text-xs text-white/80">Фотозона, мастер-класс по открыткам и буккроссинг</p>
+                <div className="font-display font-bold text-sm text-sky-300">
+                  Интерактивные зоны
+                </div>
+                <p className="text-xs text-white/80">
+                  Фотозона, открытый разговор со студентами и буккроссинг
+                </p>
               </div>
-              <div className="rounded-2xl bg-white/10 p-4 space-y-2">
+              <div className="rounded-xl bg-white/8 border border-white/10 p-4 space-y-2">
                 <img
                   src={MEDIA.w3SmmCards}
                   alt="Анонс Библионочи в соцсетях"
                   referrerPolicy="no-referrer"
-                  className="w-full aspect-[4/3] object-cover rounded-xl"
+                  className="w-full aspect-[4/3] object-cover rounded-lg"
                 />
-                <div className="font-display font-bold text-sm text-[#7dd3fc]">450+ регистраций</div>
-                <p className="text-xs text-white/80">Понятный анонс и доброжелательные ответы читателям</p>
+                <div className="font-display font-bold text-sm text-sky-300">
+                  450+ регистраций
+                </div>
+                <p className="text-xs text-white/80">
+                  Понятный анонс и доброжелательные ответы читателям
+                </p>
               </div>
             </div>
           </div>
@@ -388,12 +402,12 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
 
   /* ================= ACTIVE TASKS ================= */
   const allDone = progress.every((p) => p.completed);
+  const doneCount = progress.filter((p) => p.completed).length;
   const pickedFormat = CONCEPT_STEPS[0].options.find((o) => o.id === conceptPicks.format);
   const pickedName = CONCEPT_STEPS[1].options.find((o) => o.id === conceptPicks.name);
   const pickedPartner = CONCEPT_STEPS[2].options.find((o) => o.id === conceptPicks.partner);
 
   const activeHook = SMM_CONSTRUCTOR_STEPS[0].options.find((o) => o.id === smmPicks.hook);
-  const activeVisual = SMM_CONSTRUCTOR_STEPS[1].options.find((o) => o.id === smmPicks.visual);
   const activeCta = SMM_CONSTRUCTOR_STEPS[2].options.find((o) => o.id === smmPicks.cta);
   const activeTiming = SMM_CONSTRUCTOR_STEPS[3].options.find((o) => o.id === smmPicks.timing);
 
@@ -401,10 +415,26 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
   const activeSmmStep = SMM_CONSTRUCTOR_STEPS[smmStepIdx] ?? SMM_CONSTRUCTOR_STEPS[0];
   const activeZone = EVENT_BUDGET_STEPS[activeZoneIdx] ?? EVENT_BUDGET_STEPS[0];
 
+  const isBlueprintDark = taskIdx === 1;
+  const stageBgClass =
+    taskIdx === 1
+      ? 'bg-[#0c1829] text-white'
+      : taskIdx === 0
+        ? 'bg-[#eceae4] text-[#13294b]'
+        : taskIdx === 2
+          ? 'bg-[#f1f4f8] text-[#13294b]'
+          : 'bg-[#edf1f6] text-[#13294b]';
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      {/* Compact Stepper */}
-      <div className="shrink-0 bg-white border-b border-[#13294b]/10 px-4 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto">
+      {/* Single Clean Step Navigation Bar */}
+      <div
+        className={`shrink-0 border-b px-4 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto ${
+          isBlueprintDark
+            ? 'bg-[#091321] border-white/10 text-white'
+            : 'bg-white border-slate-200/90 text-[#13294b]'
+        }`}
+      >
         <div className="flex items-center gap-1.5">
           {wsMeta.tasks.map((t, idx) => {
             const done = progress[idx].completed;
@@ -414,15 +444,25 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                 key={t.title}
                 type="button"
                 onClick={() => onSelectTask(idx)}
-                className={`min-h-[36px] px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[#13294b] text-white shadow-xs'
+                    ? isBlueprintDark
+                      ? 'bg-sky-600 text-white'
+                      : 'bg-[#13294b] text-white'
                     : done
-                      ? 'bg-[#e9f7ef] text-[#157a4f]'
-                      : 'bg-[#f2f5fa] text-[#13294b]/75 hover:bg-[#e5ebf6]'
+                      ? isBlueprintDark
+                        ? 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'
+                        : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100/80'
+                      : isBlueprintDark
+                        ? 'bg-white/6 text-slate-300 hover:bg-white/12'
+                        : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200/70'
                 }`}
               >
-                {done ? <Check className="w-3.5 h-3.5" /> : <span className="font-mono-tabular">{idx + 1}.</span>}
+                {done ? (
+                  <Check className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <span className="font-mono-tabular opacity-80">{idx + 1}.</span>
+                )}
                 <span>{t.title}</span>
               </button>
             );
@@ -431,40 +471,52 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
             <button
               type="button"
               onClick={onOpenShowcase}
-              className="min-h-[36px] px-3.5 rounded-xl bg-[#e0f2fe] text-[#0369a1] text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[36px] px-3.5 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:bg-sky-200/80"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              Готовая «Библионочь»
+              <span>Готовая «Библионочь»</span>
             </button>
           )}
         </div>
+
+        <div
+          className={`hidden md:flex items-center gap-2 text-xs font-mono-tabular shrink-0 ${
+            isBlueprintDark ? 'text-slate-400' : 'text-slate-500'
+          }`}
+        >
+          <span>{wsMeta.title}</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {doneCount} / {wsMeta.tasks.length}
+          </span>
+        </div>
       </div>
 
-      {/* Main Game Stage */}
-      <div className="flex-1 min-h-0 overflow-y-auto desk-scroll px-4 sm:px-6 py-4">
-        <div className="max-w-6xl mx-auto space-y-4 animate-card-in" key={`w3-t${taskIdx}`}>
-          <WorkshopStepper
-            trackTitle={WORKSHOPS[2].title}
-            taskTitles={WORKSHOPS[2].tasks.map((t) => t.title)}
-            activeIdx={taskIdx}
-            progress={progress}
-            accentColor="#13294b"
-            onSelectTask={onSelectTask}
-          />
-
-          {/* ============ TASK 0: AUDIENCE INSIGHTS + INTERACTIVE EVENT POSTER & TICKET STUDIO ============ */}
+      {/* Main Specialist Workstation Stage */}
+      <div className={`flex-1 min-h-0 overflow-y-auto desk-scroll px-4 sm:px-6 py-4 ${stageBgClass}`}>
+        <div className="max-w-[1280px] mx-auto space-y-4 animate-card-in" key={`w3-t${taskIdx}`}>
+          {/* ============ TASK 0: AUDIENCE INSIGHTS + CITY LIGHTBOX POSTER STUDIO ============ */}
           {taskIdx === 0 && (
             <>
               <MissionBanner
                 image={MEDIA.sceneSmmFestival}
                 imageAlt="Планирование культурного проекта в отделе креативного менеджмента"
                 stepLabel="Проф-трек 03 · Креативный менеджер · Шаг 1 из 4"
-                title="Концепция проекта: собери интерактивную афишу и программу «Библионочи»"
-                goal="Библиотека готовит главное культурное событие весны — вечернюю акцию «Библионочь» для молодёжи и жителей города. Твоя роль — креативный менеджер: изучи аналитику опроса читателей и настрой 3 ключевых блока на интерактивной городской афише справа (формат программы, название события и профильных партнёров)."
+                title="Концепция проекта: собери городскую афишу и программу «Библионочи»"
+                goal="Изучи данные опроса читателей и настрой 3 ключевых блока на городском лайтбоксе справа: формат программы, название события и профильных партнёров."
                 steps={[
-                  { text: 'Изучи данные опроса читателей и выбери формат акции', done: Boolean(conceptPicks.format) },
-                  { text: 'Подбери название для главной афиши и электронного билета', done: Boolean(conceptPicks.name) },
-                  { text: 'Выбери профильных партнёров и утверди концепцию', done: Boolean(conceptPicks.partner) },
+                  {
+                    text: 'Изучи данные опроса читателей и выбери формат акции',
+                    done: Boolean(conceptPicks.format),
+                  },
+                  {
+                    text: 'Подбери название для главной афиши и электронного билета',
+                    done: Boolean(conceptPicks.name),
+                  },
+                  {
+                    text: 'Выбери профильных партнёров и утверди концепцию',
+                    done: Boolean(conceptPicks.partner),
+                  },
                 ]}
                 resultPreview="Собрана городская афиша и электронный пригласительный билет «Библионочи»."
                 accentColor="#13294b"
@@ -475,36 +527,38 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                 onHint={handleHintClick}
               />
 
-              {/* Full-Text Audience Insights Dashboard */}
-              <div className="bg-white rounded-2xl p-4 border border-[#13294b]/10 shadow-xs space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#135c75]">
-                  <BarChart3 className="w-4 h-4" />
-                  <span>Аналитика опроса гостей библиотеки</span>
+              {/* Streamlined Audience Survey Strip */}
+              <div className="rounded-xl bg-[#fbf9f5] border border-stone-300 px-4 py-3 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[#13294b]">
+                    <BarChart3 className="w-4 h-4 text-[#135c75]" />
+                    <span>Результаты опроса гостей библиотеки</span>
+                  </span>
+                  <span className="text-[11px] text-stone-500 font-mono-tabular">
+                    Опрошено 420 читателей
+                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {SURVEY_STATS.map((st) => (
-                    <div
-                      key={st.label}
-                      className="rounded-xl bg-[#f6f8fc] border border-[#13294b]/8 p-3 flex flex-col justify-between gap-2"
-                    >
-                      <div className="text-xs font-bold text-[#13294b] leading-snug">
-                        {st.label}
+                    <div key={st.label} className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-2 text-xs">
+                        <span className="font-medium text-stone-700 leading-snug">{st.label}</span>
+                        <span
+                          className={`font-mono-tabular font-bold shrink-0 ${
+                            st.percent > 50 ? 'text-emerald-700' : 'text-[#c41e2e]'
+                          }`}
+                        >
+                          {st.percent}%
+                        </span>
                       </div>
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between text-xs font-mono-tabular font-extrabold">
-                          <span className={st.percent > 50 ? 'text-[#157a4f]' : 'text-[#c41e2e]'}>
-                            {st.percent}%
-                          </span>
-                        </div>
-                        <div className="h-2 rounded-full bg-[#e3e9f3] overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all"
-                            style={{
-                              width: `${st.percent}%`,
-                              backgroundColor: st.percent > 50 ? '#157a4f' : '#c41e2e',
-                            }}
-                          />
-                        </div>
+                      <div className="h-1.5 rounded-full bg-stone-200 overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${st.percent}%`,
+                            backgroundColor: st.percent > 50 ? '#157a4f' : '#c41e2e',
+                          }}
+                        />
                       </div>
                     </div>
                   ))}
@@ -512,9 +566,9 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* LEFT 7 COLS: TABBED PRODUCER CONFIGURATOR */}
-                <div className="lg:col-span-7 bg-white rounded-3xl p-5 border border-[#13294b]/12 shadow-md space-y-4">
-                  <div className="grid grid-cols-3 gap-2">
+                {/* LEFT 7 COLS: PRODUCER CONCEPT BOARD */}
+                <div className="lg:col-span-7 bg-white rounded-2xl p-5 border border-stone-300 shadow-sm space-y-4">
+                  <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-stone-100">
                     {CONCEPT_STEPS.map((st, idx) => {
                       const picked = Boolean(conceptPicks[st.id]);
                       const isCurrent = conceptStepIdx === idx;
@@ -526,12 +580,12 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                             soundEngine.playSelectTick();
                             setConceptStepIdx(idx);
                           }}
-                          className={`min-h-[40px] px-3 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-all ${
+                          className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                             isCurrent
                               ? 'bg-[#13294b] text-white shadow-xs'
                               : picked
-                                ? 'bg-[#e9f7ef] text-[#157a4f]'
-                                : 'bg-[#f4f7fc] text-[#13294b]/75 hover:bg-[#e7eef9]'
+                                ? 'bg-white text-emerald-800'
+                                : 'text-stone-600 hover:text-[#13294b]'
                           }`}
                         >
                           {picked && <Check className="w-3.5 h-3.5 shrink-0" />}
@@ -544,7 +598,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                   </div>
 
                   <div className="space-y-3">
-                    <div className="font-display font-extrabold text-sm sm:text-base text-[#13294b]">
+                    <div className="font-display font-bold text-sm sm:text-base text-[#13294b]">
                       {activeConceptStep.title}
                     </div>
                     <div className="space-y-2.5">
@@ -561,18 +615,18 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                                 [activeConceptStep.id]: opt.id,
                               }));
                             }}
-                            className={`w-full p-4 rounded-2xl border-2 text-left transition-all ${
+                            className={`w-full p-4 rounded-xl border text-left transition-all ${
                               selected
-                                ? 'bg-[#13294b] text-white border-[#13294b] shadow-sm'
-                                : 'bg-[#f6f8fc] hover:bg-[#e8effa] text-[#13294b] border-transparent'
+                                ? 'bg-[#13294b] text-white border-[#13294b]'
+                                : 'bg-stone-50 hover:bg-stone-100/90 text-[#13294b] border-stone-200'
                             }`}
                           >
-                            <div className="text-xs sm:text-sm font-extrabold leading-snug">
+                            <div className="text-xs sm:text-sm font-bold leading-snug">
                               {opt.label}
                             </div>
                             <div
                               className={`text-[11px] mt-1 ${
-                                selected ? 'text-white/75' : 'text-[#13294b]/65'
+                                selected ? 'text-white/80' : 'text-stone-500'
                               }`}
                             >
                               {opt.sub}
@@ -583,12 +637,12 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#13294b]/10 flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-stone-200 flex items-center justify-between gap-2">
                     {conceptStepIdx > 0 ? (
                       <button
                         type="button"
                         onClick={() => setConceptStepIdx((s) => s - 1)}
-                        className="min-h-[42px] px-4 rounded-xl bg-[#f4f7fc] hover:bg-[#e7eef9] text-[#13294b] text-xs font-extrabold inline-flex items-center gap-1"
+                        className="min-h-[40px] px-4 rounded-lg bg-stone-100 hover:bg-stone-200 text-[#13294b] text-xs font-semibold inline-flex items-center gap-1"
                       >
                         <ArrowLeft className="w-4 h-4" /> Назад
                       </button>
@@ -603,7 +657,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                           soundEngine.playSelectTick();
                           setConceptStepIdx((s) => s + 1);
                         }}
-                        className="min-h-[42px] px-5 rounded-xl bg-[#13294b] hover:bg-[#1e3d6e] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5"
+                        className="min-h-[40px] px-5 rounded-lg bg-[#13294b] hover:bg-[#1e3d6e] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
                       >
                         Дальше <ArrowRight className="w-4 h-4" />
                       </button>
@@ -611,7 +665,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                       <button
                         type="button"
                         onClick={handleCheckTask0}
-                        className="min-h-[44px] px-5 rounded-xl bg-[#157a4f] hover:bg-[#116440] text-white font-display font-extrabold text-xs sm:text-sm shadow-sm transition-colors"
+                        className="min-h-[42px] px-5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm transition-colors"
                       >
                         Утвердить афишу ({Object.keys(conceptPicks).length}/3) →
                       </button>
@@ -619,128 +673,109 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                   </div>
                 </div>
 
-                {/* RIGHT 5 COLS: INTERACTIVE CITY BILLBOARD POSTER & DIGITAL GUEST PASS */}
-                <div className="lg:col-span-5 space-y-3">
-                  <div className="rounded-3xl overflow-hidden bg-gradient-to-b from-[#0a192f] via-[#13294b] to-[#163760] text-white shadow-2xl border-2 border-[#38bdf8]/45">
-                    {/* Poster Visual Hero with Live Audience Match Indicator */}
-                    <div className="relative aspect-[16/10] bg-[#0a182e]">
-                      <img
-                        src={
-                          conceptPicks.format === 'lecture'
-                            ? MEDIA.studioArch
-                            : conceptPicks.format === 'closed'
-                              ? MEDIA.w3SmmTextwall
-                              : MEDIA.sceneSmmFestival
-                        }
-                        alt="Интерактивный макет городской афиши Библионочи"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover transition-all duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0a192f] via-[#0a192f]/35 to-transparent" />
-                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#c41e2e] text-white font-mono-tabular text-[10px] font-extrabold tracking-wider">
-                          ГОРОДСКАЯ АФИША · БГИИК
-                        </span>
-                        <span className="px-2.5 py-1 rounded-lg bg-black/65 text-[#7dd3fc] font-mono-tabular text-[10px] font-extrabold inline-flex items-center gap-1 border border-[#7dd3fc]/30">
-                          <CalendarClock className="w-3 h-3" /> ПЯТНИЦА · 18:30
-                        </span>
-                      </div>
-
-                      {/* Live Audience Fit Pill on Poster */}
-                      <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
-                        <div className="flex flex-wrap gap-1.5">
-                          {conceptPicks.format === 'fest' ? (
-                            <>
-                              <span className="px-2 py-0.5 rounded-md bg-[#0284c7]/90 text-white text-[10px] font-extrabold">
-                                18:30 Квиз
-                              </span>
-                              <span className="px-2 py-0.5 rounded-md bg-[#157a4f]/90 text-white text-[10px] font-extrabold">
-                                19:30 Мастер-классы
-                              </span>
-                              <span className="px-2 py-0.5 rounded-md bg-white/20 backdrop-blur-xs text-white text-[10px] font-extrabold">
-                                20:30 Буккроссинг
-                              </span>
-                            </>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-md bg-black/60 text-white/80 text-[10px] font-bold">
-                              Нажми на блоки афиши ниже для настройки
-                            </span>
-                          )}
+                {/* RIGHT 5 COLS: CITY LIGHTBOX BILLBOARD FRAME & PERFORATED TICKET STUB */}
+                <div className="lg:col-span-5">
+                  {/* Dark Anodized Aluminum City Lightbox Housing */}
+                  <div className="rounded-2xl bg-[#18212e] p-3 border-4 border-[#2b374a] shadow-2xl">
+                    <div className="rounded-xl overflow-hidden bg-[#0c1a2e] text-white border border-white/12">
+                      <div className="relative aspect-[16/10] bg-[#0a1526]">
+                        <img
+                          src={
+                            conceptPicks.format === 'lecture'
+                              ? MEDIA.studioArch
+                              : conceptPicks.format === 'closed'
+                                ? MEDIA.w3SmmTextwall
+                                : MEDIA.sceneSmmFestival
+                          }
+                          alt="Макет городской афиши Библионочи"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover transition-all duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0c1a2e] via-[#0c1a2e]/40 to-transparent" />
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[10px] font-mono-tabular font-bold">
+                          <span className="px-2 py-0.5 rounded bg-[#c41e2e] text-white">
+                            АФИША · БГИИК
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-black/70 text-sky-200 inline-flex items-center gap-1">
+                            <CalendarClock className="w-3 h-3" /> ПТ · 18:30
+                          </span>
+                        </div>
+                        <div className="absolute bottom-2.5 left-3 right-3 text-[11px] font-medium text-sky-200">
+                          {conceptPicks.format === 'fest'
+                            ? '18:30 Квиз · 19:30 Мастер-классы · 20:30 Буккроссинг'
+                            : 'Нажми на блоки афиши ниже, чтобы настроить программу'}
                         </div>
                       </div>
-                    </div>
 
-                    {/* Interactive Clickable Poster Zones */}
-                    <div className="p-5 space-y-3">
-                      {/* Clickable Zone 2: Poster Title */}
-                      <button
-                        type="button"
-                        onClick={() => setConceptStepIdx(1)}
-                        className={`w-full text-left rounded-2xl p-3 border-2 transition-all ${
-                          conceptStepIdx === 1
-                            ? 'bg-white/15 border-[#38bdf8]'
-                            : 'bg-white/6 border-white/10 hover:bg-white/10'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-[#7dd3fc] mb-0.5">
-                          <span>2. Заголовок афиши</span>
-                          <span>{pickedName?.isBest ? '✓ Ярко и понятно' : 'Изменить →'}</span>
-                        </div>
-                        <div className="font-display font-extrabold text-base sm:text-lg text-white leading-snug">
-                          {pickedName ? pickedName.label : '← Выбери название события'}
-                        </div>
-                      </button>
-
-                      {/* Clickable Zone 1: Event Format */}
-                      <button
-                        type="button"
-                        onClick={() => setConceptStepIdx(0)}
-                        className={`w-full text-left rounded-2xl p-3 border-2 transition-all ${
-                          conceptStepIdx === 0
-                            ? 'bg-white/15 border-[#38bdf8]'
-                            : 'bg-white/6 border-white/10 hover:bg-white/10'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-[#7dd3fc] mb-0.5">
-                          <span>1. Формат программы (по опросу 76% хотят интерактив)</span>
-                          <span>{pickedFormat?.isBest ? '✓ Совпадает с опросом' : 'Изменить →'}</span>
-                        </div>
-                        <div className="text-xs font-bold text-white/95 leading-relaxed">
-                          {pickedFormat ? pickedFormat.label : '← Выбери формат проведения'}
-                        </div>
-                      </button>
-
-                      {/* Clickable Zone 3: Event Partners */}
-                      <button
-                        type="button"
-                        onClick={() => setConceptStepIdx(2)}
-                        className={`w-full text-left rounded-2xl p-3 border-2 transition-all ${
-                          conceptStepIdx === 2
-                            ? 'bg-white/15 border-[#38bdf8]'
-                            : 'bg-white/6 border-white/10 hover:bg-white/10'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-[#86efac] mb-0.5">
-                          <span>3. Партнёры и призовой фонд</span>
-                          <span>{pickedPartner?.isBest ? '✓ Целевая аудитория' : 'Изменить →'}</span>
-                        </div>
-                        <div className="text-xs font-bold text-white/95 leading-relaxed">
-                          {pickedPartner ? pickedPartner.label : '← Выбери партнёров акции'}
-                        </div>
-                      </button>
-
-                      {/* Perforated Tear-Off Guest Ticket Stub */}
-                      <div className="pt-3 border-t-2 border-dashed border-white/20 flex items-center justify-between gap-3">
-                        <div className="space-y-0.5">
-                          <div className="text-[10px] font-mono-tabular uppercase tracking-wider text-[#7dd3fc] font-extrabold">
-                            ЭЛЕКТРОННЫЙ БИЛЕТ ГОСТЯ · ВХОД СВОБОДНЫЙ
+                      <div className="p-4 space-y-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setConceptStepIdx(1)}
+                          className={`w-full text-left rounded-lg p-3 border transition-colors ${
+                            conceptStepIdx === 1
+                              ? 'bg-white/12 border-sky-400'
+                              : 'bg-white/5 border-white/10 hover:bg-white/10'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-[10px] text-sky-300 font-medium mb-0.5">
+                            <span>Заголовок афиши</span>
+                            <span>{pickedName?.isBest ? 'Точно' : 'Настроить'}</span>
                           </div>
-                          <div className="text-xs font-bold text-white/85 inline-flex items-center gap-1">
-                            <MapPin className="w-3.5 h-3.5 text-[#38bdf8]" /> Инфополис БИД · Главный холл
+                          <div className="font-display font-bold text-base sm:text-lg text-white leading-snug">
+                            {pickedName ? pickedName.label : '← Выбери название события'}
                           </div>
-                        </div>
-                        <div className="px-3 py-1.5 rounded-xl bg-[#0284c7] text-white font-mono-tabular text-xs font-extrabold shrink-0">
-                          {Object.keys(conceptPicks).length}/3 готово
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setConceptStepIdx(0)}
+                          className={`w-full text-left rounded-lg p-3 border transition-colors ${
+                            conceptStepIdx === 0
+                              ? 'bg-white/12 border-sky-400'
+                              : 'bg-white/5 border-white/10 hover:bg-white/10'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-[10px] text-sky-300 font-medium mb-0.5">
+                            <span>Формат программы</span>
+                            <span>{pickedFormat?.isBest ? 'По опросу' : 'Настроить'}</span>
+                          </div>
+                          <div className="text-xs font-semibold text-white/95 leading-relaxed">
+                            {pickedFormat ? pickedFormat.label : '← Выбери формат проведения'}
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setConceptStepIdx(2)}
+                          className={`w-full text-left rounded-lg p-3 border transition-colors ${
+                            conceptStepIdx === 2
+                              ? 'bg-white/12 border-sky-400'
+                              : 'bg-white/5 border-white/10 hover:bg-white/10'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-[10px] text-emerald-300 font-medium mb-0.5">
+                            <span>Партнёры и призовой фонд</span>
+                            <span>{pickedPartner?.isBest ? 'Совпадает' : 'Настроить'}</span>
+                          </div>
+                          <div className="text-xs font-semibold text-white/95 leading-relaxed">
+                            {pickedPartner ? pickedPartner.label : '← Выбери партнёров акции'}
+                          </div>
+                        </button>
+
+                        {/* Perforated Tear-Off Ticket Stub */}
+                        <div className="pt-3 mt-1 border-t-2 border-dashed border-white/20 flex items-center justify-between gap-3">
+                          <div className="space-y-0.5">
+                            <div className="text-[10px] font-mono-tabular text-sky-300 font-bold">
+                              БИЛЕТ ГОСТЯ · ВХОД СВОБОДНЫЙ
+                            </div>
+                            <div className="text-xs text-slate-300 inline-flex items-center gap-1">
+                              <MapPin className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                              <span>Инфополис БИД · Главный холл</span>
+                            </div>
+                          </div>
+                          <div className="px-2.5 py-1 rounded bg-sky-600 text-white font-mono-tabular text-xs font-bold shrink-0">
+                            {Object.keys(conceptPicks).length}/3
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -750,22 +785,32 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
             </>
           )}
 
-          {/* ============ TASK 1: COMMAND CENTER + GRANT BUDGET + INTERACTIVE ARCHITECTURAL FLOORPLAN ============ */}
+          {/* ============ TASK 1: ARCHITECTURAL BLUEPRINT FLOORPLAN & GRANT LEDGER ============ */}
           {taskIdx === 1 && (
             <>
               <MissionBanner
+                dark
                 image={MEDIA.sceneFestivalStage}
                 imageAlt="Площадки и смета гранта библиотеки"
                 stepLabel="Проф-трек 03 · Проектный менеджер · Шаг 2 из 4"
                 title="Карта площадок и грант: оснасти 3 локации «Библионочи» на 300 000 ₽"
-                goal="На проведение «Библионочи» получен грант — 300 000 ₽. Перед тобой интерактивная схема трёх пространств библиотеки: Главный зал, Творческие зоны и Входная группа с навигацией. Выбери оснащение для каждой локации так, чтобы не превысить лимит 300 тыс. ₽ и вывести показатели Настроения гостей и Порядка минимум на 80%."
+                goal="Перед тобой архитектурный план трёх пространств библиотеки: Главный зал, Творческие зоны и Входная группа с навигацией. Распредели грант 300 000 ₽ так, чтобы не превысить лимит и вывести показатели Настроения и Порядка минимум на 80%."
                 steps={[
-                  { text: 'Оснасти Локацию 1 · Главный зал (18:30 — 20:00)', done: Boolean(budgetPicks.main) },
-                  { text: 'Оснасти Локацию 2 · Интерактивные зоны (19:00 — 21:30)', done: Boolean(budgetPicks.zones) },
-                  { text: 'Оснасти Локацию 3 · Навигация, волонтёры и призы', done: Boolean(budgetPicks.care) },
+                  {
+                    text: 'Оснасти Локацию 1 · Главный зал (18:30 — 20:00)',
+                    done: Boolean(budgetPicks.main),
+                  },
+                  {
+                    text: 'Оснасти Локацию 2 · Интерактивные зоны (19:00 — 21:30)',
+                    done: Boolean(budgetPicks.zones),
+                  },
+                  {
+                    text: 'Оснасти Локацию 3 · Навигация, волонтёры и призы',
+                    done: Boolean(budgetPicks.care),
+                  },
                 ]}
                 resultPreview="Все 3 пространства на карте библиотеки оснащены в пределах гранта 300 тыс. ₽."
-                accentColor="#13294b"
+                accentColor="#38bdf8"
                 proTip={{
                   term: 'Грантовая смета',
                   text: 'План расходов выделенного бюджета: важно распределить деньги между техникой, активностями и комфортом гостей, не выходя за лимит.',
@@ -773,81 +818,81 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                 onHint={handleHintClick}
               />
 
-              {/* Live Grant & KPI Dashboard */}
+              {/* Dark Grant & KPI Command Strip */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div
-                  className={`rounded-2xl p-4 border-2 shadow-xs transition-colors ${
+                  className={`rounded-xl p-4 border transition-colors ${
                     budgetMetrics.cost > 300
-                      ? 'bg-[#fde8ea] border-[#c41e2e] animate-stage-shake'
-                      : 'bg-white border-[#13294b]/10'
+                      ? 'bg-rose-950/70 border-rose-400 animate-stage-shake'
+                      : 'bg-[#13233a] border-white/12'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-extrabold text-[#13294b]/75">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
                     <span className="inline-flex items-center gap-1.5">
-                      <Wallet className="w-4 h-4 text-[#c41e2e]" /> Грант (лимит 300 тыс.)
+                      <Wallet className="w-4 h-4 text-sky-400" /> Грант (лимит 300 т.₽)
                     </span>
                     <span
-                      className={`font-mono-tabular text-base ${
-                        budgetMetrics.cost > 300 ? 'text-[#c41e2e]' : 'text-[#13294b]'
+                      className={`font-mono-tabular text-base font-bold ${
+                        budgetMetrics.cost > 300 ? 'text-rose-300' : 'text-white'
                       }`}
                     >
                       <AnimatedNumber value={budgetMetrics.cost} /> / 300 т.₽
                     </span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-[#e9edf5] overflow-hidden mt-2">
+                  <div className="h-2 rounded-full bg-white/10 overflow-hidden mt-2.5">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
                         width: `${Math.min(100, (budgetMetrics.cost / 300) * 100)}%`,
-                        backgroundColor: budgetMetrics.cost > 300 ? '#c41e2e' : '#0284c7',
+                        backgroundColor: budgetMetrics.cost > 300 ? '#f43f5e' : '#38bdf8',
                       }}
                     />
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white p-4 border-2 border-[#13294b]/10 shadow-xs">
-                  <div className="flex items-center justify-between text-xs font-extrabold text-[#13294b]/75">
+                <div className="rounded-xl bg-[#13233a] p-4 border border-white/12">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
                     <span className="inline-flex items-center gap-1.5">
-                      <Flame className="w-4 h-4 text-[#c41e2e]" /> Настроение (нужно 80%+)
+                      <Flame className="w-4 h-4 text-amber-400" /> Настроение (нужно 80%+)
                     </span>
                     <span
-                      className={`font-mono-tabular text-base ${
-                        budgetMetrics.vibe >= 80 ? 'text-[#157a4f]' : 'text-[#0284c7]'
+                      className={`font-mono-tabular text-base font-bold ${
+                        budgetMetrics.vibe >= 80 ? 'text-emerald-300' : 'text-sky-300'
                       }`}
                     >
                       <AnimatedNumber value={budgetMetrics.vibe} />%
                     </span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-[#e9edf5] overflow-hidden mt-2">
+                  <div className="h-2 rounded-full bg-white/10 overflow-hidden mt-2.5">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
                         width: `${Math.min(100, budgetMetrics.vibe)}%`,
-                        backgroundColor: budgetMetrics.vibe >= 80 ? '#157a4f' : '#0284c7',
+                        backgroundColor: budgetMetrics.vibe >= 80 ? '#34d399' : '#38bdf8',
                       }}
                     />
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white p-4 border-2 border-[#13294b]/10 shadow-xs">
-                  <div className="flex items-center justify-between text-xs font-extrabold text-[#13294b]/75">
+                <div className="rounded-xl bg-[#13233a] p-4 border border-white/12">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
                     <span className="inline-flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-[#157a4f]" /> Порядок (нужно 80%+)
+                      <ShieldCheck className="w-4 h-4 text-emerald-400" /> Порядок (нужно 80%+)
                     </span>
                     <span
-                      className={`font-mono-tabular text-base ${
-                        budgetMetrics.org >= 80 ? 'text-[#157a4f]' : 'text-[#135c75]'
+                      className={`font-mono-tabular text-base font-bold ${
+                        budgetMetrics.org >= 80 ? 'text-emerald-300' : 'text-sky-300'
                       }`}
                     >
                       <AnimatedNumber value={budgetMetrics.org} />%
                     </span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-[#e9edf5] overflow-hidden mt-2">
+                  <div className="h-2 rounded-full bg-white/10 overflow-hidden mt-2.5">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
                         width: `${Math.min(100, budgetMetrics.org)}%`,
-                        backgroundColor: budgetMetrics.org >= 80 ? '#157a4f' : '#135c75',
+                        backgroundColor: budgetMetrics.org >= 80 ? '#34d399' : '#38bdf8',
                       }}
                     />
                   </div>
@@ -855,8 +900,8 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* LEFT 7 COLS: ZONE MAP SELECTOR + PROGRAM OPTIONS */}
-                <div className="lg:col-span-7 bg-white rounded-3xl p-5 border border-[#13294b]/12 shadow-md space-y-4">
+                {/* LEFT 7 COLS: LOCATION EQUIPMENT CATALOG */}
+                <div className="lg:col-span-7 bg-[#13233a] rounded-2xl p-5 border border-white/12 shadow-xl space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {EVENT_BUDGET_STEPS.map((zone, idx) => {
                       const picked = Boolean(budgetPicks[zone.id]);
@@ -869,19 +914,19 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                             soundEngine.playSelectTick();
                             setActiveZoneIdx(idx);
                           }}
-                          className={`p-3 rounded-2xl text-left border-2 transition-all ${
+                          className={`p-3 rounded-xl text-left border transition-colors ${
                             isCurrent
-                              ? 'bg-[#13294b] text-white border-[#13294b] shadow-xs'
+                              ? 'bg-sky-600 text-white border-sky-400'
                               : picked
-                                ? 'bg-[#e9f7ef] text-[#157a4f] border-[#157a4f]/25'
-                                : 'bg-[#f4f7fc] text-[#13294b] border-transparent hover:bg-[#e7eef9]'
+                                ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/35'
+                                : 'bg-white/5 text-slate-200 border-white/10 hover:bg-white/10'
                           }`}
                         >
-                          <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider opacity-75">
+                          <div className="flex items-center justify-between text-[10px] font-mono-tabular opacity-80">
                             <span>Локация 0{idx + 1}</span>
                             {picked && <CheckCircle2 className="w-3.5 h-3.5" />}
                           </div>
-                          <div className="text-xs font-extrabold mt-0.5 line-clamp-1">
+                          <div className="text-xs font-bold mt-0.5 line-clamp-1">
                             {zone.title.replace(/^\d+\.\s*/, '')}
                           </div>
                         </button>
@@ -889,22 +934,22 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                     })}
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-4 items-center rounded-2xl bg-[#f6f8fc] p-3.5 border border-[#13294b]/10">
+                  <div className="flex flex-col sm:flex-row gap-4 items-center rounded-xl bg-[#0c1829] p-3.5 border border-white/10">
                     <img
                       src={ZONE_IMAGES[activeZone.id] ?? MEDIA.sceneSmmFestival}
                       alt={activeZone.title}
                       referrerPolicy="no-referrer"
-                      className="w-full sm:w-32 aspect-[4/3] object-cover rounded-xl shrink-0"
+                      className="w-full sm:w-32 aspect-[4/3] object-cover rounded-lg shrink-0"
                     />
                     <div className="space-y-1">
-                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0284c7]">
-                        Настройка пространства {activeZoneIdx + 1} из 3
+                      <div className="text-[11px] font-medium text-sky-300">
+                        Локация {activeZoneIdx + 1} из 3
                       </div>
-                      <h3 className="font-display font-extrabold text-base text-[#13294b]">
+                      <h3 className="font-display font-bold text-base text-white">
                         {activeZone.title}
                       </h3>
-                      <p className="text-xs text-[#13294b]/70">
-                        Выбери или перетащи оснащение прямо на нужный зал на схеме справа — смета и настроение пересчитаются сразу.
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        Выбери пакет оснащения или перетащи его прямо на зал на чертеже справа.
                       </p>
                     </div>
                   </div>
@@ -925,31 +970,27 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                             soundEngine.playSelectTick();
                             setBudgetPicks((prev) => ({ ...prev, [activeZone.id]: opt.id }));
                           }}
-                          className={`w-full p-4 rounded-2xl border-2 text-left transition-all cursor-grab active:cursor-grabbing ${
+                          className={`w-full p-4 rounded-xl border text-left transition-all cursor-grab active:cursor-grabbing ${
                             selected
-                              ? 'bg-[#13294b] text-white border-[#13294b] shadow-sm'
-                              : 'bg-[#f6f8fc] hover:bg-[#e8effa] text-[#13294b] border-transparent'
+                              ? 'bg-sky-600/30 border-sky-400 text-white'
+                              : 'bg-white/5 hover:bg-white/10 text-slate-100 border-white/10'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
-                            <span className="text-xs sm:text-sm font-extrabold leading-snug">
+                            <span className="text-xs sm:text-sm font-bold leading-snug">
                               {opt.label}
                             </span>
                             <span
-                              className={`font-mono-tabular text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 ${
+                              className={`font-mono-tabular text-xs font-bold px-2.5 py-0.5 rounded shrink-0 ${
                                 selected
-                                  ? 'bg-[#0284c7] text-white'
-                                  : 'bg-white text-[#c41e2e] border border-[#13294b]/10'
+                                  ? 'bg-sky-500 text-white'
+                                  : 'bg-black/35 text-amber-300 border border-white/10'
                               }`}
                             >
                               {opt.cost} тыс. ₽
                             </span>
                           </div>
-                          <div
-                            className={`text-xs mt-1.5 leading-relaxed ${
-                              selected ? 'text-white/80' : 'text-[#13294b]/70'
-                            }`}
-                          >
+                          <div className="text-xs mt-1.5 leading-relaxed text-slate-300">
                             {opt.desc}
                           </div>
                         </button>
@@ -958,27 +999,27 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                   </div>
                 </div>
 
-                {/* RIGHT 5 COLS: INTERACTIVE ARCHITECTURAL FLOORPLAN MAP + EVENING GRANT LEDGER */}
-                <aside className="lg:col-span-5 bg-[#13294b] text-white rounded-3xl p-5 border border-white/10 shadow-xl space-y-4">
-                  <div className="flex items-center justify-between border-b border-white/12 pb-3">
-                    <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#7dd3fc]">
-                      <MapPin className="w-4 h-4" />
-                      <span>Интерактивная карта площадок «Библионочи»</span>
+                {/* RIGHT 5 COLS: ARCHITECTURAL FLOORPLAN BLUEPRINT */}
+                <aside className="lg:col-span-5 bg-[#0f1f36] text-white rounded-2xl p-5 border border-sky-400/25 shadow-2xl space-y-4">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                    <div className="flex items-center gap-2 text-xs font-bold text-sky-300">
+                      <MapPin className="w-4 h-4 shrink-0" />
+                      <span>Архитектурный план «Библионочи»</span>
                     </div>
-                    <span className="font-mono-tabular text-xs text-white/80">
-                      Остаток: <strong className="text-[#7dd3fc]">{300 - budgetMetrics.cost} т.₽</strong>
+                    <span className="font-mono-tabular text-xs text-slate-300">
+                      Остаток: <strong className="text-sky-300">{300 - budgetMetrics.cost} т.₽</strong>
                     </span>
                   </div>
 
-                  {/* Interactive Visual Architectural Floorplan Blueprint */}
-                  <div className="rounded-2xl bg-[#0b182e] p-3 border border-[#38bdf8]/30 space-y-2.5">
-                    <div className="flex items-center justify-between text-[10px] font-mono-tabular text-[#7dd3fc]/85">
-                      <span>ПЛАН-СХЕМА ЭТАЖА БИБЛИОТЕКИ БИД</span>
-                      <span>ГОТОВНОСТЬ: {budgetMetrics.count}/3 ЗОН</span>
+                  {/* Blueprint Grid Surface */}
+                  <div className="rounded-xl bg-[#081526] bg-[linear-gradient(to_right,rgba(56,189,248,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(56,189,248,0.07)_1px,transparent_1px)] bg-[size:20px_20px] p-3.5 border border-sky-400/30 space-y-3">
+                    <div className="flex items-center justify-between text-[10px] font-mono-tabular text-sky-300/80">
+                      <span>ЧЕРТЁЖ ЭТАЖА · МАСШТАБ 1:200</span>
+                      <span>ГОТОВО {budgetMetrics.count}/3</span>
                     </div>
 
-                    <div className="grid grid-cols-12 gap-2">
-                      {/* Floorplan Room 1: Main Hall Stage */}
+                    <div className="grid grid-cols-12 gap-2.5">
+                      {/* Room 1: Main Hall */}
                       {(() => {
                         const z0 = EVENT_BUDGET_STEPS[0];
                         const p0 = z0.options.find((o) => o.id === budgetPicks[z0.id]);
@@ -1003,33 +1044,33 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                                 setActiveZoneIdx(0);
                               }
                             }}
-                            className={`col-span-7 rounded-xl p-2.5 text-left border-2 transition-all flex flex-col justify-between min-h-[104px] ${
+                            className={`col-span-7 rounded-lg p-3 text-left border-2 transition-all flex flex-col justify-between min-h-[112px] ${
                               overFloorZone === 'main'
-                                ? 'bg-[#1e4b85] border-[#7dd3fc] border-dashed scale-[1.02]'
+                                ? 'bg-sky-500/30 border-sky-300 border-dashed scale-[1.02]'
                                 : active
-                                  ? 'bg-[#173661] border-[#38bdf8] shadow-md'
+                                  ? 'bg-sky-500/20 border-sky-400'
                                   : p0?.isBest
-                                    ? 'bg-[#157a4f]/25 border-[#4ade80]/50'
-                                    : 'bg-white/5 border-white/15 hover:bg-white/10'
+                                    ? 'bg-emerald-500/20 border-emerald-400/50'
+                                    : 'bg-[#0e2038]/85 border-white/15 hover:border-sky-400/50'
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-1 text-[9px] font-mono-tabular font-extrabold">
-                              <span className="text-[#7dd3fc]">ЗАЛ 01 · СЦЕНА</span>
-                              <span className="px-1.5 py-0.5 rounded bg-black/40 text-white">
+                            <div className="flex items-center justify-between gap-1 text-[9px] font-mono-tabular font-bold">
+                              <span className="text-sky-300">ЗАЛ 01 · СЦЕНА</span>
+                              <span className="text-amber-200">
                                 {p0 ? `${p0.cost} т.₽` : '0 т.₽'}
                               </span>
                             </div>
-                            <div className="text-[11px] font-extrabold text-white leading-tight my-1">
-                              {p0 ? p0.timeLabel : 'Нажми, чтобы оснастить Главный зал'}
+                            <div className="text-[11px] font-bold text-white leading-snug my-1">
+                              {p0 ? p0.timeLabel : 'Выбери оснащение зала'}
                             </div>
-                            <div className="flex items-center gap-2 text-[9px] font-mono-tabular text-white/75">
-                              <span>⚡ Настроение +{p0 ? p0.vibe : 0}%</span>
+                            <div className="text-[10px] font-mono-tabular text-slate-300">
+                              Настроение +{p0 ? p0.vibe : 0}%
                             </div>
                           </button>
                         );
                       })()}
 
-                      {/* Floorplan Room 2: Interactive Workshops Courtyard */}
+                      {/* Room 2: Art Zones */}
                       {(() => {
                         const z1 = EVENT_BUDGET_STEPS[1];
                         const p1 = z1.options.find((o) => o.id === budgetPicks[z1.id]);
@@ -1054,33 +1095,33 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                                 setActiveZoneIdx(1);
                               }
                             }}
-                            className={`col-span-5 rounded-xl p-2.5 text-left border-2 transition-all flex flex-col justify-between min-h-[104px] ${
+                            className={`col-span-5 rounded-lg p-3 text-left border-2 transition-all flex flex-col justify-between min-h-[112px] ${
                               overFloorZone === 'zones'
-                                ? 'bg-[#1e4b85] border-[#7dd3fc] border-dashed scale-[1.02]'
+                                ? 'bg-sky-500/30 border-sky-300 border-dashed scale-[1.02]'
                                 : active
-                                  ? 'bg-[#173661] border-[#38bdf8] shadow-md'
+                                  ? 'bg-sky-500/20 border-sky-400'
                                   : p1?.isBest
-                                    ? 'bg-[#157a4f]/25 border-[#4ade80]/50'
-                                    : 'bg-white/5 border-white/15 hover:bg-white/10'
+                                    ? 'bg-emerald-500/20 border-emerald-400/50'
+                                    : 'bg-[#0e2038]/85 border-white/15 hover:border-sky-400/50'
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-1 text-[9px] font-mono-tabular font-extrabold">
-                              <span className="text-[#7dd3fc]">ЗАЛ 02 · АРТ-ЗОНЫ</span>
-                              <span className="px-1.5 py-0.5 rounded bg-black/40 text-white">
+                            <div className="flex items-center justify-between gap-1 text-[9px] font-mono-tabular font-bold">
+                              <span className="text-sky-300">ЗАЛ 02 · АРТ</span>
+                              <span className="text-amber-200">
                                 {p1 ? `${p1.cost} т.₽` : '0 т.₽'}
                               </span>
                             </div>
-                            <div className="text-[11px] font-extrabold text-white leading-tight my-1">
-                              {p1 ? p1.timeLabel : 'Оснастить мастерские'}
+                            <div className="text-[11px] font-bold text-white leading-snug my-1">
+                              {p1 ? p1.timeLabel : 'Оснастить зоны'}
                             </div>
-                            <div className="text-[9px] font-mono-tabular text-white/75">
-                              🎨 Интерактив +{p1 ? p1.vibe : 0}%
+                            <div className="text-[10px] font-mono-tabular text-slate-300">
+                              Интерактив +{p1 ? p1.vibe : 0}%
                             </div>
                           </button>
                         );
                       })()}
 
-                      {/* Floorplan Room 3: Entrance Lobby, Wayfinding & Prize Desk */}
+                      {/* Room 3: Entrance & Navigation */}
                       {(() => {
                         const z2 = EVENT_BUDGET_STEPS[2];
                         const p2 = z2.options.find((o) => o.id === budgetPicks[z2.id]);
@@ -1105,25 +1146,25 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                                 setActiveZoneIdx(2);
                               }
                             }}
-                            className={`col-span-12 rounded-xl p-2.5 text-left border-2 transition-all flex items-center justify-between gap-3 ${
+                            className={`col-span-12 rounded-lg p-3 text-left border-2 transition-all flex items-center justify-between gap-3 ${
                               overFloorZone === 'care'
-                                ? 'bg-[#1e4b85] border-[#7dd3fc] border-dashed scale-[1.01]'
+                                ? 'bg-sky-500/30 border-sky-300 border-dashed scale-[1.01]'
                                 : active
-                                  ? 'bg-[#173661] border-[#38bdf8] shadow-md'
+                                  ? 'bg-sky-500/20 border-sky-400'
                                   : p2?.isBest
-                                    ? 'bg-[#157a4f]/25 border-[#4ade80]/50'
-                                    : 'bg-white/5 border-white/15 hover:bg-white/10'
+                                    ? 'bg-emerald-500/20 border-emerald-400/50'
+                                    : 'bg-[#0e2038]/85 border-white/15 hover:border-sky-400/50'
                             }`}
                           >
                             <div className="min-w-0">
-                              <div className="text-[9px] font-mono-tabular font-extrabold text-[#7dd3fc]">
-                                ЛОКАЦИЯ 03 · ВХОДНОЙ ХОЛЛ, ГАРДЕРОБ, НАВИГАЦИЯ И ПРИЗЫ
+                              <div className="text-[9px] font-mono-tabular font-bold text-sky-300">
+                                ХОЛЛ 03 · ГАРДЕРОБ, НАВИГАЦИЯ И ПРИЗЫ
                               </div>
-                              <div className="text-[11px] font-extrabold text-white truncate mt-0.5">
-                                {p2 ? p2.timeLabel : 'Нажми, чтобы настроить навигацию, волонтёров и призы'}
+                              <div className="text-[11px] font-bold text-white truncate mt-0.5">
+                                {p2 ? p2.timeLabel : 'Нажми, чтобы настроить навигацию и призы'}
                               </div>
                             </div>
-                            <span className="px-2 py-1 rounded-lg bg-black/40 font-mono-tabular text-[10px] font-extrabold text-[#7dd3fc] shrink-0">
+                            <span className="font-mono-tabular text-[11px] font-bold text-amber-200 shrink-0">
                               {p2 ? `${p2.cost} т.₽` : '0 т.₽'}
                             </span>
                           </button>
@@ -1132,8 +1173,8 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Evening Timeline Summary */}
-                  <div className="space-y-2">
+                  {/* Grant Summary Lines */}
+                  <div className="divide-y divide-white/10 text-xs">
                     {EVENT_BUDGET_STEPS.map((zone, idx) => {
                       const picked = zone.options.find((o) => o.id === budgetPicks[zone.id]);
                       return (
@@ -1141,21 +1182,17 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                           key={zone.id}
                           type="button"
                           onClick={() => setActiveZoneIdx(idx)}
-                          className={`w-full text-left rounded-2xl p-3 border transition-all ${
-                            activeZoneIdx === idx
-                              ? 'bg-white/15 border-[#38bdf8]'
-                              : 'bg-white/8 border-white/10 hover:bg-white/12'
-                          }`}
+                          className="w-full py-2 flex items-center justify-between gap-2 text-left hover:text-sky-300 transition-colors"
                         >
-                          <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#7dd3fc]">
-                            <span>{zone.title}</span>
-                            <span className="font-mono-tabular text-white">
-                              {picked ? `${picked.cost} т.₽` : '—'}
-                            </span>
-                          </div>
-                          <div className="text-xs font-extrabold text-white mt-0.5">
-                            {picked ? picked.timeLabel : 'Программа не выбрана'}
-                          </div>
+                          <span className="truncate text-slate-300">
+                            {zone.title}:{' '}
+                            <strong className="text-white">
+                              {picked ? picked.timeLabel : 'не выбрано'}
+                            </strong>
+                          </span>
+                          <span className="font-mono-tabular font-bold text-sky-300 shrink-0">
+                            {picked ? `${picked.cost} т.₽` : '—'}
+                          </span>
                         </button>
                       );
                     })}
@@ -1164,7 +1201,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                   <button
                     type="button"
                     onClick={handleCheckTask1}
-                    className="w-full min-h-[48px] rounded-2xl bg-[#157a4f] hover:bg-[#116440] text-white font-display font-extrabold text-sm shadow-lg transition-colors"
+                    className="w-full min-h-[46px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm shadow-lg transition-colors"
                   >
                     Утвердить площадки «Библионочи» ({budgetMetrics.count}/3) →
                   </button>
@@ -1173,7 +1210,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
             </>
           )}
 
-          {/* ============ TASK 2: INTERACTIVE SOCIAL MEDIA STUDIO + SWIPEABLE SMARTPHONE CAROUSEL ============ */}
+          {/* ============ TASK 2: SMM CREATOR STUDIO + REALISTIC SMARTPHONE FEED ============ */}
           {taskIdx === 2 && (
             <>
               <MissionBanner
@@ -1181,11 +1218,20 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                 imageAlt="Подготовка анонса Библионочи в соцсетях"
                 stepLabel="Проф-трек 03 · SMM-специалист · Шаг 3 из 4"
                 title="SMM-анонс: оформи пост о «Библионочи» для соцсетей библиотеки"
-                goal="Программа «Библионочи» готова — теперь о ней должны узнать читатели! Твоя роль — SMM-специалист библиотеки: собери публикацию для соцсетей из 4 элементов (цепляющий заголовок, визуальные карточки, призыв с кнопкой записи и время публикации). Интерактивный экран смартфона справа показывает игровой прогноз регистраций: от 400 — настрой пост и опубликуй анонс."
+                goal="Собери публикацию для соцсетей из 4 элементов: цепляющий заголовок, визуальные карточки, призыв с кнопкой записи и время публикации. На экране смартфона справа виден игровой прогноз регистраций — доведи его до 400 и опубликуй анонс."
                 steps={[
-                  { text: 'Выбери информативный заголовок и карусель карточек с расписанием', done: smmPicks.hook === 'best' && smmPicks.visual === 'best' },
-                  { text: 'Добавь призыв с кнопкой онлайн-записи и выбери время публикации', done: smmPicks.cta === 'best' && smmPicks.timing === 'best' },
-                  { text: 'Доведи игровой прогноз регистраций до 400 и опубликуй анонс', done: smmMetrics.regs >= 400 },
+                  {
+                    text: 'Выбери информативный заголовок и карусель карточек с расписанием',
+                    done: smmPicks.hook === 'best' && smmPicks.visual === 'best',
+                  },
+                  {
+                    text: 'Добавь призыв с кнопкой онлайн-записи и выбери время публикации',
+                    done: smmPicks.cta === 'best' && smmPicks.timing === 'best',
+                  },
+                  {
+                    text: 'Доведи игровой прогноз регистраций до 400 и опубликуй анонс',
+                    done: smmMetrics.regs >= 400,
+                  },
                 ]}
                 resultPreview="Готовый SMM-пост с каруселью карточек, кнопкой онлайн-записи и игровым прогнозом регистраций от 400."
                 accentColor="#13294b"
@@ -1197,38 +1243,10 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
               />
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* LEFT 7 COLS: SOCIAL MEDIA CONTENT STUDIO + ANALYTICS FUNNEL */}
-                <div className="lg:col-span-7 bg-white rounded-3xl p-5 border border-[#13294b]/12 shadow-md space-y-4">
-                  {/* Live SMM Funnel Metrics Strip */}
-                  <div className="rounded-2xl bg-[#f4f7fc] p-3 border border-[#13294b]/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-bold">
-                    <div className="px-2.5 py-1.5 rounded-xl bg-white flex items-center justify-between">
-                      <span className="text-[#13294b]/65">1. Заголовок:</span>
-                      <span className={smmPicks.hook === 'best' ? 'text-[#157a4f]' : 'text-[#c41e2e]'}>
-                        {smmPicks.hook === 'best' ? '✓ Цепляет' : 'Слабый'}
-                      </span>
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded-xl bg-white flex items-center justify-between">
-                      <span className="text-[#13294b]/65">2. Визуал:</span>
-                      <span className={smmPicks.visual === 'best' ? 'text-[#157a4f]' : 'text-[#c41e2e]'}>
-                        {smmPicks.visual === 'best' ? '✓ Карточки' : 'Сплошной'}
-                      </span>
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded-xl bg-white flex items-center justify-between">
-                      <span className="text-[#13294b]/65">3. Призыв:</span>
-                      <span className={smmPicks.cta === 'best' ? 'text-[#157a4f]' : 'text-[#c41e2e]'}>
-                        {smmPicks.cta === 'best' ? '✓ Ссылка' : 'Без кнопки'}
-                      </span>
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded-xl bg-white flex items-center justify-between">
-                      <span className="text-[#13294b]/65">4. Время:</span>
-                      <span className={smmPicks.timing === 'best' ? 'text-[#157a4f]' : 'text-[#c41e2e]'}>
-                        {smmPicks.timing === 'best' ? '✓ За 5 дней' : 'Поздно'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* 4 Step Tabs */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {/* LEFT 7 COLS: SMM CONTENT COMPOSER */}
+                <div className="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                  {/* 4-Step Segmented Tabs */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-100">
                     {SMM_CONSTRUCTOR_STEPS.map((st, idx) => {
                       const isCurrent = smmStepIdx === idx;
                       const isBest = smmPicks[st.id] === 'best';
@@ -1240,12 +1258,12 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                             soundEngine.playSelectTick();
                             setSmmStepIdx(idx);
                           }}
-                          className={`min-h-[38px] px-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-between gap-1 ${
+                          className={`min-h-[38px] px-2.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-between gap-1 ${
                             isCurrent
                               ? 'bg-[#13294b] text-white shadow-xs'
                               : isBest
-                                ? 'bg-[#e9f7ef] text-[#157a4f]'
-                                : 'bg-[#f4f7fc] text-[#13294b]/75 hover:bg-[#e5eefb]'
+                                ? 'bg-white text-emerald-800'
+                                : 'text-slate-600 hover:text-[#13294b]'
                           }`}
                         >
                           <span className="truncate">{st.title}</span>
@@ -1256,17 +1274,17 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                   </div>
 
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="font-display font-extrabold text-sm sm:text-base text-[#13294b]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-display font-bold text-sm sm:text-base text-[#13294b]">
                         {activeSmmStep.title}
                       </div>
-                      <span className="text-[11px] font-bold text-[#135c75]">
-                        Можно нажимать прямо на блоки в смартфоне →
+                      <span className="text-[11px] text-slate-500">
+                        Можно нажимать на блоки прямо в смартфоне →
                       </span>
                     </div>
 
                     {activeSmmStep.id === 'visual' ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {activeSmmStep.options.map((opt) => {
                           const selected = smmPicks[activeSmmStep.id] === opt.id;
                           return (
@@ -1278,21 +1296,68 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                                 setSmmPicks((prev) => ({ ...prev, [activeSmmStep.id]: opt.id }));
                                 setSmmCardSlide(0);
                               }}
-                              className={`rounded-2xl overflow-hidden border-2 text-left transition-all flex flex-col ${
+                              className={`rounded-xl overflow-hidden border-2 text-left transition-all flex flex-col ${
                                 selected
-                                  ? 'border-[#13294b] ring-2 ring-[#38bdf8] shadow-sm'
-                                  : 'border-[#13294b]/12 opacity-85 hover:opacity-100'
+                                  ? 'border-[#13294b] shadow-sm'
+                                  : 'border-slate-200 opacity-90 hover:opacity-100'
                               }`}
                             >
-                              <img
-                                src={SMM_VISUAL_PREVIEWS[opt.id] ?? MEDIA.w3SmmCards}
-                                alt={opt.label}
-                                referrerPolicy="no-referrer"
-                                className="w-full aspect-[4/3] object-cover"
-                              />
+                              {opt.id === 'wall' ? (
+                                <div className="w-full aspect-[4/3] bg-[#e9eef5] p-2.5 flex items-stretch overflow-hidden relative select-none">
+                                  <div className="w-full h-full rounded-lg bg-white border border-slate-200/90 shadow-xs p-2 flex flex-col overflow-hidden relative">
+                                    <div className="flex items-center justify-between gap-1.5 pb-1.5 mb-1.5 border-b border-slate-100 shrink-0">
+                                      <div className="flex items-center gap-1.5 min-w-0">
+                                        <span className="w-4 h-4 rounded-full bg-slate-300 text-slate-700 text-[7px] font-bold flex items-center justify-center shrink-0">
+                                          БН
+                                        </span>
+                                        <span className="text-[8px] font-bold text-slate-700 truncate">
+                                          Библиотека · БГИИК
+                                        </span>
+                                      </div>
+                                      <span className="text-[7px] font-mono-tabular text-slate-400 shrink-0">
+                                        3 экрана
+                                      </span>
+                                    </div>
+                                    <div className="relative flex-1 overflow-hidden pr-1.5">
+                                      <p className="text-[6.5px] leading-[1.28] text-slate-600 text-justify tracking-[-0.01em]">
+                                        Уважаемые читатели и гости библиотеки! Доводим до вашего
+                                        сведения, что в ближайшую пятницу в здании библиотеки
+                                        состоится ежегодная культурно-просветительская акция
+                                        Библионочь, в рамках которой запланировано проведение
+                                        тематических мероприятий, интеллектуальной викторины,
+                                        творческих мастер-классов, книгообмена и открытых встреч с
+                                        приглашёнными авторами в различных читальных залах согласно
+                                        утверждённому внутреннему графику работы отделов.
+                                        Организаторы напоминают о необходимости своевременного
+                                        ознакомления с правилами посещения и предварительной
+                                        регистрации участников, подробные сведения о времени начала
+                                        каждой площадки, условиях участия в квизе и распределении
+                                        аудиторий будут доведены дополнительно в день проведения
+                                        вечерней программы на стойке информации в фойе первого
+                                        этажа. Просим учитывать возможные изменения в расписании и
+                                        приходить заранее без опозданий...
+                                      </p>
+                                      {/* Subtle scroll track showing 3-screen length */}
+                                      <div className="absolute top-0 right-0 bottom-0 w-1 rounded-full bg-slate-100">
+                                        <div className="w-full h-1/3 rounded-full bg-slate-300" />
+                                      </div>
+                                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-white via-white/80 to-transparent" />
+                                    </div>
+                                  </div>
+                                </div>
+                              ) : (
+                                <img
+                                  src={SMM_VISUAL_PREVIEWS[opt.id] ?? MEDIA.w3SmmCards}
+                                  alt={opt.label}
+                                  referrerPolicy="no-referrer"
+                                  className="w-full aspect-[4/3] object-cover"
+                                />
+                              )}
                               <div
-                                className={`p-3 text-xs font-bold leading-snug flex-1 ${
-                                  selected ? 'bg-[#13294b] text-white' : 'bg-[#f4f7fc] text-[#13294b]'
+                                className={`p-3 text-xs font-semibold leading-snug flex-1 ${
+                                  selected
+                                    ? 'bg-[#13294b] text-white'
+                                    : 'bg-slate-50 text-[#13294b]'
                                 }`}
                               >
                                 {opt.label}
@@ -1313,10 +1378,10 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                                 soundEngine.playSelectTick();
                                 setSmmPicks((prev) => ({ ...prev, [activeSmmStep.id]: opt.id }));
                               }}
-                              className={`w-full p-4 rounded-2xl border-2 text-left text-xs sm:text-sm font-bold transition-all ${
+                              className={`w-full p-4 rounded-xl border text-left text-xs sm:text-sm font-semibold transition-colors ${
                                 selected
-                                  ? 'bg-[#13294b] text-white border-[#13294b] shadow-xs'
-                                  : 'bg-[#f4f7fc] hover:bg-[#e5eefb] text-[#13294b] border-transparent'
+                                  ? 'bg-[#13294b] text-white border-[#13294b]'
+                                  : 'bg-slate-50 hover:bg-slate-100 text-[#13294b] border-slate-200'
                               }`}
                             >
                               {opt.label}
@@ -1327,12 +1392,12 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                     )}
                   </div>
 
-                  <div className="pt-3 border-t border-[#13294b]/10 flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
                     {smmStepIdx > 0 ? (
                       <button
                         type="button"
                         onClick={() => setSmmStepIdx((s) => s - 1)}
-                        className="min-h-[42px] px-4 rounded-xl bg-[#f4f7fc] hover:bg-[#e7eef9] text-[#13294b] text-xs font-extrabold inline-flex items-center gap-1"
+                        className="min-h-[40px] px-4 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#13294b] text-xs font-semibold inline-flex items-center gap-1"
                       >
                         <ArrowLeft className="w-4 h-4" /> Назад
                       </button>
@@ -1340,7 +1405,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                       <div />
                     )}
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {smmStepIdx < SMM_CONSTRUCTOR_STEPS.length - 1 && (
                         <button
                           type="button"
@@ -1348,7 +1413,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                             soundEngine.playSelectTick();
                             setSmmStepIdx((s) => s + 1);
                           }}
-                          className="min-h-[42px] px-4 rounded-xl bg-[#13294b] hover:bg-[#1e3d6e] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+                          className="min-h-[40px] px-4 rounded-lg bg-[#13294b] hover:bg-[#1e3d6e] text-white text-xs font-bold inline-flex items-center gap-1.5"
                         >
                           Дальше <ArrowRight className="w-4 h-4" />
                         </button>
@@ -1356,62 +1421,59 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                       <button
                         type="button"
                         onClick={handleCheckTask2}
-                        className="min-h-[44px] px-5 rounded-xl bg-[#157a4f] hover:bg-[#116440] text-white font-display font-extrabold text-xs sm:text-sm shadow-sm transition-colors"
+                        className="min-h-[42px] px-5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm transition-colors"
                       >
-                        Опубликовать анонс (игровой прогноз: {smmMetrics.regs}) →
+                        Опубликовать анонс (прогноз: {smmMetrics.regs}) →
                       </button>
                     </div>
                   </div>
                 </div>
 
-                {/* RIGHT 5 COLS: INTERACTIVE SMARTPHONE FEED WITH SWIPEABLE SMM CARDS */}
-                <div className="lg:col-span-5 flex flex-col items-center space-y-3">
-                  <div className="w-full max-w-[365px] rounded-[34px] bg-[#0f172a] p-3 shadow-2xl border-4 border-[#273552] text-white">
-                    {/* Phone Status Bar */}
-                    <div className="flex items-center justify-between px-3 pb-2 text-[10px] font-mono-tabular text-white/75">
+                {/* RIGHT 5 COLS: REALISTIC SMARTPHONE SOCIAL FEED */}
+                <div className="lg:col-span-5 flex flex-col items-center">
+                  <div className="w-full max-w-[365px] rounded-[36px] bg-[#0f172a] p-3 shadow-2xl border-4 border-[#273552] text-white">
+                    <div className="flex items-center justify-between px-3 pb-2 text-[10px] font-mono-tabular text-slate-300">
                       <span>18:30</span>
-                      <span className="w-16 h-3 rounded-full bg-black/75" />
-                      <span>VK / TG · 5G</span>
+                      <span className="w-16 h-3.5 rounded-full bg-black" />
+                      <span>5G · 100%</span>
                     </div>
 
                     <div className="rounded-[24px] bg-white text-[#13294b] overflow-hidden">
-                      {/* Clickable Account Header & Timing (Step 3) */}
+                      {/* Account Header & Timing */}
                       <button
                         type="button"
                         onClick={() => setSmmStepIdx(3)}
                         className={`w-full px-3.5 py-2.5 flex items-center justify-between border-b text-left transition-colors ${
                           smmStepIdx === 3
-                            ? 'bg-[#f0f7ff] border-[#0284c7]'
-                            : 'border-[#13294b]/10 hover:bg-[#f4f7fc]'
+                            ? 'bg-sky-50 border-sky-400'
+                            : 'border-slate-100 hover:bg-slate-50'
                         }`}
-                        title="4. Время и площадка размещения"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-full bg-[#c41e2e] text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-[#c41e2e] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">
                             БН
                           </div>
                           <div className="leading-tight min-w-0">
-                            <div className="text-xs font-extrabold inline-flex items-center gap-1">
+                            <div className="text-xs font-bold inline-flex items-center gap-1">
                               <span>Библиотека · БГИИК</span>
-                              <CheckCircle2 className="w-3 h-3 text-[#135c75]" />
+                              <CheckCircle2 className="w-3 h-3 text-sky-600" />
                             </div>
-                            <div className="text-[10px] text-[#135c75] font-bold truncate">
+                            <div className="text-[10px] text-slate-500 font-medium truncate">
                               {activeTiming?.preview}
                             </div>
                           </div>
                         </div>
-                        <span className="font-mono-tabular text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-[#13294b]/10 text-[#13294b] shrink-0">
-                          Шаг 4
+                        <span className="font-mono-tabular text-[10px] text-slate-400 shrink-0">
+                          4/4
                         </span>
                       </button>
 
-                      {/* Clickable Visual Block: Multi-Slide SMM Carousel vs Wall of Text (Step 1) */}
+                      {/* Swipeable Carousel vs Single Photo vs Text Wall */}
                       <div
                         onClick={() => setSmmStepIdx(1)}
-                        className={`relative cursor-pointer border-b-2 transition-all ${
-                          smmStepIdx === 1 ? 'border-[#0284c7]' : 'border-transparent'
+                        className={`relative cursor-pointer border-b-2 transition-colors ${
+                          smmStepIdx === 1 ? 'border-sky-500' : 'border-transparent'
                         }`}
-                        title="2. Визуальное оформление поста"
                       >
                         {smmPicks.visual === 'best' ? (
                           <div className="relative aspect-[16/10] bg-[#13294b] overflow-hidden">
@@ -1429,8 +1491,8 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#0d1f3a]/90 via-[#0d1f3a]/25 to-transparent" />
                             <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
-                              <span className="px-2 py-0.5 rounded bg-[#c41e2e] text-white font-mono-tabular text-[9px] font-extrabold">
-                                КАРТОЧКА {smmCardSlide + 1} / 3
+                              <span className="px-2 py-0.5 rounded bg-black/65 text-white font-mono-tabular text-[9px] font-bold">
+                                {smmCardSlide + 1} / 3
                               </span>
                               <div
                                 className="flex items-center gap-1"
@@ -1444,10 +1506,10 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                                       soundEngine.playSelectTick();
                                       setSmmCardSlide(idx);
                                     }}
-                                    className={`px-2 py-0.5 rounded text-[9px] font-mono-tabular font-extrabold transition-colors ${
+                                    className={`px-2 py-0.5 rounded text-[9px] font-mono-tabular font-bold transition-colors ${
                                       smmCardSlide === idx
-                                        ? 'bg-[#0284c7] text-white'
-                                        : 'bg-black/55 text-white/80 hover:bg-black/80'
+                                        ? 'bg-sky-500 text-white'
+                                        : 'bg-black/60 text-white/80 hover:bg-black/80'
                                     }`}
                                   >
                                     {idx + 1}
@@ -1456,129 +1518,120 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                               </div>
                             </div>
                             <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#7dd3fc]">
+                              <div className="text-[10px] font-medium text-sky-300">
                                 {smmCardSlide === 0
                                   ? 'Слайд 1 · Афиша события'
                                   : smmCardSlide === 1
                                     ? 'Слайд 2 · 18:30 Главный зал'
                                     : 'Слайд 3 · 19:30 Интерактивные зоны'}
                               </div>
-                              <div className="font-display font-extrabold text-xs leading-snug">
+                              <div className="font-display font-bold text-xs leading-snug">
                                 {smmCardSlide === 0
                                   ? 'Библионочь в пятницу · Вход свободный!'
                                   : smmCardSlide === 1
-                                    ? 'Командный книжный квиз и встреча с автором'
-                                    : 'Фотозона, печать открыток и буккроссинг'}
+                                    ? 'Квиз о профессиях и встреча со студентами'
+                                    : 'Фотозона, разговор о поступлении и буккроссинг'}
                               </div>
                             </div>
                           </div>
                         ) : smmPicks.visual === 'photo' ? (
                           <div className="relative aspect-[16/10] bg-[#0f172a] overflow-hidden">
                             <img
-                              src={MEDIA.sceneLibraryDesk}
-                              alt="Фото зала библиотеки"
+                              src={MEDIA.w3SmmEmptyHall}
+                              alt="Пустой читальный зал библиотеки"
                               referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover opacity-85"
+                              className="w-full h-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
-                            <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-black/60 text-white/90 text-[9px] font-bold">
-                              1 фото · без расписания
-                            </div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15" />
                             <div className="absolute bottom-2.5 left-3 right-3 text-white text-[10px] leading-snug">
-                              Читальный зал готов к вечеру — подробности и время ищите в тексте ниже.
+                              1 фото пустого зала без расписания · подробности и время ищите в тексте ниже.
                             </div>
                           </div>
                         ) : (
-                          <div className="bg-[#f8fafc] border-y border-[#13294b]/10 p-3.5 space-y-1.5">
-                            <div className="flex items-center justify-between text-[9px] font-bold text-[#13294b]/55">
-                              <span>Текстовое объявление · без иллюстраций</span>
-                              <span>Шаг 2</span>
+                          <div className="bg-slate-50 border-y border-slate-200 p-3.5 space-y-1.5">
+                            <div className="text-[10px] font-semibold text-slate-400">
+                              Текстовое объявление · без иллюстраций
                             </div>
-                            <p className="text-[11px] leading-relaxed text-[#13294b]/80 line-clamp-4">
+                            <p className="text-[11px] leading-relaxed text-slate-600 line-clamp-4">
                               Уведомляем читателей о проведении вечерней программы в пятницу. В
                               программе запланированы тематические встречи, викторина и работа
-                              творческих площадок согласно расписанию отдела...
+                              творческих площадок согласно расписанию отдела…
                             </p>
                           </div>
                         )}
                       </div>
 
-                      {/* Post Body & Engagement Metrics */}
+                      {/* Engagement Bar + Clickable Hook + CTA */}
                       <div className="p-3.5 space-y-2.5">
-                        <div className="flex items-center justify-between text-xs font-extrabold font-mono-tabular">
+                        <div className="flex items-center justify-between text-xs font-bold font-mono-tabular">
                           <span className="inline-flex items-center gap-1 text-[#c41e2e]">
-                            <Heart className="w-4 h-4 fill-current" />{' '}
+                            <Heart className="w-4 h-4 fill-current" />
                             <AnimatedNumber value={smmMetrics.likes} />
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[#135c75]">
-                            <MessageCircle className="w-4 h-4" />{' '}
+                          <span className="inline-flex items-center gap-1 text-slate-600">
+                            <MessageCircle className="w-4 h-4" />
                             <AnimatedNumber value={smmMetrics.comments} />
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[#157a4f]">
-                            <Users className="w-4 h-4" />{' '}
-                            Прогноз: <AnimatedNumber value={smmMetrics.regs} />
+                          <span className="inline-flex items-center gap-1 text-emerald-700">
+                            <Users className="w-4 h-4" />
+                            <AnimatedNumber value={smmMetrics.regs} /> рег.
                           </span>
                         </div>
 
-                        {/* Clickable Hook Text (Step 0) */}
                         <button
                           type="button"
                           onClick={() => setSmmStepIdx(0)}
-                          className={`w-full text-left p-2 rounded-xl border transition-colors ${
+                          className={`w-full text-left p-2.5 rounded-lg border transition-colors ${
                             smmStepIdx === 0
-                              ? 'bg-[#f0f7ff] border-[#0284c7]'
-                              : 'bg-[#f8fafd] border-transparent hover:border-[#13294b]/15'
+                              ? 'bg-sky-50 border-sky-400'
+                              : 'bg-slate-50 border-transparent hover:border-slate-200'
                           }`}
-                          title="1. Заголовок анонса"
                         >
-                          <div className="text-xs font-extrabold text-[#13294b] leading-snug">
+                          <div className="text-xs font-bold text-[#13294b] leading-snug">
                             {activeHook?.preview}
                           </div>
-                          <div className="text-[10px] font-bold text-[#135c75] mt-1">
-                            #Библионочь #БГИИК #КафедраБИД #ИнфополисБИД
+                          <div className="text-[10px] font-medium text-[#135c75] mt-1">
+                            #Библионочь #БГИИК #КафедраБИД
                           </div>
                         </button>
 
-                        {/* Clickable Call-to-Action Button (Step 2) */}
                         <button
                           type="button"
                           onClick={() => setSmmStepIdx(2)}
-                          className={`w-full text-left p-2 rounded-xl border transition-colors space-y-1.5 ${
+                          className={`w-full text-left p-2.5 rounded-lg border transition-colors space-y-1.5 ${
                             smmStepIdx === 2
-                              ? 'bg-[#f0f7ff] border-[#0284c7]'
-                              : 'bg-[#f8fafd] border-transparent hover:border-[#13294b]/15'
+                              ? 'bg-sky-50 border-sky-400'
+                              : 'bg-slate-50 border-transparent hover:border-slate-200'
                           }`}
-                          title="3. Призыв к действию"
                         >
-                          <div className="text-[11px] text-[#13294b]/80 leading-snug">
+                          <div className="text-[11px] text-slate-700 leading-snug">
                             {activeCta?.preview}
                           </div>
                           <div
-                            className={`rounded-lg text-center py-1.5 text-[11px] font-extrabold ${
+                            className={`rounded-md text-center py-1.5 text-[11px] font-bold ${
                               smmPicks.cta === 'best'
-                                ? 'bg-[#157a4f] text-white'
-                                : 'bg-[#e2e8f0] text-[#13294b]/60'
+                                ? 'bg-emerald-700 text-white'
+                                : 'bg-slate-200 text-slate-500'
                             }`}
                           >
                             {smmPicks.cta === 'best'
-                              ? 'Записаться на «Библионочь» (свободный вход) →'
+                              ? 'Записаться на «Библионочь» →'
                               : 'Кнопка регистрации не прикреплена'}
                           </div>
                         </button>
 
-                        {/* Goal Progress Bar */}
-                        <div className="pt-2 border-t border-[#13294b]/10 space-y-1">
-                          <div className="flex justify-between text-[11px] font-extrabold">
-                            <span>Игровой прогноз регистраций (цель: 400)</span>
+                        <div className="pt-2 border-t border-slate-100 space-y-1">
+                          <div className="flex justify-between text-[11px] font-semibold">
+                            <span className="text-slate-600">Прогноз регистраций (цель 400)</span>
                             <span
-                              className={`font-mono-tabular ${
-                                smmMetrics.regs >= 400 ? 'text-[#157a4f]' : 'text-[#c41e2e]'
+                              className={`font-mono-tabular font-bold ${
+                                smmMetrics.regs >= 400 ? 'text-emerald-700' : 'text-[#c41e2e]'
                               }`}
                             >
                               {smmMetrics.regs} / 400
                             </span>
                           </div>
-                          <div className="h-2 rounded-full bg-[#e9edf5] overflow-hidden">
+                          <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
                             <div
                               className="h-full rounded-full transition-all duration-300"
                               style={{
@@ -1596,7 +1649,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
             </>
           )}
 
-          {/* ============ TASK 3: COMMUNITY MODERATION INBOX + CHAT THREAD ============ */}
+          {/* ============ TASK 3: SOCIAL COMMUNITY MODERATION DESK ============ */}
           {taskIdx === 3 && (
             <>
               <MissionBanner
@@ -1604,11 +1657,17 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                 imageAlt="Общение с читателями в комментариях к Библионочи"
                 stepLabel="Проф-трек 03 · Комьюнити-менеджер · Шаг 4 из 4"
                 title="Работа с аудиторией: ответь на 4 комментария читателей под анонсом"
-                goal="Анонс «Библионочи» опубликован в соцсетях библиотеки! Под постом сразу появились комментарии подписчиков: организационный вопрос о билетах, замечание о гардеробе, благодарность с фото и слух о платном входе. Ответь каждому читателю грамотно, вежливо и с опорой на факты от лица библиотеки."
+                goal="Под постом сразу появились комментарии подписчиков: организационный вопрос о билетах, замечание о гардеробе, благодарность с фото и слух о платном входе. Ответь каждому читателю грамотно, вежливо и с опорой на факты."
                 steps={[
                   { text: 'Прочитай комментарий читателя ниже', done: true },
-                  { text: 'Выбери грамотный ответ от лица библиотеки', done: Object.keys(resolvedChats).length > 0 },
-                  { text: 'Разбери все 4 комментария подписчиков', done: Object.keys(resolvedChats).length === 4 },
+                  {
+                    text: 'Выбери грамотный ответ от лица библиотеки',
+                    done: Object.keys(resolvedChats).length > 0,
+                  },
+                  {
+                    text: 'Разбери все 4 комментария подписчиков',
+                    done: Object.keys(resolvedChats).length === 4,
+                  },
                 ]}
                 resultPreview="Все 4 комментария отработаны, читатели получили точные ответы."
                 accentColor="#13294b"
@@ -1620,8 +1679,8 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
               />
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* LEFT 4 COLS: POST PREVIEW + DIALOG INBOX */}
-                <div className="lg:col-span-4 bg-white rounded-3xl overflow-hidden border border-[#13294b]/12 shadow-md">
+                {/* LEFT 4 COLS: SOCIAL INBOX QUEUE */}
+                <div className="lg:col-span-4 bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
                   <div className="relative aspect-[16/9]">
                     <img
                       src={MEDIA.w3SmmCards}
@@ -1629,13 +1688,16 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#13294b]/85 via-transparent to-transparent" />
-                    <div className="absolute bottom-2.5 left-3.5 right-3.5 text-white font-display font-extrabold text-xs">
-                      Анонс «Библионочи» · Комментарии ({Object.keys(resolvedChats).length}/4)
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0f1f36]/90 via-transparent to-transparent" />
+                    <div className="absolute bottom-2.5 left-3.5 right-3.5 text-white font-display font-bold text-xs flex items-center justify-between">
+                      <span>Комментарии к анонсу</span>
+                      <span className="font-mono-tabular text-sky-300">
+                        {Object.keys(resolvedChats).length} / 4
+                      </span>
                     </div>
                   </div>
 
-                  <div className="p-3.5 space-y-2">
+                  <div className="p-3 space-y-1.5">
                     {COMMUNITY_COMMENTS.map((c, idx) => {
                       const done = Boolean(resolvedChats[c.id]);
                       const active = chatIdx === idx;
@@ -1648,31 +1710,31 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                             setChatIdx(idx);
                             setChatWarning(null);
                           }}
-                          className={`w-full p-2.5 rounded-2xl text-left flex items-center justify-between gap-2.5 transition-all ${
+                          className={`w-full p-2.5 rounded-xl text-left flex items-center justify-between gap-2.5 transition-colors border ${
                             active
-                              ? 'bg-[#13294b] text-white shadow-xs'
+                              ? 'bg-[#13294b] text-white border-[#13294b]'
                               : done
-                                ? 'bg-[#e9f7ef] text-[#157a4f]'
-                                : 'bg-[#f4f7fc] text-[#13294b] hover:bg-[#e7eef9]'
+                                ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                                : 'bg-slate-50 text-[#13294b] border-transparent hover:bg-slate-100'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span
-                              className={`w-8 h-8 rounded-full font-display font-extrabold text-xs flex items-center justify-center shrink-0 ${
+                              className={`w-8 h-8 rounded-full font-display font-bold text-xs flex items-center justify-center shrink-0 ${
                                 active
-                                  ? 'bg-[#0284c7] text-white'
+                                  ? 'bg-sky-600 text-white'
                                   : done
-                                    ? 'bg-[#157a4f] text-white'
-                                    : 'bg-[#13294b]/12 text-[#13294b]'
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-slate-200 text-[#13294b]'
                               }`}
                             >
                               {c.author[0]}
                             </span>
                             <div className="min-w-0">
-                              <div className="text-xs font-extrabold truncate">{c.author}</div>
+                              <div className="text-xs font-bold truncate">{c.author}</div>
                               <div
                                 className={`text-[10px] truncate ${
-                                  active ? 'text-white/70' : 'text-current/70'
+                                  active ? 'text-slate-300' : 'text-slate-500'
                                 }`}
                               >
                                 {c.tag}
@@ -1680,79 +1742,85 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
                             </div>
                           </div>
                           {done ? (
-                            <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          ) : active ? (
-                            <span className="w-2 h-2 rounded-full bg-[#38bdf8] shrink-0" />
-                          ) : null}
+                            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                          ) : (
+                            <span
+                              className={`text-[10px] font-semibold shrink-0 ${
+                                active ? 'text-sky-300' : 'text-slate-400'
+                              }`}
+                            >
+                              {active ? 'Открыто' : 'Ждёт'}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* RIGHT 8 COLS: REALISTIC COMMENT THREAD */}
-                <div className="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-[#13294b]/12 shadow-lg space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#13294b]/10 pb-3">
+                {/* RIGHT 8 COLS: COMMUNITY COMMENT THREAD */}
+                <div className="lg:col-span-8 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-9 h-9 rounded-full bg-[#c41e2e] text-white font-display font-extrabold text-sm flex items-center justify-center">
+                      <span className="w-9 h-9 rounded-full bg-[#c41e2e] text-white font-display font-bold text-sm flex items-center justify-center">
                         {currentComment.author[0]}
                       </span>
                       <div>
-                        <div className="font-display font-extrabold text-sm text-[#13294b]">
+                        <div className="font-display font-bold text-sm text-[#13294b]">
                           {currentComment.author} · {currentComment.role}
                         </div>
-                        <div className="text-[11px] font-bold text-[#135c75]">
+                        <div className="text-[11px] font-medium text-slate-500">
                           {currentComment.tag}
                         </div>
                       </div>
                     </div>
-                    <span className="font-mono-tabular text-xs font-bold text-[#13294b]/60">
+                    <span className="font-mono-tabular text-xs font-semibold text-slate-500">
                       Обращение {chatIdx + 1} / {COMMUNITY_COMMENTS.length}
                     </span>
                   </div>
 
-                  {/* Guest Comment Bubble */}
-                  <div className="rounded-2xl rounded-tl-sm bg-[#f4f7fc] border border-[#13294b]/10 p-4 text-sm sm:text-base font-bold text-[#13294b] leading-relaxed">
+                  {/* Subscriber Comment Bubble */}
+                  <div className="rounded-2xl rounded-tl-sm bg-slate-50 border border-slate-200 p-4 text-sm sm:text-[15px] font-semibold text-[#13294b] leading-relaxed">
                     {currentComment.text}
                   </div>
 
-                  {/* Resolved Official Reply + Guest Reaction */}
+                  {/* Official Verified Library Reply + Guest Reaction */}
                   {resolvedChats[currentComment.id] && (
                     <div className="space-y-2.5 animate-card-in">
-                      <div className="rounded-2xl rounded-tr-sm bg-[#13294b] text-white p-4 ml-6 sm:ml-10 text-sm font-semibold shadow-sm">
-                        <div className="text-[11px] font-extrabold text-[#7dd3fc] mb-1 inline-flex items-center gap-1">
+                      <div className="rounded-2xl rounded-tr-sm bg-[#13294b] text-white p-4 ml-6 sm:ml-10 text-sm leading-relaxed">
+                        <div className="text-[11px] font-semibold text-sky-300 mb-1 inline-flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          Библиотека · БГИИК (Официальный ответ)
+                          <span>Библиотека · БГИИК (Официальный ответ)</span>
                         </div>
                         <div>{resolvedChats[currentComment.id].reply}</div>
                       </div>
-                      <div className="rounded-2xl bg-[#e9f7ef] border border-[#157a4f]/30 text-[#157a4f] p-3.5 text-sm font-extrabold">
+                      <div className="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 p-3.5 text-sm font-semibold">
                         {resolvedChats[currentComment.id].guestReaction}
                       </div>
                     </div>
                   )}
 
                   {chatWarning && (
-                    <div className="rounded-xl bg-[#fde8ea] border border-[#c41e2e]/30 px-4 py-3 text-xs sm:text-sm font-bold text-[#c41e2e] animate-stage-shake">
+                    <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs sm:text-sm font-semibold text-[#c41e2e] animate-stage-shake">
                       {chatWarning}
                     </div>
                   )}
 
-                  {/* Reply Options */}
+                  {/* Reply Composer Options */}
                   {!resolvedChats[currentComment.id] && (
                     <div className="space-y-2.5">
-                      <div className="text-xs font-extrabold uppercase tracking-wider text-[#13294b]/65">
-                        Выбери ответ от лица библиотеки:
+                      <div className="text-xs font-semibold text-slate-500">
+                        Выбери официальный ответ от лица библиотеки:
                       </div>
                       {currentComment.options.map((opt) => (
                         <button
                           key={opt.id}
                           type="button"
                           onClick={() => handleSendChatReply(opt)}
-                          className="w-full p-4 rounded-2xl bg-[#f7f9fd] hover:bg-[#13294b] hover:text-white border-2 border-[#13294b]/12 hover:border-[#13294b] text-left text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 group"
+                          className="w-full p-3.5 rounded-xl bg-slate-50 hover:bg-[#13294b] hover:text-white border border-slate-200 hover:border-[#13294b] text-left text-xs sm:text-sm font-semibold transition-colors flex items-center justify-between gap-3 group"
                         >
-                          <span>{opt.label}</span>
-                          <Send className="w-4 h-4 shrink-0 text-[#135c75] group-hover:text-[#7dd3fc]" />
+                          <span className="leading-snug">{opt.label}</span>
+                          <Send className="w-4 h-4 shrink-0 text-[#135c75] group-hover:text-sky-300" />
                         </button>
                       ))}
                     </div>

@@ -9,6 +9,7 @@ interface FeedbackModalProps {
   onClose: () => void;
   onAction: () => void;
   onBackToWorld?: () => void;
+  backToWorldLabel?: string;
 }
 
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({
@@ -16,6 +17,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   onClose,
   onAction,
   onBackToWorld,
+  backToWorldLabel = 'На главную',
 }) => {
   const isSuccess = Boolean(feedback?.success);
   const isHint = Boolean(feedback && !feedback.success && feedback.title.toLowerCase().includes('подсказк'));
@@ -176,7 +178,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                       className="min-h-[42px] px-4 rounded-xl bg-[#f0f7ff] hover:bg-[#e0f2fe] text-sm font-extrabold text-[#13294b] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                     >
                       <ArrowLeft className="w-4 h-4" />
-                      На главную
+                      {backToWorldLabel}
                     </button>
                   )}
                   <button

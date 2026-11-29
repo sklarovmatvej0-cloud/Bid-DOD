@@ -1,21 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
-  ArrowDown,
-  ArrowLeft,
   ArrowRight,
-  ArrowUp,
   Check,
-  ChevronDown,
-  ChevronUp,
-  Compass,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Footprints,
-  LayoutGrid,
-  MousePointerClick,
+  Gift,
+  GraduationCap,
+  Maximize2,
   RotateCcw,
   RotateCw,
   Sparkles,
 } from 'lucide-react';
+import { STICKERS } from '../game/assets';
 import { WORKSHOPS } from '../game/knigogradData';
 import { KnigogradSave, ScreenRoute, WorkshopId } from '../game/knigogradTypes';
 import { soundEngine } from '../game/sound';
@@ -23,7 +22,6 @@ import {
   AABB,
   buildKnigogradWorld,
   KnigogradWorldHandles,
-  updateStationLabelSprite,
   WorldStation,
 } from '../three/knigogradWorld';
 import {
@@ -32,29 +30,102 @@ import {
   isWebGLAvailable,
   scheduleAfterDraw,
 } from '../three/webglUtils';
+import { BiblikCoin } from './TopBar';
 
-export interface PlayerWorldPos {
-  x: number;
-  z: number;
-  rotY: number;
-}
+export type CameraMode = 'walk' | 'overview' | 'w1' | 'w2' | 'w3';
 
 interface KnigogradExplorer3DProps {
   save: KnigogradSave;
   totalBibliks: number;
   completedTasks: number;
-  initialPlayerPos?: PlayerWorldPos;
-  onSavePlayerPos?: (pos: PlayerWorldPos) => void;
   onNavigate: (route: ScreenRoute) => void;
   onSwitchTo2D: () => void;
 }
 
+interface StationMeta {
+  id: string;
+  workshop: WorkshopId;
+  taskIdx: number;
+  globalStep: number;
+  title: string;
+  shortDesc: string;
+  roomName: string;
+  accentHex: string;
+  dioramaEffect: string;
+}
+
+const HALL_PRESETS: Record<
+  Exclude<CameraMode, 'walk'>,
+  { target: [number, number, number]; dist: number; yaw: number; pitch: number; label: string }
+> = {
+  overview: {
+    target: [0, 0.7, -0.8],
+    dist: 22.8,
+    yaw: 0.14,
+    pitch: 0.58,
+    label: 'Обзор сверху',
+  },
+  w1: {
+    target: [-9.6, 0.9, -1.2],
+    dist: 11.4,
+    yaw: 0.28,
+    pitch: 0.55,
+    label: 'Библиотека',
+  },
+  w2: {
+    target: [0, 0.9, -5.2],
+    dist: 10.2,
+    yaw: 0.04,
+    pitch: 0.54,
+    label: 'Редакция',
+  },
+  w3: {
+    target: [9.6, 0.9, -1.1],
+    dist: 11.4,
+    yaw: -0.28,
+    pitch: 0.55,
+    label: 'Библионочь',
+  },
+};
+
+const STATION_DIORAMA_EFFECTS: Record<string, string> = {
+  'w1-0': 'Фолиант 1898 года бережно уложится в архивный футляр «Фонд редких книг» в холле.',
+  'w1-1': 'Посетитель у стеллажа ББК получит нужную книгу и с радостью заберёт её в зал.',
+  'w1-2': 'Стойка электронного каталога отметится сверкой записи по стандарту ГОСТ.',
+  'w1-3': 'Выставка «Тайны океана» засияет глубоким морским светом и оживёт пузырьками.',
+  'w2-0': 'Редакционный стол планёрки отметит утверждённый план свежего номера журнала.',
+  'w2-1': 'На рабочем столе появится готовый макет полосы, скомпонованной по модульной сетке.',
+  'w2-2': 'Печатный станок выйдет из затора, загорится зелёный сигнал и пойдут листы.',
+  'w2-3': 'На выдаче типографии вырастет стопка свежего тиража вашего журнала.',
+  'w3-0': 'Гирлянды под потолком зала «Библионочи» зажгутся тёплым праздничным светом.',
+  'w3-1': 'На главной сцене вспыхнет золотой софит — площадки фестиваля готовы.',
+  'w3-2': 'В медиастудии включится кольцевая лампа, а над столом SMM полетят реакции.',
+  'w3-3': 'Перед сценой соберутся гости «Библионочи» — весь Инфополис оживёт праздником!',
+};
+
+const STATION_STICKERS: Record<string, string> = {
+  'w1-0': STICKERS.sourceCheck,
+  'w1-1': STICKERS.systematize,
+  'w1-2': STICKERS.gost,
+  'w1-3': STICKERS.inResource,
+  'w2-0': STICKERS.sourceCheck,
+  'w2-1': STICKERS.noFormat,
+  'w2-2': STICKERS.editing,
+  'w2-3': STICKERS.gost,
+  'w3-0': STICKERS.ideasFull,
+  'w3-1': STICKERS.teamIdea,
+  'w3-2': STICKERS.content,
+  'w3-3': STICKERS.vibe,
+};
+
+// Pre-allocated math helpers (zero GC inside animation loop)
 const _mouseNdc = new THREE.Vector2();
 const _moveVec = new THREE.Vector3();
 const _desiredCamPos = new THREE.Vector3();
 const _desiredLook = new THREE.Vector3();
 const _currentLook = new THREE.Vector3();
-const _stepStart = new THREE.Vector3();
+const _projVec = new THREE.Vector3();
+const _tempColor = new THREE.Color();
 
 function getZoneOf(x: number, z: number): 'w1' | 'w2' | 'w3' | 'lobby' {
   if (x < -4.75) return 'w1';
@@ -63,10 +134,6 @@ function getZoneOf(x: number, z: number): 'w1' | 'w2' | 'w3' | 'lobby' {
   return 'lobby';
 }
 
-/**
- * Computes clean archway-aware waypoints between zones so click-to-walk and
- * auto-guide never get stuck against dividing walls.
- */
 function buildWalkPath(
   fromX: number,
   fromZ: number,
@@ -78,7 +145,6 @@ function buildWalkPath(
   const pts: THREE.Vector3[] = [];
 
   if (startZone !== endZone) {
-    // Exit current wing through its grand archway into the Central Atrium
     if (startZone === 'w1') {
       pts.push(new THREE.Vector3(-4.75, 0, 2.2));
       pts.push(new THREE.Vector3(-2.1, 0, 3.3));
@@ -92,11 +158,9 @@ function buildWalkPath(
         pts.push(new THREE.Vector3(1.85, 0, 2.2));
       }
     } else if (startZone === 'lobby' && endZone === 'w2' && fromZ > 1.8 && Math.abs(fromX) < 1.8) {
-      // Sidestep cleanly around the central circular atrium bench/tree at (0, 2.1)
       pts.push(new THREE.Vector3(fromX >= 0 ? 1.85 : -1.85, 0, 2.2));
     }
 
-    // Route neatly around the center atrium bench if crossing East <-> West
     if (
       (startZone === 'w1' && endZone === 'w3') ||
       (startZone === 'w3' && endZone === 'w1')
@@ -104,7 +168,6 @@ function buildWalkPath(
       pts.push(new THREE.Vector3(0, 0, 4.1));
     }
 
-    // Enter destination wing through its grand archway
     if (endZone === 'w1') {
       pts.push(new THREE.Vector3(-2.1, 0, 3.3));
       pts.push(new THREE.Vector3(-4.75, 0, 2.2));
@@ -154,85 +217,138 @@ function resolveCollision(
   return { x: nx, z: nz };
 }
 
+function createStudioSkyDome(): THREE.Mesh {
+  const geo = new THREE.SphereGeometry(72, 24, 16);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const topColor = new THREE.Color('#0c192f');
+  const horizonColor = new THREE.Color('#1d3559');
+  const bottomColor = new THREE.Color('#0a1324');
+  const tmp = new THREE.Color();
+
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i) / 72;
+    if (y >= 0) {
+      tmp.copy(horizonColor).lerp(topColor, Math.pow(y, 0.65));
+    } else {
+      tmp.copy(horizonColor).lerp(bottomColor, Math.pow(-y, 0.75));
+    }
+    colors[i * 3] = tmp.r;
+    colors[i * 3 + 1] = tmp.g;
+    colors[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  return new THREE.Mesh(
+    geo,
+    new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+    })
+  );
+}
+
 export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
   save,
   totalBibliks,
   completedTasks,
-  initialPlayerPos,
-  onSavePlayerPos,
   onNavigate,
   onSwitchTo2D,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const pinDomRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const stationPositionsRef = useRef<Record<string, [number, number, number]>>({});
+
   const [webglError, setWebglError] = useState(false);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
-  const [hasMovedOnce, setHasMovedOnce] = useState(false);
-  const [currentZone, setCurrentZone] = useState<'lobby' | 'w1' | 'w2' | 'w3'>('lobby');
-  const [playerRadar, setPlayerRadar] = useState<{ x: number; z: number; yaw: number }>({
-    x: initialPlayerPos?.x ?? 0,
-    z: initialPlayerPos?.z ?? 5.1,
-    yaw: 0,
-  });
-  const [hoveredStationTitle, setHoveredStationTitle] = useState<string | null>(null);
-  const [nearbyStation, setNearbyStation] = useState<{
-    id: string;
-    workshop: WorkshopId;
-    taskIdx: number;
-    title: string;
-    subtitle: string;
-    roomName: string;
-    accentHex: string;
-    completed: boolean;
-  } | null>(null);
-  const [walkingToLabel, setWalkingToLabel] = useState<string | null>(null);
+  const [cameraMode, setCameraMode] = useState<CameraMode>('walk');
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
+
+  const allStationsMeta = useMemo<StationMeta[]>(() => {
+    const list: StationMeta[] = [];
+    let globalStep = 1;
+    for (const ws of WORKSHOPS) {
+      const roomName =
+        ws.id === 1 ? 'Библиотека' : ws.id === 2 ? 'Редакция' : 'Библионочь';
+      const accentHex = ws.id === 1 ? '#135c75' : ws.id === 2 ? '#c41e2e' : '#d97706';
+      for (let idx = 0; idx < ws.tasks.length; idx++) {
+        const id = `w${ws.id}-${idx}`;
+        list.push({
+          id,
+          workshop: ws.id,
+          taskIdx: idx,
+          globalStep: globalStep++,
+          title: ws.tasks[idx].title,
+          shortDesc: ws.tasks[idx].shortDesc,
+          roomName,
+          accentHex,
+          dioramaEffect:
+            STATION_DIORAMA_EFFECTS[id] ?? 'Рабочее место отметится выполненным в 3D-зале.',
+        });
+      }
+    }
+    return list;
+  }, []);
+
+  const getProgressArr = useCallback(
+    (wId: WorkshopId) => (wId === 1 ? save.w1 : wId === 2 ? save.w2 : save.w3),
+    [save.w1, save.w2, save.w3]
+  );
+
+  const isStationDone = useCallback(
+    (wId: WorkshopId, taskIdx: number) => Boolean(getProgressArr(wId)[taskIdx]?.completed),
+    [getProgressArr]
+  );
+
+  const nextObjective = useMemo(() => {
+    for (const st of allStationsMeta) {
+      const arr = st.workshop === 1 ? save.w1 : st.workshop === 2 ? save.w2 : save.w3;
+      if (!arr[st.taskIdx]?.completed) return st;
+    }
+    return allStationsMeta[0];
+  }, [allStationsMeta, save.w1, save.w2, save.w3]);
+
+  const [selectedStationId, setSelectedStationId] = useState<string>(() => nextObjective.id);
+
+  const selectedStation = useMemo(
+    () => allStationsMeta.find((s) => s.id === selectedStationId) ?? nextObjective,
+    [allStationsMeta, selectedStationId, nextObjective]
+  );
 
   const saveRef = useRef(save);
   saveRef.current = save;
+  const cameraModeRef = useRef<CameraMode>(cameraMode);
+  cameraModeRef.current = cameraMode;
+  const selectedIdRef = useRef<string>(selectedStation.id);
+  selectedIdRef.current = selectedStation.id;
   const onNavigateRef = useRef(onNavigate);
   onNavigateRef.current = onNavigate;
-  const onSavePosRef = useRef(onSavePlayerPos);
-  onSavePosRef.current = onSavePlayerPos;
-  const initialPosRef = useRef(initialPlayerPos);
   const rotHoldStartRef = useRef(0);
 
-  // Next uncompleted station for clear quest tracking & glowing floor trail
-  const nextObjective = useMemo(() => {
-    for (const ws of WORKSHOPS) {
-      const arr = ws.id === 1 ? save.w1 : ws.id === 2 ? save.w2 : save.w3;
-      const idx = arr.findIndex((t) => !t.completed);
-      if (idx !== -1) {
-        return {
-          stationId: `w${ws.id}-${idx}`,
-          workshop: ws.id,
-          taskIdx: idx,
-          roomName: ws.id === 1 ? 'Библиотека' : ws.id === 2 ? 'Редакция' : 'Библионочь',
-          title: ws.tasks[idx].title,
-          shortDesc: ws.tasks[idx].shortDesc,
-        };
-      }
-    }
-    return null;
-  }, [save.w1, save.w2, save.w3]);
-
-  const nextObjRef = useRef(nextObjective);
-  nextObjRef.current = nextObjective;
-
   const controllerRef = useRef<{
-    walkToStation: (stationId: string, openOnArrive: boolean) => void;
-    walkToRoom: (room: 'lobby' | 'w1' | 'w2' | 'w3') => void;
-    openNearby: () => void;
-    setVirtualKey: (
-      code: 'KeyW' | 'KeyS' | 'KeyA' | 'KeyD' | 'CamLeft' | 'CamRight',
-      pressed: boolean
-    ) => void;
+    setCameraMode: (mode: CameraMode) => void;
+    walkToStation: (stationId: string) => void;
+    setRotateKey: (dir: 'left' | 'right', pressed: boolean) => void;
     nudgeCameraYaw: (deltaRad: number) => void;
-    resetCameraView: () => void;
   } | null>(null);
 
-  const handleOpenStation = useCallback((workshop: WorkshopId, taskIdx: number) => {
+  const handleOpenWorkshop = useCallback((workshop: WorkshopId, taskIdx: number) => {
     soundEngine.playSelectTick();
     onNavigateRef.current({ view: 'workshop', workshop, task: taskIdx });
   }, []);
+
+  const handleStepDelta = useCallback(
+    (delta: -1 | 1) => {
+      const curIdx = allStationsMeta.findIndex((s) => s.id === selectedStation.id);
+      const nextIdx = (curIdx + delta + allStationsMeta.length) % allStationsMeta.length;
+      const target = allStationsMeta[nextIdx];
+      if (target) {
+        controllerRef.current?.walkToStation(target.id);
+      }
+    },
+    [allStationsMeta, selectedStation.id]
+  );
 
   useEffect(() => {
     const container = mountRef.current;
@@ -244,12 +360,12 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
 
     let disposed = false;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#e8dfd1');
-    scene.fog = new THREE.Fog('#e8dfd1', 26, 52);
+    scene.background = new THREE.Color('#132642');
+    scene.fog = new THREE.Fog('#132642', 38, 86);
 
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.2, 80);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.2, 120);
 
     let bundle: ReturnType<typeof createStudioRenderer>;
     try {
@@ -259,22 +375,23 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       return;
     }
     const { renderer, isSoftwareGl, envTexture } = bundle;
-    renderer.toneMappingExposure = 0.96;
-    scene.environmentIntensity = 0.45;
+    renderer.toneMappingExposure = 1.06;
+    scene.environmentIntensity = 0.52;
 
-    // Warm balanced museum/library lighting rig (<= 3 shadow casters, zero blowout)
-    const hemi = new THREE.HemisphereLight('#f5efe6', '#75604b', 0.58);
-    hemi.position.set(0, 18, 0);
+    scene.add(createStudioSkyDome());
+
+    const hemi = new THREE.HemisphereLight('#d9e8ff', '#2a364d', 0.62);
+    hemi.position.set(0, 22, 0);
     scene.add(hemi);
 
-    const sunKey = new THREE.DirectionalLight('#fff2db', 1.15);
-    sunKey.position.set(10, 16, 11);
+    const sunKey = new THREE.DirectionalLight('#ffefd6', 1.38);
+    sunKey.position.set(12, 20, 14);
     if (!isSoftwareGl) {
       sunKey.castShadow = true;
       sunKey.shadow.mapSize.set(2048, 2048);
       sunKey.shadow.camera.near = 2;
-      sunKey.shadow.camera.far = 48;
-      const d = 17;
+      sunKey.shadow.camera.far = 56;
+      const d = 19;
       sunKey.shadow.camera.left = -d;
       sunKey.shadow.camera.right = d;
       sunKey.shadow.camera.top = d;
@@ -284,21 +401,43 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     }
     scene.add(sunKey);
 
-    const fillRim = new THREE.DirectionalLight('#b9d6ff', 0.42);
-    fillRim.position.set(-14, 10, -10);
-    scene.add(fillRim);
+    const coolRim = new THREE.DirectionalLight('#7dd3fc', 0.56);
+    coolRim.position.set(-16, 11, -12);
+    scene.add(coolRim);
 
-    // Build entire cozy walkable Grand Knigograd World
+    const libPool = new THREE.PointLight('#ffe8c4', 1.4, 15, 1.5);
+    libPool.position.set(-9.5, 3.4, -0.5);
+    scene.add(libPool);
+
+    const editPool = new THREE.PointLight('#fff1db', 1.45, 14, 1.5);
+    editPool.position.set(0, 3.4, -5.0);
+    scene.add(editPool);
+
+    const atriumPool = new THREE.PointLight('#ffe2b5', 1.35, 13, 1.5);
+    atriumPool.position.set(0, 3.6, 2.8);
+    scene.add(atriumPool);
+
+    const festPool = new THREE.PointLight('#ffd28c', 1.25, 14, 1.5);
+    festPool.position.set(10.0, 3.5, 0.2);
+    scene.add(festPool);
+
     const world: KnigogradWorldHandles = buildKnigogradWorld(renderer, saveRef.current);
+    // Show our walkable 3D student character in the Central Atrium!
+    world.player.root.visible = true;
+    world.player.root.position.set(0, 0, 4.7);
+    world.player.root.rotation.y = Math.PI;
+    for (const dot of world.guideDots) {
+      dot.visible = false;
+    }
     scene.add(world.root);
 
-    // Click destination ring indicator on floor
+    // Subtle floor destination & click feedback rings
     const destRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.28, 0.42, 24),
+      new THREE.RingGeometry(0.24, 0.36, 24),
       new THREE.MeshBasicMaterial({
         color: '#ffd66b',
         transparent: true,
-        opacity: 0.9,
+        opacity: 0.85,
         side: THREE.DoubleSide,
       })
     );
@@ -307,13 +446,12 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     destRing.visible = false;
     scene.add(destRing);
 
-    // Subtle floor hover ring so players immediately see the floor is clickable to walk
     const hoverRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.22, 0.34, 24),
+      new THREE.RingGeometry(0.18, 0.28, 24),
       new THREE.MeshBasicMaterial({
         color: '#ffffff',
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.58,
         side: THREE.DoubleSide,
       })
     );
@@ -322,181 +460,160 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     hoverRing.visible = false;
     scene.add(hoverRing);
 
-    // Expanding floor click ripple for crisp tactile feedback without audio
     const clickRippleMat = new THREE.MeshBasicMaterial({
       color: '#ffd66b',
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
     });
-    const clickRipple = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.3, 28), clickRippleMat);
+    const clickRipple = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.28, 28), clickRippleMat);
     clickRipple.rotation.x = -Math.PI / 2;
     clickRipple.position.y = 0.052;
     clickRipple.visible = false;
     scene.add(clickRipple);
     let rippleProgress = 1;
 
-    // Gentle floating warm light motes in the hall (skipped on software GL)
+    const posMap: Record<string, [number, number, number]> = {};
+    for (const st of world.stations) {
+      posMap[st.id] = [st.pos.x, st.labelBaseY - 0.08, st.pos.z];
+    }
+    stationPositionsRef.current = posMap;
+
     let motePoints: THREE.Points | null = null;
     if (!isSoftwareGl) {
-      const moteCount = 72;
+      const moteCount = 56;
       const motePositions = new Float32Array(moteCount * 3);
       for (let i = 0; i < moteCount; i++) {
-        motePositions[i * 3] = (Math.random() - 0.5) * 26;
-        motePositions[i * 3 + 1] = 0.9 + Math.random() * 3.4;
-        motePositions[i * 3 + 2] = -8 + Math.random() * 14;
+        motePositions[i * 3] = (Math.random() - 0.5) * 30;
+        motePositions[i * 3 + 1] = 0.9 + Math.random() * 4.2;
+        motePositions[i * 3 + 2] = -9 + Math.random() * 16;
       }
       const moteGeo = new THREE.BufferGeometry();
       moteGeo.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
       const moteMat = new THREE.PointsMaterial({
-        color: '#fff4d2',
-        size: 0.08,
+        color: '#ffe9b8',
+        size: 0.07,
         transparent: true,
-        opacity: 0.48,
+        opacity: 0.42,
         depthWrite: false,
       });
       motePoints = new THREE.Points(moteGeo, moteMat);
       scene.add(motePoints);
     }
 
-    // Restore player starting position
-    const startX = initialPosRef.current?.x ?? 0;
-    const startZ = initialPosRef.current?.z ?? 5.1;
-    const startRotY = initialPosRef.current?.rotY ?? Math.PI;
-    world.player.root.position.set(startX, 0, startZ);
-    world.player.root.rotation.y = startRotY;
-
-    // 3rd-person smooth orbital follow camera state (full 360° yaw + tilt + zoom)
-    const DEFAULT_YAW = 0;
-    const DEFAULT_PITCH = 0.67; // ~38° cozy architectural angle
-    const DEFAULT_DIST = 9.4;
-    let camYaw = DEFAULT_YAW;
-    let targetCamYaw = DEFAULT_YAW;
-    let camPitch = DEFAULT_PITCH;
-    let targetCamPitch = DEFAULT_PITCH;
-    let camDist = DEFAULT_DIST;
-    let targetCamDist = DEFAULT_DIST;
+    // Camera state (starts in Walk mode following the character cleanly!)
+    let camYaw = 0.08;
+    let targetCamYaw = 0.08;
+    let camPitch = 0.62;
+    let targetCamPitch = 0.62;
+    let camDist = 10.6;
+    let targetCamDist = 10.6;
+    const targetOrbitCenter = new THREE.Vector3(0, 1.0, 4.7);
+    const currentOrbitCenter = new THREE.Vector3(0, 1.0, 4.7);
 
     const initHoriz = Math.cos(camPitch) * camDist;
-    const initHeight = 1.15 + Math.sin(camPitch) * camDist;
-    camera.position.set(startX, initHeight, startZ + initHoriz);
-    _currentLook.set(startX, 1.15, startZ - 0.6);
+    const initHeight = currentOrbitCenter.y + Math.sin(camPitch) * camDist;
+    camera.position.set(
+      currentOrbitCenter.x + Math.sin(camYaw) * initHoriz,
+      initHeight,
+      currentOrbitCenter.z + Math.cos(camYaw) * initHoriz
+    );
+    _currentLook.copy(currentOrbitCenter);
     camera.lookAt(_currentLook);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
 
-    // Input & Navigation state
+    // Smooth 3D evolution trackers driven by the 12 core specialist tasks
+    const sInit = saveRef.current;
+    let rareArchiveProgress = sInit.w1[0]?.completed ? 1 : 0;
+    let readerBookProgress = sInit.w1[1]?.completed ? 1 : 0;
+    let guestScale = sInit.w3[3]?.completed ? 0.92 : 0.001;
+
+    // Movement & interaction state
     const keys: Record<string, boolean> = {};
     let walkQueue: THREE.Vector3[] = [];
-    let pendingOpenStation: WorldStation | null = null;
-    let activeNearId: string | null = null;
+    let faceTargetOnArrive: THREE.Vector3 | null = null;
     let hoveredStationId: string | null = null;
-    let lastRadarPush = 0;
-    let lastZone: 'lobby' | 'w1' | 'w2' | 'w3' = getZoneOf(startX, startZ);
-    setCurrentZone(lastZone);
+    let activeNearId: string | null = null;
+    const rotKeys = { left: false, right: false };
 
-    // Track per-station sprite visual state so we only repaint canvas sprites on state change
-    const spriteStates = new Map<string, { completed: boolean; isNear: boolean }>();
-    const syncStationVisuals = (nearId: string | null) => {
+    const syncStationVisuals = () => {
       const s = saveRef.current;
+      const selId = selectedIdRef.current;
       for (const st of world.stations) {
         const arr = st.workshop === 1 ? s.w1 : st.workshop === 2 ? s.w2 : s.w3;
         const done = Boolean(arr[st.taskIdx]?.completed);
-        const isNear = st.id === nearId;
+        const isSel = st.id === selId;
         const isHovered = st.id === hoveredStationId;
 
-        const prev = spriteStates.get(st.id);
-        if (!prev || prev.completed !== done || prev.isNear !== isNear) {
-          spriteStates.set(st.id, { completed: done, isNear });
-          updateStationLabelSprite(st, done, isNear);
-        }
-
-        const ringColor = isNear || isHovered ? '#ffd66b' : done ? '#22c55e' : st.accentHex;
+        const ringColor = isHovered || isSel ? '#ffd66b' : done ? '#22c55e' : st.accentHex;
         st.ringMat.color.set(ringColor);
         st.ringMat.emissive.set(ringColor);
-        st.ringMat.emissiveIntensity = isNear ? 1.45 : isHovered ? 1.15 : done ? 0.65 : 0.55;
-        st.ringMesh.scale.setScalar(isHovered || isNear ? 1.16 : 1);
-        st.beaconMat.color.set(done ? '#22c55e' : st.accentHex);
-        st.beaconMat.emissive.set(isNear || isHovered ? '#ffd66b' : done ? '#22c55e' : st.accentHex);
-        st.beaconMat.emissiveIntensity = isNear ? 1.35 : isHovered ? 1.1 : 0.7;
+        st.ringMat.emissiveIntensity = isHovered || isSel ? 1.15 : done ? 0.45 : 0.3;
+        st.ringMat.opacity = isHovered || isSel ? 0.85 : done ? 0.42 : 0.28;
+        st.ringMesh.scale.setScalar(isHovered || isSel ? 1.15 : 0.95);
       }
 
-      // Dynamic room progress rewards
-      const w1Done = s.w1.filter((t) => t.completed).length;
       const w2Done = s.w2.filter((t) => t.completed).length;
-      const w3Done = s.w3.filter((t) => t.completed).length;
-      world.decor.w1ExhLight.intensity = 0.65 + w1Done * 0.45;
-      world.decor.w2MagStack.scale.y = 0.4 + w2Done * 0.22;
-      world.decor.w3StageLight.intensity = 0.9 + w3Done * 0.5;
+      world.decor.w2MagStack.scale.y = 0.25 + w2Done * 0.26;
     };
-    syncStationVisuals(null);
+    syncStationVisuals();
 
-    const triggerOpenStation = (st: WorldStation) => {
-      onSavePosRef.current?.({
-        x: world.player.root.position.x,
-        z: world.player.root.position.z,
-        rotY: world.player.root.rotation.y,
-      });
-      handleOpenStation(st.workshop, st.taskIdx);
+    const switchCameraMode = (mode: CameraMode) => {
+      cameraModeRef.current = mode;
+      setCameraMode(mode);
+      if (mode === 'walk') {
+        targetCamDist = 10.6;
+        targetCamPitch = 0.62;
+      } else {
+        const p = HALL_PRESETS[mode];
+        targetOrbitCenter.set(p.target[0], p.target[1], p.target[2]);
+        targetCamDist = p.dist;
+        targetCamYaw = p.yaw;
+        targetCamPitch = p.pitch;
+      }
+    };
+
+    const walkCharacterToStation = (st: WorldStation) => {
+      selectedIdRef.current = st.id;
+      setSelectedStationId(st.id);
+      syncStationVisuals();
+
+      // Switch to walk mode so camera follows the student walking to the workstation!
+      cameraModeRef.current = 'walk';
+      setCameraMode('walk');
+      targetCamDist = 9.4;
+      targetCamPitch = 0.58;
+
+      const p = world.player.root.position;
+      walkQueue = buildWalkPath(p.x, p.z, st.standPos.x, st.standPos.z);
+      faceTargetOnArrive = st.pos;
+      destRing.position.set(st.standPos.x, 0.05, st.standPos.z);
+      destRing.visible = true;
     };
 
     controllerRef.current = {
-      walkToStation: (stationId: string, openOnArrive: boolean) => {
-        const st = world.stations.find((item) => item.id === stationId);
-        if (!st) return;
-        setHasMovedOnce(true);
-        const p = world.player.root.position;
-        if (openOnArrive && p.distanceTo(st.standPos) < 1.35) {
-          triggerOpenStation(st);
-          return;
-        }
-        walkQueue = buildWalkPath(p.x, p.z, st.standPos.x, st.standPos.z);
-        pendingOpenStation = openOnArrive ? st : null;
-        destRing.position.set(st.standPos.x, 0.05, st.standPos.z);
-        destRing.visible = true;
-        setWalkingToLabel(st.title);
-      },
-      walkToRoom: (room) => {
+      setCameraMode: (mode) => {
         soundEngine.playSelectTick();
-        setHasMovedOnce(true);
-        const wp = world.roomWaypoints[room];
-        const p = world.player.root.position;
-        walkQueue = buildWalkPath(p.x, p.z, wp.x, wp.z);
-        pendingOpenStation = null;
-        destRing.position.set(wp.x, 0.05, wp.z);
-        destRing.visible = true;
-        const names = {
-          lobby: 'Центральный холл',
-          w1: 'Библиотека',
-          w2: 'Редакция',
-          w3: 'Зал «Библионочи»',
-        };
-        setWalkingToLabel(names[room]);
+        switchCameraMode(mode);
       },
-      openNearby: () => {
-        if (!activeNearId) return;
-        const st = world.stations.find((item) => item.id === activeNearId);
-        if (st) triggerOpenStation(st);
-      },
-      setVirtualKey: (code, pressed) => {
-        keys[code] = pressed;
-        if (pressed && code !== 'CamLeft' && code !== 'CamRight') {
-          setHasMovedOnce(true);
+      walkToStation: (stationId) => {
+        const st = world.stations.find((item) => item.id === stationId);
+        if (st) {
+          soundEngine.playSelectTick();
+          walkCharacterToStation(st);
         }
       },
-      nudgeCameraYaw: (deltaRad: number) => {
-        targetCamYaw += deltaRad;
+      setRotateKey: (dir, pressed) => {
+        rotKeys[dir] = pressed;
       },
-      resetCameraView: () => {
-        targetCamYaw = DEFAULT_YAW;
-        targetCamPitch = DEFAULT_PITCH;
-        targetCamDist = DEFAULT_DIST;
+      nudgeCameraYaw: (deltaRad) => {
+        targetCamYaw += deltaRad;
       },
     };
 
-    // Keyboard controls (prevent arrow scroll so movement works cleanly in iframes)
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (
@@ -510,34 +627,46 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         e.code === 'KeyD'
       ) {
         e.preventDefault();
-        setHasMovedOnce(true);
+        if (cameraModeRef.current !== 'walk') {
+          cameraModeRef.current = 'walk';
+          setCameraMode('walk');
+          targetCamDist = 10.6;
+          targetCamPitch = 0.62;
+        }
       }
       keys[e.code] = true;
-      if (e.code === 'KeyH') {
-        setDockCollapsed((prev) => !prev);
-      } else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') {
-        if (activeNearId) {
+      if (e.code === 'KeyQ') rotKeys.left = true;
+      else if (e.code === 'KeyR') rotKeys.right = true;
+      else if (e.code === 'KeyE' || e.code === 'Enter') {
+        const curSt = world.stations.find((s) => s.id === selectedIdRef.current);
+        if (curSt && activeNearId === curSt.id) {
           e.preventDefault();
-          controllerRef.current?.openNearby();
+          soundEngine.playSelectTick();
+          onNavigateRef.current({
+            view: 'workshop',
+            workshop: curSt.workshop,
+            task: curSt.taskIdx,
+          });
         }
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
       keys[e.code] = false;
+      if (e.code === 'KeyQ') rotKeys.left = false;
+      if (e.code === 'KeyR') rotKeys.right = false;
     };
     const onWindowBlur = () => {
       Object.keys(keys).forEach((k) => {
         keys[k] = false;
       });
+      rotKeys.left = false;
+      rotKeys.right = false;
     };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onWindowBlur);
 
-    // Mouse / Touch / Wheel controls:
-    // - Drag with Left or Right mouse button (or touch) to smoothly rotate & tilt the room
-    // - Quick Left-Click on floor or station to walk / open task
-    // - Mouse Wheel to zoom in/out
     const raycaster = new THREE.Raycaster();
     let isPointerDown = false;
     let isDragging = false;
@@ -549,7 +678,6 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
 
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
     const onPointerDown = (e: PointerEvent) => {
-      window.focus();
       isPointerDown = true;
       isDragging = e.button === 2 || e.button === 1;
       activeButton = e.button;
@@ -561,6 +689,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         renderer.domElement.style.cursor = 'grabbing';
       }
     };
+
     const onPointerMove = (e: PointerEvent) => {
       if (isPointerDown) {
         const dx = e.clientX - lastDragX;
@@ -578,8 +707,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         }
 
         if (isDragging) {
-          targetCamYaw -= dx * 0.0075;
-          targetCamPitch = THREE.MathUtils.clamp(targetCamPitch + dy * 0.0055, 0.42, 1.22);
+          targetCamYaw -= dx * 0.0068;
+          targetCamPitch = THREE.MathUtils.clamp(targetCamPitch + dy * 0.005, 0.34, 1.24);
           return;
         }
       }
@@ -587,6 +716,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       const now = performance.now();
       if (now - lastHoverCheck < 50) return;
       lastHoverCheck = now;
+
       const rect = renderer.domElement.getBoundingClientRect();
       if (
         e.clientX < rect.left ||
@@ -597,36 +727,42 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         hoverRing.visible = false;
         return;
       }
+
       _mouseNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       _mouseNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(_mouseNdc, camera);
+
       const stationHover = raycaster.intersectObjects(world.stationClickables, false);
       if (stationHover.length > 0) {
         const stId = (stationHover[0].object.userData?.stationId as string | undefined) ?? null;
         if (stId !== hoveredStationId) {
           hoveredStationId = stId;
-          syncStationVisuals(activeNearId);
+          syncStationVisuals();
           const stObj = stId ? world.stations.find((s) => s.id === stId) : null;
-          setHoveredStationTitle(stObj ? `${stObj.roomName} · ${stObj.title}` : null);
+          setHoveredLabel(stObj ? `${stObj.roomName} · ${stObj.title}` : null);
         }
         renderer.domElement.style.cursor = 'pointer';
         hoverRing.visible = false;
         return;
       }
+
       if (hoveredStationId !== null) {
         hoveredStationId = null;
-        syncStationVisuals(activeNearId);
-        setHoveredStationTitle(null);
+        syncStationVisuals();
+        setHoveredLabel(null);
       }
-      renderer.domElement.style.cursor = 'grab';
+
       const floorHits = raycaster.intersectObjects(world.floorClickables, false);
       if (floorHits.length > 0) {
         hoverRing.position.set(floorHits[0].point.x, 0.048, floorHits[0].point.z);
         hoverRing.visible = true;
+        renderer.domElement.style.cursor = 'pointer';
       } else {
         hoverRing.visible = false;
+        renderer.domElement.style.cursor = 'grab';
       }
     };
+
     const onPointerUp = (e: PointerEvent) => {
       if (!isPointerDown) return;
       const wasDragging = isDragging;
@@ -648,44 +784,52 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       ) {
         return;
       }
+
       _mouseNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       _mouseNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(_mouseNdc, camera);
 
-      // 1. Check click on any 3D station first
+      // 1. Click a station → walk student straight there!
       const stationHits = raycaster.intersectObjects(world.stationClickables, false);
       if (stationHits.length > 0) {
         const stId = stationHits[0].object.userData?.stationId as string | undefined;
         if (stId) {
-          soundEngine.playSelectTick();
-          setHasMovedOnce(true);
-          controllerRef.current?.walkToStation(stId, true);
+          const stObj = world.stations.find((s) => s.id === stId);
+          if (stObj) {
+            soundEngine.playSelectTick();
+            walkCharacterToStation(stObj);
+          }
           return;
         }
       }
 
-      // 2. Otherwise click on floor to walk there
+      // 2. Click anywhere on the floor → walk student right to that point!
       const floorHits = raycaster.intersectObjects(world.floorClickables, false);
       if (floorHits.length > 0) {
         const pt = floorHits[0].point;
-        const safe = resolveCollision(pt.x, pt.z, 0.45, world.colliders, world.worldBounds);
+        const safe = resolveCollision(pt.x, pt.z, 0.42, world.colliders, world.worldBounds);
         const p = world.player.root.position;
         walkQueue = buildWalkPath(p.x, p.z, safe.x, safe.z);
-        pendingOpenStation = null;
-        setHasMovedOnce(true);
-        setWalkingToLabel(null);
+        faceTargetOnArrive = null;
         destRing.position.set(safe.x, 0.05, safe.z);
         destRing.visible = true;
         clickRipple.position.set(safe.x, 0.052, safe.z);
         clickRipple.scale.setScalar(0.8);
         clickRipple.visible = true;
         rippleProgress = 0;
+
+        if (cameraModeRef.current !== 'walk') {
+          cameraModeRef.current = 'walk';
+          setCameraMode('walk');
+          targetCamDist = 10.6;
+          targetCamPitch = 0.62;
+        }
       }
     };
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      targetCamDist = THREE.MathUtils.clamp(targetCamDist + e.deltaY * 0.008, 5.2, 15.0);
+      targetCamDist = THREE.MathUtils.clamp(targetCamDist + e.deltaY * 0.011, 6.2, 28.0);
     };
 
     const onContextLost = (e: Event) => {
@@ -715,7 +859,6 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     const ro = new ResizeObserver(onResize);
     ro.observe(container);
 
-    // Continuous Game Loop (software-WebGL-safe with fenceSync pacing)
     let frameId = 0;
     let timeoutId = 0;
     let lastNow = performance.now();
@@ -728,19 +871,27 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       lastNow = now;
       const elapsed = now * 0.001;
 
-      // Smooth Q/R or on-screen button camera rotation
-      if (keys['KeyQ'] || keys['CamLeft']) targetCamYaw += 1.9 * dt;
-      if (keys['KeyR'] || keys['CamRight'] || (keys['KeyE'] && !activeNearId)) {
-        targetCamYaw -= 1.9 * dt;
-      }
+      const sNow = saveRef.current;
+      const w1T0 = Boolean(sNow.w1[0]?.completed);
+      const w1T1 = Boolean(sNow.w1[1]?.completed);
+      const w1T3 = Boolean(sNow.w1[3]?.completed);
+      const w2T2 = Boolean(sNow.w2[2]?.completed);
+      const w3T0 = Boolean(sNow.w3[0]?.completed);
+      const w3T1 = Boolean(sNow.w3[1]?.completed);
+      const w3T2 = Boolean(sNow.w3[2]?.completed);
+      const w3T3 = Boolean(sNow.w3[3]?.completed);
 
-      const orbitLambda = isSoftwareGl ? 16 : 10;
+      if (rotKeys.left) targetCamYaw += 1.75 * dt;
+      if (rotKeys.right) targetCamYaw -= 1.75 * dt;
+
+      const orbitLambda = isSoftwareGl ? 14 : 8.5;
       camYaw = THREE.MathUtils.damp(camYaw, targetCamYaw, orbitLambda, dt);
       camPitch = THREE.MathUtils.damp(camPitch, targetCamPitch, orbitLambda, dt);
       camDist = THREE.MathUtils.damp(camDist, targetCamDist, orbitLambda, dt);
 
-      // WASD / Arrow keyboard movement overrides auto-walk
-      const fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+      // Character movement (WASD / Arrows OR Click-to-Walk pathfinding)
+      const fwd =
+        (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
       const strafe =
         (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
 
@@ -750,13 +901,11 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
 
       if (fwd !== 0 || strafe !== 0) {
         walkQueue = [];
-        pendingOpenStation = null;
+        faceTargetOnArrive = null;
         destRing.visible = false;
-        setWalkingToLabel(null);
 
         const sinY = Math.sin(camYaw);
         const cosY = Math.cos(camYaw);
-        // Forward along camera view direction (-sinY, -cosY)
         const mx = -sinY * fwd + cosY * strafe;
         const mz = -cosY * fwd - sinY * strafe;
         _moveVec.set(mx, 0, mz).normalize();
@@ -783,19 +932,13 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         const dz = target.z - pPos.z;
         const dist = Math.hypot(dx, dz);
 
-        if (dist < 0.28) {
+        if (dist < 0.24) {
           walkQueue.shift();
           if (walkQueue.length === 0) {
             destRing.visible = false;
-            setWalkingToLabel(null);
-            if (pendingOpenStation) {
-              const toOpen = pendingOpenStation;
-              pendingOpenStation = null;
-              triggerOpenStation(toOpen);
-            }
           }
         } else {
-          const step = Math.min(dist, speed * 1.12 * dt);
+          const step = Math.min(dist, speed * 1.15 * dt);
           const nx = pPos.x + (dx / dist) * step;
           const nz = pPos.z + (dz / dist) * step;
           const safe = resolveCollision(nx, nz, 0.36, world.colliders, world.worldBounds);
@@ -809,9 +952,17 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
           while (diff < -Math.PI) diff += Math.PI * 2;
           world.player.root.rotation.y += diff * Math.min(1, dt * 12);
         }
+      } else if (faceTargetOnArrive) {
+        const dx = faceTargetOnArrive.x - pPos.x;
+        const dz = faceTargetOnArrive.z - pPos.z;
+        const targetAngle = Math.atan2(dx, dz);
+        let diff = targetAngle - world.player.root.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        world.player.root.rotation.y += diff * Math.min(1, dt * 8);
       }
 
-      // Animate player avatar stride & idle breathing
+      // Character walking / breathing animation
       if (isMoving) {
         walkPhase += dt * 11.5;
         const swing = Math.sin(walkPhase) * 0.62;
@@ -828,151 +979,228 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         world.player.bodyGroup.position.y = Math.sin(elapsed * 2.2) * 0.015;
       }
 
-      // Friendly Mentor NPC idle wave & active Working Staff typing/operating animation
-      for (let i = 0; i < world.npcs.length; i++) {
-        const npc = world.npcs[i];
-        if (npc.mode === 'work') {
-          npc.rightArm.rotation.x = -0.68 + Math.sin(elapsed * 7.5 + npc.phase) * 0.14;
-          npc.rightArm.rotation.z = -0.08 + Math.cos(elapsed * 5.0 + npc.phase) * 0.06;
-          if (npc.leftArm) {
-            npc.leftArm.rotation.x = -0.64 + Math.cos(elapsed * 7.2 + npc.phase) * 0.14;
-            npc.leftArm.rotation.z = 0.08;
-          }
-          npc.head.rotation.y = Math.sin(elapsed * 1.6 + npc.phase) * 0.16;
-          npc.head.rotation.x = 0.12 + Math.sin(elapsed * 2.4 + npc.phase) * 0.04;
-        } else {
-          npc.rightArm.rotation.z = 0.25 + Math.sin(elapsed * 3.0 + npc.phase) * 0.22;
-          npc.rightArm.rotation.x = -0.35 + Math.sin(elapsed * 2.2 + npc.phase) * 0.15;
-          npc.head.rotation.y = Math.sin(elapsed * 1.1 + npc.phase) * 0.22;
-        }
-      }
-
-      // Live Printing Press Animation in Editorial Hall (spinning roller, sliding magazine sheets, status LED)
-      world.decor.w2PressRoller.rotation.x = elapsed * 4.2;
-      world.decor.w2PressLedMat.emissiveIntensity = 0.7 + Math.sin(elapsed * 6.5) * 0.65;
-      for (let sIdx = 0; sIdx < world.decor.w2PrintingSheets.length; sIdx++) {
-        const sheet = world.decor.w2PrintingSheets[sIdx];
-        const cycle = (elapsed * 0.55 + sIdx * 0.5) % 1;
-        // Sheet slides out from the press roller (x = 0.36) onto the magazine stack (x = -0.48)
-        sheet.position.x = THREE.MathUtils.lerp(0.36, -0.48, cycle);
-        sheet.position.y = 1.05 - cycle * 0.14 + Math.sin(cycle * Math.PI) * 0.03;
-      }
-
-      // Animate station beacons & check nearest station within interaction radius
+      // Auto-select station in right sidebar when walking up close to it!
       let closest: WorldStation | null = null;
       let closestDist = Infinity;
       for (let i = 0; i < world.stations.length; i++) {
         const st = world.stations[i];
-        st.beaconCore.rotation.y = elapsed * 1.2 + i * 0.7;
-        st.beaconGroup.position.y = st.labelBaseY - 0.55 + Math.sin(elapsed * 2.4 + i) * 0.06;
-
         const d = Math.hypot(pPos.x - st.standPos.x, pPos.z - st.standPos.z);
         if (d < st.interactRadius && d < closestDist) {
           closestDist = d;
           closest = st;
         }
       }
+      const nextNear = closest ? closest.id : null;
+      if (nextNear !== activeNearId) {
+        activeNearId = nextNear;
+        if (nextNear && nextNear !== selectedIdRef.current) {
+          selectedIdRef.current = nextNear;
+          setSelectedStationId(nextNear);
+          syncStationVisuals();
+        }
+      }
 
-      const nextNearId = closest ? closest.id : null;
-      if (nextNearId !== activeNearId) {
-        activeNearId = nextNearId;
-        syncStationVisuals(activeNearId);
-        if (closest) {
-          const arr =
-            closest.workshop === 1
-              ? saveRef.current.w1
-              : closest.workshop === 2
-                ? saveRef.current.w2
-                : saveRef.current.w3;
-          setNearbyStation({
-            id: closest.id,
-            workshop: closest.workshop,
-            taskIdx: closest.taskIdx,
-            title: closest.title,
-            subtitle: closest.subtitle,
-            roomName: closest.roomName,
-            accentHex: closest.accentHex,
-            completed: Boolean(arr[closest.taskIdx]?.completed),
-          });
+      // Gentle ambient NPC animations
+      for (let i = 0; i < world.npcs.length; i++) {
+        const npc = world.npcs[i];
+        if (npc.mode === 'work') {
+          npc.rightArm.rotation.x = -0.68 + Math.sin(elapsed * 7.2 + npc.phase) * 0.13;
+          npc.rightArm.rotation.z = -0.08 + Math.cos(elapsed * 4.8 + npc.phase) * 0.06;
+          if (npc.leftArm) {
+            npc.leftArm.rotation.x = -0.64 + Math.cos(elapsed * 7.0 + npc.phase) * 0.13;
+            npc.leftArm.rotation.z = 0.08;
+          }
+          npc.head.rotation.y = Math.sin(elapsed * 1.5 + npc.phase) * 0.16;
+          npc.head.rotation.x = 0.12 + Math.sin(elapsed * 2.2 + npc.phase) * 0.04;
         } else {
-          setNearbyStation(null);
+          npc.rightArm.rotation.z = 0.25 + Math.sin(elapsed * 2.8 + npc.phase) * 0.2;
+          npc.rightArm.rotation.x = -0.35 + Math.sin(elapsed * 2.0 + npc.phase) * 0.14;
+          npc.head.rotation.y = Math.sin(elapsed * 1.1 + npc.phase) * 0.22;
         }
       }
 
-      // Update current room indicator
-      const zoneNow = getZoneOf(pPos.x, pPos.z);
-      if (zoneNow !== lastZone) {
-        lastZone = zoneNow;
-        setCurrentZone(zoneNow);
+      /* ========== LIVING 3D HALL TRANSFORMATIONS DRIVEN BY THE 12 TASKS ========== */
+      const le = world.liveEvents;
+
+      // W1-0: Rare 1898 folio glides into «Фонд редких книг» archival box & lid closes
+      rareArchiveProgress = THREE.MathUtils.damp(rareArchiveProgress, w1T0 ? 1 : 0, 3.2, dt);
+      const moveT = Math.min(1, rareArchiveProgress * 1.6);
+      const lidT = Math.max(0, (rareArchiveProgress - 0.55) / 0.45);
+      le.rareFolioMesh.position.set(
+        THREE.MathUtils.lerp(-0.34, 0.32, moveT),
+        0.04 + Math.sin(moveT * Math.PI) * 0.24 + moveT * 0.04,
+        THREE.MathUtils.lerp(0.04, 0, moveT)
+      );
+      le.rareFolioMesh.rotation.y = THREE.MathUtils.lerp(0.16, 0, moveT);
+      le.rareArchivalBoxLid.rotation.x = THREE.MathUtils.lerp(-1.95, 0, lidT);
+      le.rareSpotLight.intensity = THREE.MathUtils.damp(
+        le.rareSpotLight.intensity,
+        w1T0 ? 2.2 : 0.35,
+        5,
+        dt
+      );
+
+      // W1-1: BBK book glides smoothly to waiting reader
+      readerBookProgress = THREE.MathUtils.damp(readerBookProgress, w1T1 ? 1 : 0, 3.8, dt);
+      const bookArcY = Math.sin(readerBookProgress * Math.PI) * 0.85;
+      le.flyingBook.position.set(
+        THREE.MathUtils.lerp(-11.75, -11.15, readerBookProgress),
+        THREE.MathUtils.lerp(1.65, 1.02, readerBookProgress) +
+          bookArcY +
+          (w1T1 ? 0 : Math.sin(elapsed * 3.0) * 0.05),
+        THREE.MathUtils.lerp(-5.28, -4.62, readerBookProgress)
+      );
+      le.flyingBook.rotation.y = w1T1 ? Math.PI * 0.85 : elapsed * 1.2;
+      le.flyingBook.rotation.z = w1T1 ? 0.18 : Math.sin(elapsed * 2.2) * 0.12;
+      if (w1T1) {
+        le.readerNpc.bodyGroup.position.y = Math.abs(Math.sin(elapsed * 4.6)) * 0.06;
+        le.readerNpc.leftArm.rotation.x = -0.85;
+        le.readerNpc.rightArm.rotation.x = -0.85;
+        le.readerNpc.headGroup.rotation.y = Math.sin(elapsed * 2.2) * 0.12;
+      } else {
+        le.readerNpc.bodyGroup.position.y = Math.sin(elapsed * 2.0) * 0.015;
+        le.readerNpc.headGroup.rotation.y = Math.sin(elapsed * 2.4) * 0.45;
+        le.readerNpc.rightArm.rotation.x = -1.1 + Math.sin(elapsed * 3.5) * 0.1;
+        le.readerNpc.leftArm.rotation.x = -0.15;
       }
 
-      // Update glowing golden floor guide dots leading toward next unfinished objective!
-      const obj = nextObjRef.current;
-      const targetSt = obj ? world.stations.find((s) => s.id === obj.stationId) : null;
-      if (targetSt) {
-        const guidePath = buildWalkPath(pPos.x, pPos.z, targetSt.standPos.x, targetSt.standPos.z);
-        const totalSegs = guidePath.length;
-        // Sample 10 evenly spaced glowing stepping dots along the path
-        let totalLen = 0;
-        _stepStart.set(pPos.x, 0, pPos.z);
-        const segLens: number[] = [];
-        for (let i = 0; i < totalSegs; i++) {
-          const prev = i === 0 ? _stepStart : guidePath[i - 1];
-          const len = Math.hypot(guidePath[i].x - prev.x, guidePath[i].z - prev.z);
-          segLens.push(len);
-          totalLen += len;
+      // W1-3: Ocean exhibition glows rich cyan + rising bubbles
+      const w1Done = sNow.w1.filter((t) => t.completed).length;
+      _tempColor.set(w1T3 ? '#38bdf8' : '#94a3b8');
+      world.decor.w1ExhLight.color.lerp(_tempColor, Math.min(1, dt * 6));
+      world.decor.w1ExhLight.intensity = THREE.MathUtils.damp(
+        world.decor.w1ExhLight.intensity,
+        w1T3 ? 2.6 + w1Done * 0.2 : 0.65 + w1Done * 0.2,
+        6,
+        dt
+      );
+      for (let i = 0; i < le.oceanBubbles.length; i++) {
+        const b = le.oceanBubbles[i];
+        if (w1T3) {
+          b.visible = true;
+          const cyc = (elapsed * 0.34 + i * 0.13) % 1;
+          b.position.x = -7.6 + Math.sin(elapsed * 1.4 + i * 0.9) * 1.05;
+          b.position.y = 0.95 + cyc * 1.85;
+          b.position.z = -4.95 + Math.cos(elapsed * 1.2 + i) * 0.38;
+          b.scale.setScalar(0.6 + Math.sin(cyc * Math.PI) * 0.7);
+        } else {
+          b.visible = false;
         }
+      }
 
-        for (let d = 0; d < world.guideDots.length; d++) {
-          const dot = world.guideDots[d];
-          const distAlong = ((d + 0.5 + ((elapsed * 1.4) % 1)) / world.guideDots.length) * Math.min(totalLen, 11);
-          if (totalLen < 1.3 || distAlong < 0.75 || distAlong > totalLen - 0.5) {
-            dot.visible = false;
-            continue;
-          }
-          let acc = 0;
-          let placed = false;
-          for (let sIdx = 0; sIdx < totalSegs; sIdx++) {
-            const sLen = segLens[sIdx];
-            if (acc + sLen >= distAlong && sLen > 0.001) {
-              const prev = sIdx === 0 ? _stepStart : guidePath[sIdx - 1];
-              const t = (distAlong - acc) / sLen;
-              dot.position.set(
-                THREE.MathUtils.lerp(prev.x, guidePath[sIdx].x, t),
-                0.045,
-                THREE.MathUtils.lerp(prev.z, guidePath[sIdx].z, t)
-              );
-              const scale = 0.78 + Math.sin(elapsed * 4 - d * 0.6) * 0.16;
-              dot.scale.set(scale, 1, scale);
-              dot.visible = true;
-              placed = true;
-              break;
-            }
-            acc += sLen;
-          }
-          if (!placed) dot.visible = false;
+      // W2-2 & W2-3: Editorial printing press runs smoothly once layout is completed
+      if (w2T2) {
+        le.pressJammedSheet.visible = false;
+        world.decor.w2PressLedMat.color.set('#4ade80');
+        world.decor.w2PressLedMat.emissive.set('#22c55e');
+        world.decor.w2PressLedMat.emissiveIntensity = 1.0 + Math.sin(elapsed * 5.0) * 0.4;
+        world.decor.w2PressRoller.rotation.x = elapsed * 5.2;
+        for (let sIdx = 0; sIdx < world.decor.w2PrintingSheets.length; sIdx++) {
+          const sheet = world.decor.w2PrintingSheets[sIdx];
+          const cycle = (elapsed * 0.65 + sIdx * 0.5) % 1;
+          sheet.position.x = THREE.MathUtils.lerp(0.36, -0.48, cycle);
+          sheet.position.y = 1.05 - cycle * 0.14 + Math.sin(cycle * Math.PI) * 0.03;
+          sheet.rotation.z = 0;
         }
       } else {
-        for (let d = 0; d < world.guideDots.length; d++) {
-          world.guideDots[d].visible = false;
+        le.pressJammedSheet.visible = true;
+        le.pressJammedSheet.rotation.z = -0.36 + Math.sin(elapsed * 7.0) * 0.03;
+        world.decor.w2PressLedMat.color.set('#f59e0b');
+        world.decor.w2PressLedMat.emissive.set('#f59e0b');
+        world.decor.w2PressLedMat.emissiveIntensity = 0.6 + Math.abs(Math.sin(elapsed * 4.0)) * 0.7;
+        world.decor.w2PressRoller.rotation.x = Math.sin(elapsed * 6.0) * 0.05;
+      }
+
+      // W3-0: Festival fairy lights brighten warmly
+      for (let f = 0; f < world.decor.w3FairyMats.length; f++) {
+        const fMat = world.decor.w3FairyMats[f];
+        const base = w3T0 ? 1.4 : 0.48;
+        fMat.emissiveIntensity = base + Math.sin(elapsed * 3.0 + f * 0.9) * 0.35;
+      }
+
+      // W3-1: Golden stage spotlight illuminates the festival hall
+      const w3Done = sNow.w3.filter((t) => t.completed).length;
+      if (w3T1) {
+        _tempColor.set('#ffd66b');
+        world.decor.w3StageLight.color.lerp(_tempColor, Math.min(1, dt * 6));
+        world.decor.w3StageLight.intensity = THREE.MathUtils.damp(
+          world.decor.w3StageLight.intensity,
+          2.8 + w3Done * 0.25,
+          6,
+          dt
+        );
+        le.stageLampMat.emissive.set('#ffd66b');
+        le.stageLampMat.emissiveIntensity = 1.9;
+        le.stageBeamMat.color.set('#ffd66b');
+        le.stageBeamMat.opacity = 0.17 + Math.sin(elapsed * 2.2) * 0.03;
+      } else {
+        _tempColor.set('#94a3b8');
+        world.decor.w3StageLight.color.lerp(_tempColor, Math.min(1, dt * 6));
+        world.decor.w3StageLight.intensity = THREE.MathUtils.damp(
+          world.decor.w3StageLight.intensity,
+          0.6,
+          6,
+          dt
+        );
+        le.stageLampMat.emissive.set('#64748b');
+        le.stageLampMat.emissiveIntensity = 0.28;
+        le.stageBeamMat.opacity = 0.025;
+      }
+
+      // W3-2: SMM studio ring light shines crisp white + floating 3D reaction stars
+      if (w3T2) {
+        le.smmRingMat.emissive.set('#ffffff');
+        le.smmRingMat.emissiveIntensity = 1.9 + Math.sin(elapsed * 4.0) * 0.2;
+        for (let i = 0; i < le.smmStars.length; i++) {
+          const st = le.smmStars[i];
+          st.visible = true;
+          const cyc = (elapsed * 0.45 + i * 0.17) % 1;
+          st.position.x = 8.2 + Math.cos(elapsed * 1.8 + i * 1.2) * 0.52;
+          st.position.y = 1.25 + cyc * 1.45;
+          st.position.z = 4.1 + Math.sin(elapsed * 1.8 + i * 1.2) * 0.42;
+          st.rotation.y = elapsed * 2.6 + i;
+          st.scale.setScalar(Math.sin(cyc * Math.PI) * 1.05);
+        }
+      } else {
+        le.smmRingMat.emissive.set('#f59e0b');
+        le.smmRingMat.emissiveIntensity = 0.45;
+        for (let i = 0; i < le.smmStars.length; i++) {
+          le.smmStars[i].visible = false;
         }
       }
 
-      // Smooth 3rd-person orbital follow camera (full 360° rotation + pitch + zoom)
-      const horizDist = Math.cos(camPitch) * camDist;
-      const camHeight = 1.15 + Math.sin(camPitch) * camDist;
-      _desiredCamPos.set(
-        pPos.x + Math.sin(camYaw) * horizDist,
-        camHeight,
-        pPos.z + Math.cos(camYaw) * horizDist
-      );
-      _desiredLook.set(
-        pPos.x - Math.sin(camYaw) * 0.85,
-        1.15,
-        pPos.z - Math.cos(camYaw) * 0.85
-      );
+      // W3-3: Cheerful 3D festival guests appear around the stage
+      guestScale = THREE.MathUtils.damp(guestScale, w3T3 ? 0.92 : 0.001, 5.0, dt);
+      for (let gIdx = 0; gIdx < le.stageGuests.length; gIdx++) {
+        const guest = le.stageGuests[gIdx];
+        guest.root.visible = guestScale > 0.02;
+        guest.root.scale.setScalar(guestScale);
+        if (guest.root.visible) {
+          guest.bodyGroup.position.y = Math.abs(Math.sin(elapsed * 4.4 + gIdx * 1.2)) * 0.08;
+          guest.rightArm.rotation.x = -1.6 + Math.sin(elapsed * 6.0 + gIdx) * 0.35;
+          guest.leftArm.rotation.x = -1.4 + Math.cos(elapsed * 5.6 + gIdx) * 0.3;
+        }
+      }
 
-      const camLambda = isSoftwareGl ? 14 : 8.5;
+      // Camera Tracking: Smoothly follow walking character OR frame selected Hall/Overview
+      if (cameraModeRef.current === 'walk') {
+        targetOrbitCenter.set(pPos.x, 1.05, pPos.z);
+      }
+
+      currentOrbitCenter.x = THREE.MathUtils.damp(currentOrbitCenter.x, targetOrbitCenter.x, orbitLambda, dt);
+      currentOrbitCenter.y = THREE.MathUtils.damp(currentOrbitCenter.y, targetOrbitCenter.y, orbitLambda, dt);
+      currentOrbitCenter.z = THREE.MathUtils.damp(currentOrbitCenter.z, targetOrbitCenter.z, orbitLambda, dt);
+
+      const horizDist = Math.cos(camPitch) * camDist;
+      const camHeight = currentOrbitCenter.y + Math.sin(camPitch) * camDist;
+      _desiredCamPos.set(
+        currentOrbitCenter.x + Math.sin(camYaw) * horizDist,
+        camHeight,
+        currentOrbitCenter.z + Math.cos(camYaw) * horizDist
+      );
+      _desiredLook.copy(currentOrbitCenter);
+
+      const camLambda = isSoftwareGl ? 13 : 8.2;
       camera.position.x = THREE.MathUtils.damp(camera.position.x, _desiredCamPos.x, camLambda, dt);
       camera.position.y = THREE.MathUtils.damp(camera.position.y, _desiredCamPos.y, camLambda, dt);
       camera.position.z = THREE.MathUtils.damp(camera.position.z, _desiredCamPos.z, camLambda, dt);
@@ -982,40 +1210,58 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       _currentLook.z = THREE.MathUtils.damp(_currentLook.z, _desiredLook.z, camLambda, dt);
       camera.lookAt(_currentLook);
 
-      if (destRing.visible) {
-        destRing.rotation.z = elapsed * 2.2;
+      // Project minimalist circular numbered pins over all 12 workstations
+      const viewW = container.clientWidth;
+      const viewH = container.clientHeight;
+      const modeNow = cameraModeRef.current;
+      for (let i = 0; i < world.stations.length; i++) {
+        const st = world.stations[i];
+        const el = pinDomRefs.current[st.id];
+        if (!el) continue;
+
+        const stHall = st.workshop === 1 ? 'w1' : st.workshop === 2 ? 'w2' : 'w3';
+        const visibleInMode = modeNow === 'walk' || modeNow === 'overview' || modeNow === stHall;
+
+        if (!visibleInMode) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          continue;
+        }
+
+        const anchor = stationPositionsRef.current[st.id];
+        if (!anchor) continue;
+        _projVec.set(anchor[0], anchor[1], anchor[2]);
+        _projVec.project(camera);
+
+        const inFront = _projVec.z > -1 && _projVec.z < 1;
+        const sx = ((_projVec.x + 1) * 0.5) * viewW;
+        const sy = ((-_projVec.y + 1) * 0.5) * viewH;
+        const insideBounds = sx > 28 && sx < viewW - 28 && sy > 56 && sy < viewH - 56;
+
+        if (inFront && insideBounds) {
+          el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+        } else {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+        }
       }
 
+      if (destRing.visible) destRing.rotation.z = elapsed * 2.2;
       if (clickRipple.visible) {
         rippleProgress += dt * 2.4;
         if (rippleProgress >= 1) {
           clickRipple.visible = false;
         } else {
-          clickRipple.scale.setScalar(0.8 + rippleProgress * 2.1);
-          clickRippleMat.opacity = (1 - rippleProgress) * 0.75;
+          clickRipple.scale.setScalar(0.8 + rippleProgress * 2.0);
+          clickRippleMat.opacity = (1 - rippleProgress) * 0.72;
         }
       }
 
       if (motePoints) {
-        motePoints.rotation.y = Math.sin(elapsed * 0.08) * 0.06;
-        motePoints.position.y = Math.sin(elapsed * 0.65) * 0.14;
-      }
-
-      // Gentle fairy light twinkle in Workshop 3 (Biblio-night)
-      for (let f = 0; f < world.decor.w3FairyMats.length; f++) {
-        const fMat = world.decor.w3FairyMats[f];
-        fMat.emissiveIntensity = 0.75 + Math.sin(elapsed * 2.8 + f * 0.9) * 0.35;
-      }
-
-      // Subtle pulse on current target station ring
-      if (targetSt && targetSt.id !== activeNearId && targetSt.id !== hoveredStationId) {
-        targetSt.ringMesh.scale.setScalar(1 + Math.sin(elapsed * 4.2) * 0.08);
-      }
-
-      // Throttled player position sync for top-right mini-map
-      if (now - lastRadarPush > 110) {
-        lastRadarPush = now;
-        setPlayerRadar({ x: pPos.x, z: pPos.z, yaw: camYaw });
+        motePoints.rotation.y = Math.sin(elapsed * 0.08) * 0.04;
+        motePoints.position.y = Math.sin(elapsed * 0.55) * 0.1;
       }
 
       renderer.render(scene, camera);
@@ -1035,11 +1281,6 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       disposed = true;
       if (frameId) cancelAnimationFrame(frameId);
       if (timeoutId) window.clearTimeout(timeoutId);
-      onSavePosRef.current?.({
-        x: world.player.root.position.x,
-        z: world.player.root.position.z,
-        rotY: world.player.root.rotation.y,
-      });
       controllerRef.current = null;
       ro.disconnect();
       window.removeEventListener('keydown', onKeyDown);
@@ -1060,565 +1301,418 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [handleOpenStation]);
-
-  const getProgressArr = (wId: WorkshopId) =>
-    wId === 1 ? save.w1 : wId === 2 ? save.w2 : save.w3;
-
-  const zoneTitleMap = {
-    lobby: 'Центральный холл «Инфополиса БИД»',
-    w1: 'Мастерская 1 · Библиотека и инфоресурсы',
-    w2: 'Мастерская 2 · Издательство и редакция',
-    w3: 'Мастерская 3 · Зал «Библионочи»',
-  };
+  }, []);
 
   if (webglError) {
     return (
-      <div className="h-full flex items-center justify-center p-6 bg-[#e8dfd1]">
-        <div className="max-w-md bg-white rounded-2xl p-6 shadow-lg border border-[#13294b]/12 text-center space-y-4">
+      <div className="h-full flex items-center justify-center p-6 bg-[#132642]">
+        <div className="max-w-md bg-white rounded-2xl p-6 shadow-xl border border-[#13294b]/12 text-center space-y-4">
           <h2 className="font-display font-extrabold text-xl text-[#13294b]">
-            3D-режим недоступен на этом ПК
+            3D-макет недоступен на этом устройстве
           </h2>
           <p className="text-sm text-[#13294b]/75 leading-relaxed">
-            Все 3 мастерские и 12 заданий полностью работают в классическом режиме карточек.
+            Все 3 мастерские и 12 заданий полностью работают в режиме списка треков.
           </p>
           <button
             type="button"
             onClick={onSwitchTo2D}
             className="min-h-[44px] px-5 rounded-xl bg-[#13294b] text-white font-display font-bold text-sm"
           >
-            Открыть список мастерских
+            Открыть список заданий
           </button>
         </div>
       </div>
     );
   }
 
+  const selectedDone = isStationDone(selectedStation.workshop, selectedStation.taskIdx);
+  const prizePct = Math.min(100, Math.round((totalBibliks / 30) * 100));
+  const unlockedPrizeLabel =
+    totalBibliks >= 30
+      ? 'Золотой приз открыт!'
+      : totalBibliks >= 20
+        ? 'Серебряный приз открыт'
+        : totalBibliks >= 10
+          ? 'Бронзовый приз открыт'
+          : `До первого приза: ${10 - totalBibliks} Б`;
+
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#e8dfd1] select-none">
-      {/* Dedicated WebGL Mount Container */}
-      <div ref={mountRef} className="absolute inset-0 w-full h-full" />
+    <div className="h-full w-full flex flex-col lg:flex-row overflow-hidden bg-[#132642] select-none">
+      {/* ============ LEFT: WALKABLE + INTERACTIVE 3D ARCHITECTURAL DIORAMA ============ */}
+      <div className="relative flex-1 min-w-0 min-h-[260px] lg:min-h-0 overflow-hidden">
+        <div ref={mountRef} className="absolute inset-0 w-full h-full" />
 
-      {/* Top-Left Compact Mission Compass (No backdrop-filter over WebGL) */}
-      <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 max-w-sm">
-        <div className="pointer-events-auto rounded-2xl bg-[#13294b]/94 text-white px-4 py-3 border border-white/15 shadow-lg space-y-2">
-          <div className="flex items-center justify-between gap-3 text-[11px] font-bold text-[#ffd66b]">
-            <span className="truncate">{zoneTitleMap[currentZone]}</span>
-            <span className="font-mono-tabular text-white/85 shrink-0">
-              {completedTasks}/12 · {totalBibliks} б.
-            </span>
-          </div>
-
-          {nextObjective ? (
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-[11px] font-bold text-[#7dd3fc]">
-                  Цель · {nextObjective.roomName}
-                </div>
-                <div className="font-display font-extrabold text-sm leading-snug truncate">
-                  {nextObjective.taskIdx + 1}. {nextObjective.title}
-                </div>
-              </div>
+        {/* Minimalist Circular Numbered Hotspot Pins */}
+        <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+          {allStationsMeta.map((st) => {
+            const done = isStationDone(st.workshop, st.taskIdx);
+            const isSelected = selectedStation.id === st.id;
+            return (
               <button
+                key={st.id}
+                ref={(el) => {
+                  pinDomRefs.current[st.id] = el;
+                }}
                 type="button"
-                onClick={() =>
-                  controllerRef.current?.walkToStation(nextObjective.stationId, true)
-                }
-                className="shrink-0 min-h-[36px] px-3 rounded-xl bg-[#ffd66b] hover:bg-[#f7c84d] text-[#13294b] text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap"
+                title={`${st.roomName} · ${st.title}`}
+                onMouseEnter={() => setHoveredLabel(`${st.roomName} · ${st.title}`)}
+                onMouseLeave={() => setHoveredLabel(null)}
+                onClick={() => controllerRef.current?.walkToStation(st.id)}
+                style={{ opacity: 0, willChange: 'transform, opacity' }}
+                className={`absolute top-0 left-0 flex items-center justify-center rounded-full font-mono-tabular font-extrabold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[#ffd66b] ${
+                  isSelected
+                    ? 'w-8 h-8 text-xs z-30 bg-[#ffd66b] text-[#13294b] border-2 border-white shadow-[0_0_0_4px_rgba(255,214,107,0.32)] scale-110'
+                    : done
+                      ? 'w-7 h-7 text-[11px] z-10 bg-[#15803d] text-white border-2 border-white/90 shadow-md hover:scale-110'
+                      : 'w-7 h-7 text-[11px] z-20 bg-[#13294b] text-white border-2 border-white/85 shadow-md hover:scale-110 hover:bg-[#c41e2e]'
+                }`}
               >
-                <Compass className="w-3.5 h-3.5" />
-                <span>Идти к цели</span>
+                {done ? <Check className="w-3.5 h-3.5" /> : st.globalStep}
               </button>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between gap-3">
-              <div className="font-display font-extrabold text-sm text-[#4ade80]">
-                Все 12 заданий выполнены!
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'results' })}
-                className="shrink-0 min-h-[36px] px-3.5 rounded-xl bg-[#ffd66b] text-[#13294b] text-xs font-extrabold whitespace-nowrap"
-              >
-                Открыть итоги
-              </button>
-            </div>
-          )}
+            );
+          })}
+        </div>
 
-          <div className="pt-1.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-white/75">
-            <span>Зажми мышь — вращать · Колёсико — зум</span>
+        {/* Clean Top-Left Mode & Hall Switcher (Clear Russian labels: Explore vs Top View + Halls) */}
+        <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 z-20 flex flex-wrap items-center justify-between gap-2">
+          <div className="pointer-events-auto inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#0b182d]/94 p-1.5 border border-white/15 shadow-lg">
             <button
               type="button"
-              onClick={() => controllerRef.current?.resetCameraView()}
-              className="shrink-0 text-[#ffd66b] hover:underline font-bold"
+              title="Свободно ходить по залам — камера следует за вашим персонажем"
+              onClick={() => controllerRef.current?.setCameraMode('walk')}
+              className={`min-h-[32px] px-2.5 sm:px-3 rounded-lg text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                cameraMode === 'walk'
+                  ? 'bg-[#ffd66b] text-[#13294b] shadow-xs'
+                  : 'text-white/85 hover:text-white hover:bg-white/10'
+              }`}
             >
-              Сброс вида
+              <Footprints className="w-3.5 h-3.5 shrink-0" />
+              <span>Исследовать залы</span>
+            </button>
+            <button
+              type="button"
+              title="Посмотреть все три зала сверху одновременно"
+              onClick={() => controllerRef.current?.setCameraMode('overview')}
+              className={`min-h-[32px] px-2.5 sm:px-3 rounded-lg text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                cameraMode === 'overview'
+                  ? 'bg-[#ffd66b] text-[#13294b] shadow-xs'
+                  : 'text-white/85 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Обзор сверху</span>
+            </button>
+            <span className="w-px h-4 bg-white/20 mx-1" aria-hidden="true" />
+            <span className="hidden md:inline text-[10px] font-extrabold uppercase tracking-wider text-[#7dd3fc] px-1">
+              Зал:
+            </span>
+            {(['w1', 'w2', 'w3'] as const).map((hallKey) => {
+              const active = cameraMode === hallKey;
+              return (
+                <button
+                  key={hallKey}
+                  type="button"
+                  title={`Навести камеру на зал «${HALL_PRESETS[hallKey].label}»`}
+                  onClick={() => controllerRef.current?.setCameraMode(hallKey)}
+                  className={`min-h-[32px] px-2.5 sm:px-3 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-[#ffd66b] text-[#13294b] shadow-xs'
+                      : 'text-white/85 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {HALL_PRESETS[hallKey].label}
+                </button>
+              );
+            })}
+          </div>
+
+          {hoveredLabel && (
+            <div className="rounded-lg bg-[#0b182d]/94 text-[#ffd66b] px-3 py-1.5 text-xs font-bold border border-[#ffd66b]/35 shadow-lg truncate max-w-[260px]">
+              {hoveredLabel}
+            </div>
+          )}
+        </div>
+
+        {/* Discrete Bottom-Left Camera Controls */}
+        <div className="pointer-events-none absolute bottom-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2">
+          <div className="pointer-events-auto inline-flex items-center gap-1 rounded-xl bg-[#0b182d]/90 p-1 border border-white/15 shadow-lg">
+            <button
+              type="button"
+              aria-label="Повернуть влево"
+              title="Повернуть влево (Q)"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                rotHoldStartRef.current = performance.now();
+                controllerRef.current?.setRotateKey('left', true);
+              }}
+              onPointerUp={() => {
+                controllerRef.current?.setRotateKey('left', false);
+                if (performance.now() - rotHoldStartRef.current < 200) {
+                  controllerRef.current?.nudgeCameraYaw(0.45);
+                }
+              }}
+              onPointerLeave={() => controllerRef.current?.setRotateKey('left', false)}
+              onPointerCancel={() => controllerRef.current?.setRotateKey('left', false)}
+              className="w-8 h-8 rounded-lg text-white/85 hover:text-white hover:bg-white/15 flex items-center justify-center transition-colors"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Повернуть вправо"
+              title="Повернуть вправо (R)"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                rotHoldStartRef.current = performance.now();
+                controllerRef.current?.setRotateKey('right', true);
+              }}
+              onPointerUp={() => {
+                controllerRef.current?.setRotateKey('right', false);
+                if (performance.now() - rotHoldStartRef.current < 200) {
+                  controllerRef.current?.nudgeCameraYaw(-0.45);
+                }
+              }}
+              onPointerLeave={() => controllerRef.current?.setRotateKey('right', false)}
+              onPointerCancel={() => controllerRef.current?.setRotateKey('right', false)}
+              className="w-8 h-8 rounded-lg text-white/85 hover:text-white hover:bg-white/15 flex items-center justify-center transition-colors"
+            >
+              <RotateCw className="w-4 h-4" />
+            </button>
+            <span className="w-px h-4 bg-white/15 mx-0.5" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => controllerRef.current?.setCameraMode('walk')}
+              className="h-8 px-2.5 rounded-lg text-white/85 hover:text-white hover:bg-white/15 text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            >
+              <Footprints className="w-3.5 h-3.5 text-[#ffd66b]" />
+              <span>К персонажу</span>
             </button>
           </div>
-        </div>
 
-        {hoveredStationTitle && (
-          <div className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#13294b]/95 text-[#ffd66b] px-3 py-1.5 text-xs font-extrabold border border-[#ffd66b]/45 shadow-lg animate-card-in">
-            <MousePointerClick className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">{hoveredStationTitle}</span>
+          <div className="hidden sm:block text-[11px] font-semibold text-white/70 bg-[#0b182d]/82 px-3 py-1.5 rounded-lg border border-white/10">
+            Клик по полу или WASD — ходить · Мышь — вращать · Колёсико — масштаб
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Top-Right Interactive Mini-Map Radar */}
-      <div className="pointer-events-auto hidden md:block absolute top-3.5 right-3.5 z-10 w-[224px] rounded-2xl bg-[#13294b]/94 text-white p-2.5 border border-white/15 shadow-lg">
-        <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-[#ffd66b] mb-1.5 px-1">
-          <span>План Инфополиса БИД</span>
-          <span className="text-white/65">клик → идти</span>
-        </div>
-        {(() => {
-          const toX = (wx: number) => ((wx + 14.5) / 29) * 200;
-          const toY = (wz: number) => ((wz + 9.5) / 16.5) * 114;
-          const radarStations: { id: string; w: WorkshopId; t: number; x: number; z: number; color: string }[] = [
-            { id: 'w1-0', w: 1, t: 0, x: -8.0, z: 2.3, color: '#38bdf8' },
-            { id: 'w1-1', w: 1, t: 1, x: -12.2, z: -4.15, color: '#38bdf8' },
-            { id: 'w1-2', w: 1, t: 2, x: -10.7, z: 1.3, color: '#38bdf8' },
-            { id: 'w1-3', w: 1, t: 3, x: -7.6, z: -3.65, color: '#38bdf8' },
-            { id: 'w2-0', w: 2, t: 0, x: -1.1, z: -3.7, color: '#fb7185' },
-            { id: 'w2-1', w: 2, t: 1, x: -1.1, z: -6.9, color: '#fb7185' },
-            { id: 'w2-2', w: 2, t: 2, x: 1.1, z: -6.9, color: '#fb7185' },
-            { id: 'w2-3', w: 2, t: 3, x: 1.1, z: -3.7, color: '#fb7185' },
-            { id: 'w3-0', w: 3, t: 0, x: 7.2, z: -3.75, color: '#facc15' },
-            { id: 'w3-1', w: 3, t: 1, x: 11.6, z: -2.85, color: '#facc15' },
-            { id: 'w3-2', w: 3, t: 2, x: 8.2, z: 2.55, color: '#facc15' },
-            { id: 'w3-3', w: 3, t: 3, x: 10.85, z: 2.55, color: '#facc15' },
-          ];
-          const px = toX(playerRadar.x);
-          const py = toY(playerRadar.z);
-          return (
-            <svg viewBox="0 0 200 114" className="w-full h-auto rounded-xl bg-[#0c1b33] border border-white/10">
-              {/* Clickable Room Zones */}
-              <rect
-                x="4"
-                y="6"
-                width="62"
-                height="102"
-                rx="6"
-                fill={currentZone === 'w1' ? 'rgba(19, 92, 117, 0.5)' : 'rgba(255,255,255,0.05)'}
-                stroke="rgba(125,211,252,0.35)"
-                className="cursor-pointer hover:fill-[#135c75]/55 transition-colors"
-                onClick={() => controllerRef.current?.walkToRoom('w1')}
-              />
-              <rect
-                x="69"
-                y="6"
-                width="62"
-                height="48"
-                rx="6"
-                fill={currentZone === 'w2' ? 'rgba(196, 30, 46, 0.45)' : 'rgba(255,255,255,0.05)'}
-                stroke="rgba(251,113,133,0.35)"
-                className="cursor-pointer hover:fill-[#c41e2e]/50 transition-colors"
-                onClick={() => controllerRef.current?.walkToRoom('w2')}
-              />
-              <rect
-                x="69"
-                y="57"
-                width="62"
-                height="51"
-                rx="6"
-                fill={currentZone === 'lobby' ? 'rgba(255, 214, 107, 0.2)' : 'rgba(255,255,255,0.04)'}
-                stroke="rgba(255,255,255,0.18)"
-                className="cursor-pointer hover:fill-white/12 transition-colors"
-                onClick={() => controllerRef.current?.walkToRoom('lobby')}
-              />
-              <rect
-                x="134"
-                y="6"
-                width="62"
-                height="102"
-                rx="6"
-                fill={currentZone === 'w3' ? 'rgba(234, 179, 8, 0.25)' : 'rgba(255,255,255,0.05)'}
-                stroke="rgba(250,204,21,0.35)"
-                className="cursor-pointer hover:fill-[#ffd66b]/25 transition-colors"
-                onClick={() => controllerRef.current?.walkToRoom('w3')}
-              />
+      {/* ============ RIGHT: PERSISTENT EDITORIAL ARCHITECTURAL INSPECTOR PANEL ============ */}
+      <aside className="w-full lg:w-[364px] xl:w-[384px] shrink-0 h-[44%] lg:h-full bg-[#f8f9fc] text-[#13294b] border-t lg:border-t-0 lg:border-l border-[#13294b]/15 flex flex-col overflow-hidden z-20">
+        {/* 1. Active Workstation Spotlight Card */}
+        <div className="p-4 bg-white border-b border-[#13294b]/10 space-y-3 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-extrabold text-white"
+              style={{ backgroundColor: selectedStation.accentHex }}
+            >
+              <span>Шаг {selectedStation.globalStep} из 12</span>
+              <span>·</span>
+              <span>{selectedStation.roomName}</span>
+            </span>
 
-              {/* Zone Micro Labels + Progress */}
-              <text x="35" y="101" textAnchor="middle" fill="rgba(255,255,255,0.8)" fontSize="7" fontWeight="700">
-                1. БИД ({save.w1.filter((t) => t.completed).length}/4)
-              </text>
-              <text x="100" y="16" textAnchor="middle" fill="rgba(255,255,255,0.8)" fontSize="7" fontWeight="700">
-                2. Ред. ({save.w2.filter((t) => t.completed).length}/4)
-              </text>
-              <text x="100" y="101" textAnchor="middle" fill="rgba(255,255,255,0.65)" fontSize="7" fontWeight="700">
-                Холл
-              </text>
-              <text x="165" y="101" textAnchor="middle" fill="rgba(255,255,255,0.8)" fontSize="7" fontWeight="700">
-                3. БН ({save.w3.filter((t) => t.completed).length}/4)
-              </text>
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => handleStepDelta(-1)}
+                aria-label="Предыдущий шаг"
+                className="w-7 h-7 rounded-lg bg-[#eef2f8] hover:bg-[#dfe7f4] text-[#13294b] flex items-center justify-center transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStepDelta(1)}
+                aria-label="Следующий шаг"
+                className="w-7 h-7 rounded-lg bg-[#eef2f8] hover:bg-[#dfe7f4] text-[#13294b] flex items-center justify-center transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
 
-              {/* 12 Station Dots */}
-              {radarStations.map((rs) => {
-                const arr = getProgressArr(rs.w);
-                const done = Boolean(arr[rs.t]?.completed);
-                const isNext = nextObjective?.stationId === rs.id;
-                const sx = toX(rs.x);
-                const sy = toY(rs.z);
-                return (
-                  <g
-                    key={rs.id}
-                    className="cursor-pointer"
-                    onClick={() => controllerRef.current?.walkToStation(rs.id, true)}
-                  >
-                    {isNext && (
-                      <circle cx={sx} cy={sy} r="7" fill="none" stroke="#ffd66b" strokeWidth="1.5" opacity="0.85">
-                        <animate attributeName="r" values="4;8;4" dur="1.6s" repeatCount="indefinite" />
-                        <animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.6s" repeatCount="indefinite" />
-                      </circle>
-                    )}
-                    <circle
-                      cx={sx}
-                      cy={sy}
-                      r="3.4"
-                      fill={done ? '#4ade80' : isNext ? '#ffd66b' : rs.color}
-                      stroke="#0c1b33"
-                      strokeWidth="1"
-                    />
-                  </g>
-                );
-              })}
+          <div className="flex items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <h2 className="font-display font-extrabold text-base text-[#13294b] leading-snug">
+                {selectedStation.title}
+              </h2>
+              <p className="text-xs text-[#13294b]/75 leading-relaxed mt-1">
+                {selectedStation.shortDesc}
+              </p>
+            </div>
+            <img
+              src={STATION_STICKERS[selectedStation.id] ?? STICKERS.heroBid}
+              alt={selectedStation.title}
+              className="w-16 h-16 shrink-0 object-contain drop-shadow-sm"
+            />
+          </div>
 
-              {/* Player Marker + Camera Look Cone */}
-              <g transform={`translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${((-playerRadar.yaw * 180) / Math.PI).toFixed(1)})`}>
-                <path d="M 0 0 L -8 -15 A 16 16 0 0 1 8 -15 Z" fill="rgba(255,214,107,0.28)" />
-                <circle r="4.2" fill="#ffffff" stroke="#c41e2e" strokeWidth="1.8" />
-              </g>
-            </svg>
-          );
-        })()}
+          <div className="rounded-xl bg-[#f0f7ff] border border-[#0284c7]/20 px-3 py-2 flex items-start gap-2">
+            <Sparkles className="w-3.5 h-3.5 text-[#0284c7] shrink-0 mt-0.5" />
+            <p className="text-[11px] text-[#13294b]/85 leading-snug">
+              <strong className="text-[#0369a1]">В 3D-зале:</strong> {selectedStation.dioramaEffect}
+            </p>
+          </div>
 
-        {/* Quick 1-Click Room Teleport Buttons */}
-        <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px] font-extrabold">
-          <button
-            type="button"
-            onClick={() => controllerRef.current?.walkToRoom('w1')}
-            className={`px-2 py-1.5 rounded-lg border text-left truncate transition-colors ${
-              currentZone === 'w1'
-                ? 'bg-[#135c75] border-[#7dd3fc] text-white'
-                : 'bg-white/8 hover:bg-white/15 border-white/10 text-white/85'
-            }`}
-          >
-            1. БИД · {save.w1.filter((t) => t.completed).length}/4
-          </button>
-          <button
-            type="button"
-            onClick={() => controllerRef.current?.walkToRoom('w2')}
-            className={`px-2 py-1.5 rounded-lg border text-left truncate transition-colors ${
-              currentZone === 'w2'
-                ? 'bg-[#c41e2e] border-[#fda4af] text-white'
-                : 'bg-white/8 hover:bg-white/15 border-white/10 text-white/85'
-            }`}
-          >
-            2. Редакция · {save.w2.filter((t) => t.completed).length}/4
-          </button>
-          <button
-            type="button"
-            onClick={() => controllerRef.current?.walkToRoom('w3')}
-            className={`px-2 py-1.5 rounded-lg border text-left truncate transition-colors ${
-              currentZone === 'w3'
-                ? 'bg-[#b45309] border-[#fde047] text-white'
-                : 'bg-white/8 hover:bg-white/15 border-white/10 text-white/85'
-            }`}
-          >
-            3. Библионочь · {save.w3.filter((t) => t.completed).length}/4
-          </button>
           <button
             type="button"
             onClick={() =>
-              nextObjective
-                ? controllerRef.current?.walkToStation(nextObjective.stationId, true)
-                : controllerRef.current?.walkToRoom('lobby')
+              handleOpenWorkshop(selectedStation.workshop, selectedStation.taskIdx)
             }
-            className="px-2 py-1.5 rounded-lg bg-[#ffd66b] hover:bg-[#f7c84d] text-[#13294b] text-left truncate transition-colors"
+            className={`w-full min-h-[44px] px-4 rounded-xl font-display font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors whitespace-nowrap ${
+              selectedDone
+                ? 'bg-[#157a4f] hover:bg-[#116440] text-white'
+                : 'bg-[#c41e2e] hover:bg-[#d92638] text-white'
+            }`}
           >
-            {nextObjective ? '⚡ К стенду' : '🏛 В холл'}
-          </button>
-        </div>
-      </div>
-
-      {/* Unified Bottom Stack (Perfectly Centered, Zero Overlap Between Prompt & Dock) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex flex-col items-center gap-2.5 px-3">
-        {/* 1. First-Step Movement Guide (Auto-dismisses on first move) */}
-        {!hasMovedOnce && !nearbyStation && (
-          <div className="pointer-events-auto w-full max-w-[640px] rounded-2xl bg-[#13294b]/96 text-white px-4 py-3 border-2 border-[#ffd66b] shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <div className="text-xs font-extrabold text-[#ffd66b] inline-flex items-center gap-1.5">
-                <MousePointerClick className="w-4 h-4" />
-                <span>Как ходить по Инфополису БИД:</span>
-              </div>
-              <div className="text-xs text-white/92 leading-snug">
-                <strong>Клик по полу/стенду</strong> — идти ·{' '}
-                <strong>Зажми мышь и тяни</strong> — вращать комнату ·{' '}
-                <strong>Колёсико</strong> — масштаб
-              </div>
-            </div>
-            {nextObjective && (
-              <button
-                type="button"
-                onClick={() =>
-                  controllerRef.current?.walkToStation(nextObjective.stationId, true)
-                }
-                className="shrink-0 min-h-[40px] px-4 rounded-xl bg-[#ffd66b] hover:bg-[#f7c84d] text-[#13294b] font-display font-extrabold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
-              >
-                <Footprints className="w-4 h-4" />
-                <span>Пойти к заданию</span>
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* 2. Proximity Action Prompt (Stacked Cleanly Above Dock — Never Overlaps!) */}
-        {nearbyStation && (
-          <div className="pointer-events-auto w-full max-w-[580px] rounded-2xl bg-[#13294b] text-white px-4 py-3 border-2 border-[#ffd66b] shadow-2xl flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[11px] font-extrabold text-[#ffd66b]">
-                {nearbyStation.roomName} · Шаг {nearbyStation.taskIdx + 1}
-                {nearbyStation.completed ? ' · Выполнено' : ''}
-              </div>
-              <div className="font-display font-extrabold text-sm sm:text-base truncate">
-                {nearbyStation.title}
-              </div>
-              <div className="text-xs text-white/80 truncate">{nearbyStation.subtitle}</div>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleOpenStation(nearbyStation.workshop, nearbyStation.taskIdx)}
-              className="shrink-0 min-h-[44px] px-4 rounded-xl bg-[#c41e2e] hover:bg-[#d92638] text-white font-display font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 whitespace-nowrap shadow-md"
-            >
-              <span className="px-1.5 py-0.5 rounded bg-white/20 font-mono-tabular text-[11px]">
-                E
-              </span>
-              <span>{nearbyStation.completed ? 'Открыть ещё раз' : 'Выполнить'}</span>
-            </button>
-          </div>
-        )}
-
-        {/* 3. Brief Auto-Walk Status Strip */}
-        {walkingToLabel && !nearbyStation && hasMovedOnce && (
-          <div className="rounded-xl bg-[#13294b]/92 text-white px-4 py-1.5 text-xs font-bold border border-white/15 inline-flex items-center gap-2 shadow-md">
-            <Footprints className="w-3.5 h-3.5 text-[#ffd66b]" />
-            <span>Идём к: {walkingToLabel}</span>
-          </div>
-        )}
-
-        {/* 4. Collapsible Centered Bottom Navigation Dock */}
-        <div className="pointer-events-auto w-full max-w-[960px] flex flex-col items-center">
-          <button
-            type="button"
-            onClick={() => setDockCollapsed((v) => !v)}
-            className="h-8 px-4 rounded-t-xl bg-[#13294b] text-white text-xs font-bold inline-flex items-center gap-1.5 border border-b-0 border-white/15 shadow-sm hover:bg-[#1a3763] whitespace-nowrap"
-          >
-            {dockCollapsed ? (
+            {selectedDone ? (
               <>
-                <ChevronUp className="w-3.5 h-3.5 text-[#ffd66b]" />
-                <span>Показать навигатор (H)</span>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Пройдено · Открыть ещё раз</span>
               </>
             ) : (
               <>
-                <ChevronDown className="w-3.5 h-3.5 text-[#ffd66b]" />
-                <span>Скрыть панель (H)</span>
+                <span>Выполнить задание (+3 Б)</span>
+                <ArrowRight className="w-4 h-4" />
               </>
             )}
           </button>
+        </div>
 
-          {!dockCollapsed && (
-            <div className="w-full rounded-2xl bg-white/96 border border-[#13294b]/15 shadow-xl px-3.5 py-2.5 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
+        {/* 2. Clean 3-Hall Interactive Route Checklist (Click any step → character walks right there!) */}
+        <div className="flex-1 overflow-y-auto desk-scroll p-3.5 space-y-3">
+          {WORKSHOPS.map((ws) => {
+            const prog = getProgressArr(ws.id);
+            const doneCount = prog.filter((t) => t.completed).length;
+            const hallKey: CameraMode = ws.id === 1 ? 'w1' : ws.id === 2 ? 'w2' : 'w3';
+            const roomLabel =
+              ws.id === 1 ? '1. Библиотека' : ws.id === 2 ? '2. Редакция' : '3. Библионочь';
+
+            return (
+              <div
+                key={ws.id}
+                className="rounded-2xl bg-white border border-[#13294b]/10 overflow-hidden shadow-2xs"
+              >
+                <div className="px-3 py-2 bg-[#f3f6fb] border-b border-[#13294b]/8 flex items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => controllerRef.current?.walkToRoom('lobby')}
-                    className={`min-h-[38px] px-3 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap ${
-                      currentZone === 'lobby'
-                        ? 'bg-[#13294b] text-white'
-                        : 'bg-[#eef2f8] text-[#13294b] hover:bg-[#dfe7f4]'
-                    }`}
+                    onClick={() => controllerRef.current?.setCameraMode(hallKey)}
+                    className="text-xs font-extrabold text-[#13294b] hover:text-[#c41e2e] transition-colors text-left"
                   >
-                    Холл
+                    {roomLabel}
                   </button>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono-tabular text-[11px] font-extrabold text-[#135c75]">
+                      {doneCount}/4
+                    </span>
+                    {doneCount === 4 && (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate({ view: 'showcase', workshop: ws.id })}
+                        className="text-[10px] font-extrabold text-[#157a4f] hover:underline whitespace-nowrap"
+                      >
+                        Витрина →
+                      </button>
+                    )}
+                  </div>
+                </div>
 
-                  {WORKSHOPS.map((ws) => {
-                    const zKey = ws.id === 1 ? 'w1' : ws.id === 2 ? 'w2' : 'w3';
-                    const doneCount = getProgressArr(ws.id).filter((t) => t.completed).length;
-                    const active = currentZone === zKey;
+                <div className="divide-y divide-[#13294b]/6">
+                  {ws.tasks.map((task, idx) => {
+                    const stId = `w${ws.id}-${idx}`;
+                    const done = Boolean(prog[idx]?.completed);
+                    const isSel = selectedStation.id === stId;
+                    const stepNum = (ws.id - 1) * 4 + idx + 1;
                     return (
                       <button
-                        key={ws.id}
+                        key={stId}
                         type="button"
-                        onClick={() => controllerRef.current?.walkToRoom(zKey)}
-                        className={`min-h-[38px] px-3 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                          active
-                            ? 'text-white'
-                            : 'bg-[#eef2f8] text-[#13294b] hover:bg-[#dfe7f4]'
+                        onClick={() => controllerRef.current?.walkToStation(stId)}
+                        className={`w-full px-3 py-2 flex items-center justify-between gap-2 text-left transition-colors ${
+                          isSel
+                            ? 'bg-[#fffbeb] text-[#13294b]'
+                            : 'hover:bg-[#f6f8fc] text-[#13294b]/85'
                         }`}
-                        style={active ? { backgroundColor: ws.accentBg } : undefined}
                       >
-                        <span>
-                          {ws.id}. {ws.id === 1 ? 'Библиотека' : ws.id === 2 ? 'Редакция' : 'Библионочь'}
-                        </span>
-                        <span
-                          className={`font-mono-tabular text-[11px] ${
-                            active ? 'text-[#ffd66b]' : 'text-[#13294b]/65'
-                          }`}
-                        >
-                          {doneCount}/4
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono-tabular font-extrabold shrink-0 ${
+                              done
+                                ? 'bg-[#15803d] text-white'
+                                : isSel
+                                  ? 'bg-[#c41e2e] text-white'
+                                  : 'bg-[#e6ebf4] text-[#13294b]/75'
+                            }`}
+                          >
+                            {done ? <Check className="w-3 h-3" /> : stepNum}
+                          </span>
+                          <span
+                            className={`text-xs truncate ${
+                              isSel ? 'font-extrabold text-[#13294b]' : 'font-semibold'
+                            }`}
+                          >
+                            {task.title}
+                          </span>
+                        </div>
+                        <span className="font-mono-tabular text-[11px] font-bold shrink-0 text-[#135c75]">
+                          {done ? `+${prog[idx].bibliks} Б` : '→'}
                         </span>
                       </button>
                     );
                   })}
                 </div>
+              </div>
+            );
+          })}
+        </div>
 
-                {/* Tactile On-Screen Walk Arrows + Room Rotation + 2D Switcher */}
-                <div className="flex items-center gap-2 shrink-0">
-                  <div
-                    className="flex items-center gap-1 bg-[#eef2f8] p-1 rounded-xl"
-                    title="Вращать комнату (или зажми мышь и тяни)"
-                  >
-                    <button
-                      type="button"
-                      aria-label="Повернуть комнату влево"
-                      title="Повернуть комнату влево (Q)"
-                      onPointerDown={(e) => {
-                        e.preventDefault();
-                        rotHoldStartRef.current = performance.now();
-                        controllerRef.current?.setVirtualKey('CamLeft', true);
-                      }}
-                      onPointerUp={() => {
-                        controllerRef.current?.setVirtualKey('CamLeft', false);
-                        if (performance.now() - rotHoldStartRef.current < 200) {
-                          controllerRef.current?.nudgeCameraYaw(0.55);
-                        }
-                      }}
-                      onPointerLeave={() => controllerRef.current?.setVirtualKey('CamLeft', false)}
-                      onPointerCancel={() => controllerRef.current?.setVirtualKey('CamLeft', false)}
-                      className="w-8 h-8 rounded-lg bg-white hover:bg-[#13294b] hover:text-white active:bg-[#c41e2e] active:text-white text-[#13294b] flex items-center justify-center shadow-xs transition-colors"
-                    >
-                      <RotateCcw className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Повернуть комнату вправо"
-                      title="Повернуть комнату вправо (R)"
-                      onPointerDown={(e) => {
-                        e.preventDefault();
-                        rotHoldStartRef.current = performance.now();
-                        controllerRef.current?.setVirtualKey('CamRight', true);
-                      }}
-                      onPointerUp={() => {
-                        controllerRef.current?.setVirtualKey('CamRight', false);
-                        if (performance.now() - rotHoldStartRef.current < 200) {
-                          controllerRef.current?.nudgeCameraYaw(-0.55);
-                        }
-                      }}
-                      onPointerLeave={() => controllerRef.current?.setVirtualKey('CamRight', false)}
-                      onPointerCancel={() => controllerRef.current?.setVirtualKey('CamRight', false)}
-                      className="w-8 h-8 rounded-lg bg-white hover:bg-[#13294b] hover:text-white active:bg-[#c41e2e] active:text-white text-[#13294b] flex items-center justify-center shadow-xs transition-colors"
-                    >
-                      <RotateCw className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <div
-                    className="flex items-center gap-1 bg-[#eef2f8] p-1 rounded-xl"
-                    title="Удерживай стрелки, чтобы идти"
-                  >
-                    {(
-                      [
-                        { code: 'KeyA', icon: ArrowLeft, label: 'Идти влево' },
-                        { code: 'KeyW', icon: ArrowUp, label: 'Идти вперёд' },
-                        { code: 'KeyS', icon: ArrowDown, label: 'Идти назад' },
-                        { code: 'KeyD', icon: ArrowRight, label: 'Идти вправо' },
-                      ] as const
-                    ).map((btn) => {
-                      const Icon = btn.icon;
-                      return (
-                        <button
-                          key={btn.code}
-                          type="button"
-                          aria-label={btn.label}
-                          onPointerDown={(e) => {
-                            e.preventDefault();
-                            controllerRef.current?.setVirtualKey(btn.code, true);
-                          }}
-                          onPointerUp={() => controllerRef.current?.setVirtualKey(btn.code, false)}
-                          onPointerLeave={() => controllerRef.current?.setVirtualKey(btn.code, false)}
-                          onPointerCancel={() => controllerRef.current?.setVirtualKey(btn.code, false)}
-                          className="w-8 h-8 rounded-lg bg-white hover:bg-[#13294b] hover:text-white active:bg-[#c41e2e] active:text-white text-[#13294b] flex items-center justify-center shadow-xs transition-colors"
-                        >
-                          <Icon className="w-4 h-4" />
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={onSwitchTo2D}
-                    className="min-h-[38px] px-3.5 rounded-xl bg-[#ffd66b] hover:bg-[#ffca42] text-[#13294b] text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shadow-xs"
-                  >
-                    <LayoutGrid className="w-3.5 h-3.5" />
-                    <span>На главную</span>
-                  </button>
+        {/* 3. Live Prize Progress Footer («Заработай библики — обменяй на приз!») */}
+        <div className="p-3.5 bg-[#13294b] text-white border-t border-white/10 space-y-2.5 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <BiblikCoin size="sm" />
+              <div className="min-w-0">
+                <div className="text-xs font-extrabold text-white truncate">
+                  {unlockedPrizeLabel}
+                </div>
+                <div className="text-[10px] text-white/70 font-mono-tabular">
+                  {completedTasks}/12 заданий · {totalBibliks}/36 библиков
                 </div>
               </div>
-
-              {/* Contextual 4-station quick-walk strip for the zone the student is currently inside */}
-              {currentZone !== 'lobby' && (
-                <div className="pt-2 border-t border-[#13294b]/10 flex flex-wrap items-center gap-1.5">
-                  {(() => {
-                    const wId: WorkshopId = currentZone === 'w1' ? 1 : currentZone === 'w2' ? 2 : 3;
-                    const ws = WORKSHOPS[wId - 1];
-                    const prog = getProgressArr(wId);
-                    return (
-                      <>
-                        {ws.tasks.map((task, idx) => {
-                          const done = prog[idx]?.completed;
-                          return (
-                            <button
-                              key={task.title}
-                              type="button"
-                              onClick={() =>
-                                controllerRef.current?.walkToStation(`w${wId}-${idx}`, true)
-                              }
-                              className={`min-h-[36px] px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                                done
-                                  ? 'bg-[#e9f7ef] text-[#157a4f] hover:bg-[#d8f1e3]'
-                                  : 'bg-[#f4f6fb] text-[#13294b] hover:bg-[#e6ecf6]'
-                              }`}
-                            >
-                              {done ? (
-                                <Check className="w-3.5 h-3.5 shrink-0" />
-                              ) : (
-                                <span className="font-mono-tabular">{idx + 1}.</span>
-                              )}
-                              <span>{task.title}</span>
-                            </button>
-                          );
-                        })}
-                        {prog.every((t) => t.completed) && (
-                          <button
-                            type="button"
-                            onClick={() => onNavigate({ view: 'showcase', workshop: wId })}
-                            className="min-h-[36px] px-3.5 rounded-xl bg-[#ffd66b] hover:bg-[#f7c84d] text-[#13294b] text-xs font-extrabold inline-flex items-center gap-1.5 ml-auto whitespace-nowrap"
-                          >
-                            <Sparkles className="w-3.5 h-3.5" />
-                            <span>3D-витрина проекта</span>
-                          </button>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
             </div>
-          )}
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'results' })}
+              className="min-h-[34px] px-3 rounded-xl bg-[#ffd66b] hover:bg-[#f7c84d] text-[#13294b] text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+            >
+              <Gift className="w-3.5 h-3.5" />
+              <span>Приз и роль</span>
+            </button>
+          </div>
+
+          <div className="space-y-1">
+            <div className="h-1.5 rounded-full bg-white/15 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#38bdf8] via-[#ffd66b] to-[#4ade80] transition-all duration-500"
+                style={{ width: `${prizePct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[10px] font-mono-tabular text-white/65">
+              <span>0 Б</span>
+              <span className={totalBibliks >= 10 ? 'text-[#ffd66b] font-bold' : ''}>10 Б</span>
+              <span className={totalBibliks >= 20 ? 'text-[#ffd66b] font-bold' : ''}>20 Б</span>
+              <span className={totalBibliks >= 30 ? 'text-[#4ade80] font-bold' : ''}>30+ Б</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onSwitchTo2D}
+            className="w-full min-h-[32px] rounded-lg bg-white/8 hover:bg-white/15 text-white/85 hover:text-white text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <GraduationCap className="w-3.5 h-3.5 text-[#7dd3fc]" />
+            <span>О кафедре БИД и программах поступления</span>
+          </button>
         </div>
-      </div>
+      </aside>
     </div>
   );
 };

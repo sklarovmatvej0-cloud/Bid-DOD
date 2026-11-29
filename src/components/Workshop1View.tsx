@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowRight,
   Check,
+  CheckCircle2,
   GripVertical,
   FileText,
   Hand,

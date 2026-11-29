@@ -2,6 +2,7 @@ import knigogradPosterImg from '../assets/images/poster_bgiik_ru_1795627350265.j
 import studioRoomImg from '../assets/images/art_infopolis_3d_hub_1795856040235.jpg';
 import sceneLibraryDeskImg from '../assets/images/ru_art_track1_library_1795856828777.jpg';
 import libraryReaderFemaleImg from '../assets/images/ru_art_library_reader_female.jpg';
+import libraryStudentReaderHandOffImg from '../assets/images/library_student_reader_handoff.jpg';
 import sceneEditorDeskImg from '../assets/images/art_track2_editorial_1795856044754.jpg';
 import w2PitchCoffeeImg from '../assets/images/art_pitch_coffee_1795856048952.jpg';
 import sceneSmmFestivalImg from '../assets/images/ru_art_biblionoch_loft_v2_1795856877584.jpg';
@@ -23,6 +24,7 @@ export const MEDIA = {
   // Contemporary architectural & documentary editorial photography
   sceneLibraryDesk: sceneLibraryDeskImg,
   readerFemale: libraryReaderFemaleImg,
+  readerHandOff: libraryStudentReaderHandOffImg,
   w1StepShelves: sceneLibraryDeskImg,
   w1StepCatalog: studioRoomImg,
   w1StepExhibition: sceneSmmFestivalImg,

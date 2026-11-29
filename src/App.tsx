@@ -371,12 +371,19 @@ export function App() {
                   setFeedback(null);
                   handleNavigate({ view: 'workshop', workshop: 3, task: 0 });
                 }
-              : undefined
+              : (route.view === 'workshop' || route.view === 'showcase') && route.workshop === 3
+                ? () => {
+                    setFeedback(null);
+                    handleNavigate({ view: 'hub' });
+                  }
+                : undefined
         }
         nextTrackLabel={
           (route.view === 'workshop' || route.view === 'showcase') && route.workshop === 1
             ? 'К Треку 02: Редактор →'
-            : 'К Треку 03: Медиа →'
+            : (route.view === 'workshop' || route.view === 'showcase') && route.workshop === 2
+              ? 'К Треку 03: Медиа →'
+              : 'Завершить игру: На главную 🏆'
         }
       />
 

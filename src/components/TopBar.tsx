@@ -159,21 +159,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onNavigate({ view: 'results' })}
-          className={`inline-flex items-center gap-2 min-h-[40px] px-3.5 rounded-xl border text-xs sm:text-sm font-bold transition-all whitespace-nowrap active:scale-[0.98] ${
-            route.view === 'results'
-              ? 'bg-[#c41e2e] border-[#ff8b96]/40 text-white shadow-sm'
-              : 'bg-white/10 hover:bg-white/18 border-white/15 text-white'
-          }`}
-        >
-          <Award className="w-4 h-4 text-[#7dd3fc]" />
-          <span>Итоги</span>
-          <span className="font-mono-tabular font-extrabold text-[#7dd3fc]">
-            {completedTasks}/12
-          </span>
-        </button>
+        
 
         {/* Quick Reset for Computer Lab Turnover */}
         {onResetProgress && (

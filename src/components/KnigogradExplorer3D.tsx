@@ -1664,42 +1664,28 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
           })}
         </div>
 
-        {/* 3. Live Prize Progress Footer («Заработай библики — обменяй на приз!») */}
+        {/* 3. Overall Progress Footer */}
         <div className="p-3.5 bg-[#13294b] text-white border-t border-white/10 space-y-2.5 shrink-0">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <BiblikCoin size="sm" />
               <div className="min-w-0">
                 <div className="text-xs font-extrabold text-white truncate">
-                  {unlockedPrizeLabel}
+                  Твой прогресс в Инфополисе
                 </div>
                 <div className="text-[10px] text-white/70 font-mono-tabular">
-                  {completedTasks}/12 заданий · {totalBibliks}/36 библиков
+                  {completedTasks} из 12 заданий · {totalBibliks} из 36 библиков
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'results' })}
-              className="min-h-[34px] px-3 rounded-xl bg-[#ffd66b] hover:bg-[#f7c84d] text-[#13294b] text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-            >
-              <Gift className="w-3.5 h-3.5" />
-              <span>Приз и роль</span>
-            </button>
           </div>
 
           <div className="space-y-1">
             <div className="h-1.5 rounded-full bg-white/15 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#38bdf8] via-[#ffd66b] to-[#4ade80] transition-all duration-500"
-                style={{ width: `${prizePct}%` }}
+                className="h-full rounded-full bg-sky-400 transition-all duration-500"
+                style={{ width: `${(completedTasks / 12) * 100}%` }}
               />
-            </div>
-            <div className="flex items-center justify-between text-[10px] font-mono-tabular text-white/65">
-              <span>0 Б</span>
-              <span className={totalBibliks >= 10 ? 'text-[#ffd66b] font-bold' : ''}>10 Б</span>
-              <span className={totalBibliks >= 20 ? 'text-[#ffd66b] font-bold' : ''}>20 Б</span>
-              <span className={totalBibliks >= 30 ? 'text-[#4ade80] font-bold' : ''}>30+ Б</span>
             </div>
           </div>
 

@@ -281,18 +281,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <span>Открыть 3D-тур</span>
               </button>
             )}
-            {completedTasks > 0 && (
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'results' })}
-                className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#c41e2e] hover:underline whitespace-nowrap"
-              >
-                <BiblikCoin size="sm" />
-                <span>
-                  Посмотреть итоги ({completedTasks} из 12 · {totalBibliks} Б) →
-                </span>
-              </button>
-            )}
+            
           </div>
         </div>
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  Award,
+  Award, Box, Home,
   BarChart3,
   CalendarClock,
   Check,
@@ -40,6 +40,7 @@ interface Workshop3ViewProps {
   onSelectTask: (idx: number) => void;
   onOpenShowcase: () => void;
   onOpenResults: () => void;
+  onOpen3D?: () => void;
   onRecordMistake: (taskIdx: number) => void;
   onUseHint: (taskIdx: number, hintTitle: string, hintBody: string) => void;
   onCompleteTask: (
@@ -69,6 +70,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
   onSelectTask,
   onOpenShowcase,
   onOpenResults,
+  onOpen3D,
   onRecordMistake,
   onUseHint,
   onCompleteTask,
@@ -1878,6 +1880,18 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
               <ArrowLeft className="w-4 h-4" />
               <span>Предыдущий шаг</span>
             </button>
+
+            {onOpen3D && (
+              <button
+                type="button"
+                onClick={onOpen3D}
+                className="min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer bg-white/10 hover:bg-white/15 text-white border border-white/15"
+                title="Перейти в интерактивный 3D-тур Инфополиса"
+              >
+                <Box className="w-4 h-4 text-[#ffd66b]" />
+                <span className="hidden sm:inline">В 3D-тур</span>
+              </button>
+            )}
 
             {allDone && (
               <button

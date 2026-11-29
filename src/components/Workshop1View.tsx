@@ -3,7 +3,7 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
-  BookOpen,
+  BookOpen, Box,
   Check,
   CheckCircle2,
   FileText,
@@ -38,6 +38,7 @@ interface Workshop1ViewProps {
   onSelectTask: (idx: number) => void;
   onOpenShowcase: () => void;
   onNextWorkshop: () => void;
+  onOpen3D?: () => void;
   onRecordMistake: (taskIdx: number) => void;
   onUseHint: (taskIdx: number, hintTitle: string, hintBody: string) => void;
   onCompleteTask: (
@@ -83,6 +84,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
   onSelectTask,
   onOpenShowcase,
   onNextWorkshop,
+  onOpen3D,
   onRecordMistake,
   onUseHint,
   onCompleteTask,
@@ -1727,6 +1729,18 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
               <ArrowLeft className="w-4 h-4" />
               <span>Предыдущий шаг</span>
             </button>
+
+            {onOpen3D && (
+              <button
+                type="button"
+                onClick={onOpen3D}
+                className="min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer bg-sky-50 hover:bg-sky-100 text-[#0284c7] border border-sky-300"
+                title="Перейти в интерактивный 3D-тур Инфополиса"
+              >
+                <Box className="w-4 h-4 text-[#0284c7]" />
+                <span className="hidden sm:inline">В 3D-тур</span>
+              </button>
+            )}
 
             {allDone && (
               <button

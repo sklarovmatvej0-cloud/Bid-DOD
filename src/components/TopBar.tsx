@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Award, BookOpen, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Award, BookOpen, Box, RotateCcw } from 'lucide-react';
 import { KnigogradSave, ScreenRoute } from '../game/knigogradTypes';
 import { WORKSHOPS } from '../game/knigogradData';
 import { AnimatedNumber } from './VisualEffects';
@@ -13,6 +13,7 @@ interface TopBarProps {
   muted: boolean;
   onNavigate: (next: ScreenRoute) => void;
   onReturnToMainHub?: () => void;
+  onGo3DHub?: () => void;
   onToggleMute: () => void;
   onResetProgress?: () => void;
 }
@@ -48,6 +49,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   completedTasks,
   onNavigate,
   onReturnToMainHub,
+  onGo3DHub,
   onResetProgress,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
@@ -93,10 +95,24 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={handleGoMain}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-white hover:bg-[#e0f2fe] active:scale-[0.98] text-xs sm:text-sm font-display font-extrabold text-[#13294b] transition-all whitespace-nowrap shrink-0 shadow-sm"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 sm:px-3.5 rounded-xl bg-white hover:bg-[#e0f2fe] active:scale-[0.98] text-xs sm:text-sm font-display font-extrabold text-[#13294b] transition-all whitespace-nowrap shrink-0 shadow-sm cursor-pointer"
+            title="Вернуться на главную страницу"
           >
             <ArrowLeft className="w-4 h-4 shrink-0 text-[#c41e2e]" />
             <span>На главную</span>
+          </button>
+        )}
+
+        {/* Dedicated 3D Mode Link accessible from ANY task, workshop, or showcase */}
+        {onGo3DHub && (route.view !== 'hub' || hubMode === '2d') && (
+          <button
+            type="button"
+            onClick={onGo3DHub}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 sm:px-3.5 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#135c75] hover:from-[#0369a1] hover:to-[#0f485c] active:scale-[0.98] text-xs sm:text-sm font-display font-extrabold text-white transition-all whitespace-nowrap shrink-0 shadow-sm cursor-pointer border border-[#7dd3fc]/40"
+            title="Открыть интерактивный 3D-тур по залам Инфополиса"
+          >
+            <Box className="w-4 h-4 shrink-0 text-[#ffd66b]" />
+            <span>3D-тур</span>
           </button>
         )}
 

@@ -414,8 +414,8 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
   const activeSmmStep = SMM_CONSTRUCTOR_STEPS[smmStepIdx] ?? SMM_CONSTRUCTOR_STEPS[0];
   const activeZone = EVENT_BUDGET_STEPS[activeZoneIdx] ?? EVENT_BUDGET_STEPS[0];
 
-  const isBlueprintDark = false;
-  const stageBgClass = 'bg-slate-50 text-slate-900';
+  const isBlueprintDark = taskIdx === 1;
+  const stageBgClass = isBlueprintDark ? 'bg-[#0c1829] text-white' : 'bg-[#f4f7fc] text-[#13294b]';
 
   return (
     <div className="h-full flex flex-col overflow-hidden">

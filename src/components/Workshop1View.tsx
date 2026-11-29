@@ -3,12 +3,8 @@ import {
   ArrowDown,
   ArrowRight,
   Check,
-  CheckCircle2,
   GripVertical,
-  FileText,
   Hand,
-  Paperclip,
-  ScanBarcode,
   Search,
   Sparkles,
   X,
@@ -26,6 +22,7 @@ import { FeedbackState, KnigogradSave, TaskProgress } from '../game/knigogradTyp
 import { soundEngine } from '../game/sound';
 import { MissionBanner } from './MissionBanner';
 import { ProjectShowcase3D } from './ProjectShowcase3D';
+import { WorkshopStepper } from './WorkshopStepper';
 
 interface Workshop1ViewProps {
   taskIdx: number;
@@ -52,122 +49,25 @@ interface ShelfBook {
   code: string;
   department: string;
   cover: string;
-  heightClass: string;
-  spineColor: string;
   isTarget?: boolean;
   isMisplaced?: boolean;
 }
 
 const DESIGN_SHELF_BOOKS: ShelfBook[] = [
-  {
-    id: 's4-1',
-    title: 'История шрифта и книги',
-    author: 'В. Белый',
-    code: '85.15 / Б43',
-    department: 'Графика',
-    cover: MEDIA.coverFontHistory,
-    heightClass: 'h-[192px]',
-    spineColor: '#233b59',
-  },
-  {
-    id: 's4-2',
-    title: 'Плакат как искусство',
-    author: 'Е. Бекова',
-    code: '85.15 / Б42',
-    department: 'Графика',
-    cover: MEDIA.coverPoster,
-    heightClass: 'h-[178px]',
-    spineColor: '#7b292e',
-  },
-  {
-    id: 's4-6',
-    title: 'Маршруты города',
-    author: 'Н. Савина',
-    code: '26.8 / С13',
-    department: 'Географические науки',
-    cover: MEDIA.coverRoutes,
-    heightClass: 'h-[186px]',
-    spineColor: '#265c47',
-    isMisplaced: true,
-  },
-  {
-    id: 's4-4',
-    title: 'Модульная сетка',
-    author: 'М. Миронова',
-    code: '85.15 / М64',
-    department: 'Графика',
-    cover: MEDIA.coverGrid,
-    heightClass: 'h-[180px]',
-    spineColor: '#1f4961',
-  },
-  {
-    id: 's4-5',
-    title: 'Теория цвета',
-    author: 'М. Миронова',
-    code: '85.15 / М64',
-    department: 'Графика',
-    cover: MEDIA.coverColor,
-    heightClass: 'h-[190px]',
-    spineColor: '#6d3b2b',
-  },
-  {
-    id: 's4-3',
-    title: 'Язык формы',
-    author: 'М. Миронова',
-    code: '85.15 / М64',
-    department: 'Графика',
-    cover: MEDIA.coverForm,
-    heightClass: 'h-[196px]',
-    spineColor: '#174e63',
-    isTarget: true,
-  },
-  {
-    id: 's4-8',
-    title: 'Искусство путешествовать',
-    author: 'А. Ветров',
-    code: '26.8 / В39',
-    department: 'Географические науки',
-    cover: MEDIA.coverTravel,
-    heightClass: 'h-[174px]',
-    spineColor: '#2d6149',
-    isMisplaced: true,
-  },
-  {
-    id: 's4-7',
-    title: 'Дизайн и город',
-    author: 'П. Чернов',
-    code: '85.15 / Ч49',
-    department: 'Графика',
-    cover: MEDIA.coverDesignCity,
-    heightClass: 'h-[184px]',
-    spineColor: '#364152',
-  },
+  { id: 's4-1', title: 'История шрифта и книги', author: 'В. Белый', code: '85.15 / Б43', department: 'Графика', cover: MEDIA.coverFontHistory },
+  { id: 's4-2', title: 'Плакат как искусство', author: 'Е. Бекова', code: '85.15 / Б42', department: 'Графика', cover: MEDIA.coverPoster },
+  { id: 's4-6', title: 'Маршруты города', author: 'Н. Савина', code: '26.8 / С13', department: 'Географические науки', cover: MEDIA.coverRoutes, isMisplaced: true },
+  { id: 's4-4', title: 'Модульная сетка', author: 'М. Миронова', code: '85.15 / М64', department: 'Графика', cover: MEDIA.coverGrid },
+  { id: 's4-5', title: 'Теория цвета', author: 'М. Миронова', code: '85.15 / М64', department: 'Графика', cover: MEDIA.coverColor },
+  { id: 's4-3', title: 'Язык формы', author: 'М. Миронова', code: '85.15 / М64', department: 'Графика', cover: MEDIA.coverForm, isTarget: true },
+  { id: 's4-8', title: 'Искусство путешествовать', author: 'А. Ветров', code: '26.8 / В39', department: 'Географические науки', cover: MEDIA.coverTravel, isMisplaced: true },
+  { id: 's4-7', title: 'Дизайн и город', author: 'П. Чернов', code: '85.15 / Ч49', department: 'Графика', cover: MEDIA.coverDesignCity },
 ];
 
 const TRAVEL_SHELF_BOOKS: ShelfBook[] = [
-  {
-    id: 's2-1',
-    title: 'Географические открытия и экспедиции',
-    author: 'П. Орлов',
-    code: '26.8 / О-66',
-    department: 'Географические науки',
-    cover: MEDIA.coverDigitalColl,
-    heightClass: 'h-[184px]',
-    spineColor: '#1d4d4f',
-  },
-  {
-    id: 's2-2',
-    title: 'Атлас ландшафтов и маршрутов',
-    author: 'Е. Крылова',
-    code: '26.8 / К85',
-    department: 'Географические науки',
-    cover: MEDIA.coverArchBook,
-    heightClass: 'h-[190px]',
-    spineColor: '#1a4259',
-  },
+  { id: 's2-1', title: 'Морские открытия', author: 'П. Орлов', code: '26.8 / О-66', department: 'Географические науки', cover: MEDIA.oceanDiscoveries },
+  { id: 's2-2', title: 'Экспедиция на дно океана', author: 'Е. Крылова', code: '26.8 / К85', department: 'Географические науки', cover: MEDIA.oceanExpedition },
 ];
-
-const BARCODE_BARS = [2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 2, 3, 1, 1, 2, 2, 1, 3, 1, 2];
 
 export const Workshop1View: React.FC<Workshop1ViewProps> = ({
   taskIdx,
@@ -215,6 +115,9 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
   /* ---- Task 2: Drag-and-Drop Catalog Record Builder ---- */
   const [fixedYear, setFixedYear] = useState(false);
   const [fixedTopic, setFixedTopic] = useState(false);
+  const [verifiedTitle, setVerifiedTitle] = useState(false);
+  const [verifiedAuthor, setVerifiedAuthor] = useState(false);
+  const [selectedOceanModal, setSelectedOceanModal] = useState<OceanBook | null>(null);
   const [deskToast, setDeskToast] = useState<string | null>(null);
   const [draggedCatalogTag, setDraggedCatalogTag] = useState<'title' | 'author' | 'year' | 'topic' | null>(null);
   const [selectedCatalogTag, setSelectedCatalogTag] = useState<'title' | 'author' | 'year' | 'topic' | null>(null);
@@ -267,7 +170,6 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
   const handleGiveBookToReader = (book: CatalogBook) => {
     setOpenedBook(null);
     if (book.id === 'b0') {
-      soundEngine.playStampThud();
       onCompleteTask(0, {
         success: true,
         title: 'Точно в цель! «Язык формы» (85.15 / М64)',
@@ -370,7 +272,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       setDeskToast(
         field === 'author'
           ? 'Автор (Елена Крылова) уже указан верно — это поле исправлять не нужно.'
-          : 'Заглавие («Атлас ландшафтов и маршрутов») уже указано верно — это поле исправлять не нужно.'
+          : 'Заглавие («Экспедиция на дно океана») уже указано верно — это поле исправлять не нужно.'
       );
       setSelectedCatalogTag(null);
       return;
@@ -382,7 +284,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       setDeskToast(
         field === 'year'
           ? 'В поле «Год издания» нужно перенести бирку с годом выпуска книги (2022).'
-          : 'В поле «Предметная рубрика» нужно перенести бирку с темой книги («Географические исследования»).'
+          : 'В поле «Предметная рубрика» нужно перенести бирку с темой книги («Глубоководные экспедиции»).'
       );
       setSelectedCatalogTag(null);
       return;
@@ -400,7 +302,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       soundEngine.playPencilMark();
       setFixedTopic(true);
       setSelectedCatalogTag(null);
-      setDeskToast('Ошибка №2 исправлена! Предметная рубрика: «Географические исследования».');
+      setDeskToast('Ошибка №2 исправлена! Предметная рубрика: «Глубоководные экспедиции».');
       if (fixedYear) triggerTask2Win();
     }
   };
@@ -416,7 +318,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       setDeskToast(
         field === 'author'
           ? 'Автор (Елена Крылова) указан верно — совпадает с титульным листом книги!'
-          : 'Заглавие («Атлас ландшафтов и маршрутов») указано без ошибок!'
+          : 'Заглавие («Экспедиция на дно океана») указано без ошибок!'
       );
       return;
     }
@@ -431,7 +333,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
     if (field === 'topic' && !fixedTopic) {
       soundEngine.playPencilMark();
       setFixedTopic(true);
-      setDeskToast('Ошибка №2 исправлена! Предметная рубрика: «Географические исследования».');
+      setDeskToast('Ошибка №2 исправлена! Предметная рубрика: «Глубоководные экспедиции».');
       if (fixedYear) triggerTask2Win();
     }
   };
@@ -441,9 +343,8 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       onCompleteTask(2, {
         success: true,
         title: 'Библиографическая запись сверена!',
-        body: 'Библиографическая запись исправлена: уточнён год издания (2022) и предметная рубрика («Географические исследования»).',
-        lesson:
-          'При каталогизации специалист проверяет сведения о книге и определяет её тематику. Это помогает читателям находить нужные издания.',
+        body: 'Библиографическая запись исправлена: уточнён год издания (2022) и предметная рубрика («Глубоководные экспедиции»).',
+        lesson: 'При каталогизации специалист проверяет сведения о книге и определяет её тематику. Это помогает читателям находить нужные издания.',
         nextActionLabel: 'Собрать виртуальную выставку (шаг 4)',
         onNext: 'next_task',
       });
@@ -510,7 +411,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       },
       {
         title: 'Подсказка · Шаг 3',
-        body: 'В библиографической записи справа кликни по двум неверным полям (или перетащи на них бирки): «Год издания: 2019» (в книге 2022) и «Предметная рубрика: Курортные пляжи и зоны отдыха».',
+        body: 'В библиографической записи справа кликни по двум неверным полям: «Год издания: 2019» (в книге 2022) и «Предметная рубрика: Коралловые рифы и пляжи».',
       },
       {
         title: 'Подсказка · Шаг 4',
@@ -535,15 +436,15 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
     return (
       <div className="h-full overflow-y-auto desk-scroll px-4 sm:px-6 lg:px-8 py-6 bg-[#071a2f] text-white">
         <div className="max-w-6xl mx-auto space-y-6 animate-card-in">
-          <div className="rounded-2xl bg-[#0e2d4a] p-6 sm:p-8 border border-white/12 flex flex-wrap items-center justify-between gap-4">
+          <div className="rounded-3xl bg-gradient-to-r from-[#0e3a59] to-[#135c75] p-6 sm:p-8 border border-white/15 shadow-2xl flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
-              <div className="text-xs font-semibold text-sky-300">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-[#7dd3fc]">
                 Готовый результат · Профессия 01
               </div>
               <h1 className="font-display font-extrabold text-2xl sm:text-3xl">
                 Виртуальная выставка «Тайны океанских глубин»
               </h1>
-              <p className="text-sm text-white/80">
+              <p className="text-sm text-white/85">
                 Нажми на любую обложку, чтобы открыть её в твоей онлайн-экспозиции.
               </p>
             </div>
@@ -551,14 +452,14 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTask(0)}
-                className="min-h-[42px] px-4 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold whitespace-nowrap"
+                className="min-h-[44px] px-4 rounded-xl bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-bold whitespace-nowrap"
               >
                 К заданиям
               </button>
               <button
                 type="button"
                 onClick={onNextWorkshop}
-                className="min-h-[42px] px-5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap"
+                className="min-h-[44px] px-5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 whitespace-nowrap shadow-sm"
               >
                 Дальше: Редактор-издатель
                 <ArrowRight className="w-4 h-4" />
@@ -576,7 +477,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
             {OCEAN_DIVISIONS.map((div) => (
               <div
                 key={div.id}
-                className="rounded-2xl bg-white/6 border border-white/12 overflow-hidden flex flex-col"
+                className="rounded-2xl bg-white/8 border border-white/15 overflow-hidden flex flex-col"
               >
                 <div className="px-4 py-3.5" style={{ backgroundColor: div.color }}>
                   <h2 className="font-display font-bold text-base text-white">{div.title}</h2>
@@ -591,18 +492,17 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                         soundEngine.playSelectTick();
                         setShowcaseBook(book);
                       }}
-                      className="group bg-white/8 hover:bg-white/15 rounded-xl p-2 text-left transition-transform hover:-translate-y-1 border border-white/10"
+                      className="group bg-white/10 hover:bg-white/18 rounded-xl p-2 text-left transition-all hover:-translate-y-1 border border-white/10"
                     >
                       <img
                         src={book.cover}
                         alt={book.title}
-                        referrerPolicy="no-referrer"
                         className="w-full aspect-[3/4] object-cover rounded-lg mb-2 shadow-md"
                       />
                       <div className="text-xs font-bold text-white leading-snug line-clamp-2">
                         {book.title}
                       </div>
-                      <div className="text-[11px] text-white/65 font-mono-tabular">{book.year}</div>
+                      <div className="text-[11px] text-white/65">{book.year}</div>
                     </button>
                   ))}
                 </div>
@@ -610,18 +510,19 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
             ))}
           </div>
 
-          <div className="rounded-2xl bg-white/8 border border-white/12 p-4 flex flex-wrap items-center justify-between gap-3">
+          {/* Bottom Navigation Bar */}
+          <div className="rounded-2xl bg-white/10 border border-white/15 p-4 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => onSelectTask(0)}
-              className="min-h-[42px] px-4 rounded-xl bg-white/12 hover:bg-white/22 text-white text-xs sm:text-sm font-semibold whitespace-nowrap"
+              className="min-h-[44px] px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold whitespace-nowrap"
             >
               ← Вернуться к заданиям
             </button>
             <button
               type="button"
               onClick={onNextWorkshop}
-              className="min-h-[42px] px-5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap"
+              className="min-h-[44px] px-5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 whitespace-nowrap shadow-sm"
             >
               Дальше: Редактор-издатель
               <ArrowRight className="w-4 h-4" />
@@ -635,7 +536,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
             onClick={() => setShowcaseBook(null)}
           >
             <div
-              className="max-w-lg w-full bg-[#fbf9f5] text-[#13294b] rounded-2xl overflow-hidden shadow-2xl animate-card-in"
+              className="max-w-lg w-full bg-white text-[#13294b] rounded-2xl overflow-hidden shadow-2xl animate-card-in"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="bg-[#135c75] text-white px-5 py-3 flex items-center justify-between">
@@ -652,12 +553,11 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 <img
                   src={showcaseBook.cover}
                   alt={showcaseBook.title}
-                  referrerPolicy="no-referrer"
                   className="w-36 h-48 object-cover rounded-xl shadow-md shrink-0 mx-auto sm:mx-0"
                 />
                 <div className="space-y-2">
                   <h3 className="font-display font-extrabold text-lg">{showcaseBook.title}</h3>
-                  <div className="text-xs font-semibold text-[#135c75] font-mono-tabular">
+                  <div className="text-xs font-bold text-[#135c75]">
                     {showcaseBook.author} · {showcaseBook.year}
                   </div>
                   <p className="text-sm text-[#13294b]/80 leading-relaxed">{showcaseBook.desc}</p>
@@ -672,18 +572,11 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
 
   /* ================= ACTIVE TASKS ================= */
   const allDone = progress.every((p) => p.completed);
-  const doneCount = progress.filter((p) => p.completed).length;
-
-  const stageBgClass = 'bg-slate-50 text-slate-900';
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      {/* Single Clean Step Navigation Strip (No Duplicate Stepper!) */}
-      <div
-        className={`shrink-0 border-b px-4 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto ${
-          'bg-white border-slate-200/90 text-[#13294b]'
-        }`}
-      >
+      {/* Compact Stepper */}
+      <div className="shrink-0 bg-white border-b border-[#13294b]/10 px-4 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto">
         <div className="flex items-center gap-1.5">
           {wsMeta.tasks.map((t, idx) => {
             const done = progress[idx].completed;
@@ -695,146 +588,138 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 onClick={() => onSelectTask(idx)}
                 className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? taskIdx === 3
-                      ? 'bg-sky-600 text-white'
-                      : 'bg-[#135c75] text-white'
+                    ? 'bg-[#135c75] text-white shadow-sm'
                     : done
-                      ? taskIdx === 3
-                        ? 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'
-                        : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100/80'
-                      : taskIdx === 3
-                        ? 'bg-white/6 text-slate-300 hover:bg-white/12'
-                        : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200/70'
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100/80'
+                      : 'bg-slate-100/80 text-slate-700 border border-slate-200 hover:bg-slate-200/70'
                 }`}
               >
-                {done ? (
-                  <Check className="w-3.5 h-3.5 shrink-0" />
-                ) : (
-                  <span className="font-mono-tabular opacity-80">{idx + 1}.</span>
-                )}
+                {done ? <Check className="w-3.5 h-3.5" /> : <span className="font-mono-tabular">{idx + 1}.</span>}
                 <span>{t.title}</span>
               </button>
             );
           })}
-
           {allDone && (
             <button
               type="button"
               onClick={onOpenShowcase}
-              className="min-h-[36px] px-3.5 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:bg-sky-200/80"
+              className="min-h-[36px] px-3.5 rounded-xl bg-[#e0f2fe] text-[#0369a1] text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Готовая выставка</span>
+              Готовая выставка
             </button>
           )}
         </div>
-
-        <div
-          className={`hidden md:flex items-center gap-2 text-xs font-mono-tabular shrink-0 ${
-            'text-slate-500'
-          }`}
-        >
-          <span>{wsMeta.title}</span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {doneCount} / {wsMeta.tasks.length}
-          </span>
-        </div>
       </div>
 
-      {/* Main Realistic Specialist Workstation Stage */}
-      <div className={`flex-1 min-h-0 overflow-y-auto desk-scroll px-4 sm:px-6 py-4 ${stageBgClass}`}>
-        <div className="max-w-[1280px] mx-auto space-y-4 animate-card-in" key={`w1-t${taskIdx}`}>
-          {/* ============ TASK 0: AUTHENTIC OPAC-GLOBAL TERMINAL + PAPER REQUEST SLIP ============ */}
+      {/* Main Game Stage */}
+      <div
+        className={`flex-1 min-h-0 overflow-y-auto desk-scroll px-4 sm:px-6 py-4 ${
+          'bg-slate-50 text-slate-900'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto space-y-4 animate-card-in" key={`w1-t${taskIdx}`}>
+
+
+          {/* ============ TASK 0: ILLUSTRATED CATALOG SEARCH ============ */}
           {taskIdx === 0 && (
             <>
               <MissionBanner
                 image={MEDIA.sceneLibraryDesk}
                 imageAlt="Читатель у кафедры выдачи библиотеки"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 1 из 4"
-                title="Найди нужную книгу в электронном каталоге фонда"
-                goal="Изучи параметры в читательском листке слева, настрой фильтры каталога и выдай читателю найденную книгу."
+                title="Запрос читателя: найди книгу в электронном каталоге фонда"
+                goal="На кафедру обслуживания библиотеки пришла читательница и передала заполненный листок читательского требования. Внимательно изучи сведения в листке требования слева, найди подходящее издание в электронном каталоге АБИС «OPAC-Global» по автору, году или ключевым словам и выдай найденную книгу читателю."
                 steps={[
                   {
-                    text: 'Изучи автора, год и тему в листке слева',
+                    text: 'Изучи заполненный листок читательского требования слева',
                     done:
                       themeChip !== 'Все' ||
                       yearChip !== 'Все' ||
                       searchQuery.trim().length > 0,
                   },
                   {
-                    text: 'Примени фильтры или поиск по каталогу фонда',
+                    text: 'Найди книгу Марины Мироновой 2023 года в каталоге фонда',
                     done: Boolean(openedBook) || progress[0].completed,
                   },
                   {
-                    text: 'Открой книгу Марины Мироновой и нажми «Выдать читателю»',
+                    text: 'Открой карточку «Язык формы» и нажми «Отсканировать и выдать»',
                     done: progress[0].completed,
                   },
                 ]}
-                resultPreview="Читатель получает точно подобранную книгу, а не похожее издание того же автора."
+                resultPreview="Читательница получает заказанную книгу Марины Мироновой точно по параметрам требования."
                 accentColor="#135c75"
                 proTip={{
-                  term: 'Электронный каталог',
-                  text: 'Электронный каталог помогает находить книги по автору, названию, году издания и теме. В библиотеках Белгородской области используется АБИС «OPAC-Global».',
+                  term: 'Листок требования и электронный каталог',
+                  text: 'Листок читательского требования — первичный документ заказа книги в библиотеке. Библиотекарь находит издание в каталоге АБИС «OPAC-Global» по шифру, автору или заглавию.',
                 }}
                 onHint={handleHintClick}
               />
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* LEFT 4 COLS: CLEAN WHITE READER REQUEST SLIP */}
+                {/* LEFT 4 COLS: AUTHENTIC READER REQUEST SLIP */}
                 <div className="lg:col-span-4 space-y-3">
-                  <div className="relative rounded-2xl bg-white border-2 border-slate-300 shadow-sm p-4 sm:p-5 text-slate-900 space-y-3">
+                  <div className="relative rounded-2xl bg-[#fffdfa] border-2 border-stone-300 shadow-sm p-4 sm:p-5 text-stone-900 space-y-3.5">
                     <div
                       aria-hidden="true"
-                      className="absolute -top-3 right-5 w-8 h-8 rounded-full bg-slate-100 border-2 border-slate-300 flex items-center justify-center text-slate-600 shadow-xs"
+                      className="absolute -top-3 right-5 w-8 h-8 rounded-full bg-stone-100 border-2 border-stone-300 flex items-center justify-center text-stone-600 shadow-xs"
                     >
                       <Paperclip className="w-4 h-4 -rotate-45" />
                     </div>
 
-                    <div className="pb-2.5 border-b-2 border-slate-200 flex items-baseline justify-between gap-2">
-                      <span className="text-xs font-black tracking-wider uppercase text-[#135c75] flex items-center gap-1.5">
-                        <FileText className="w-4 h-4 text-[#135c75]" />
-                        Листок читательского требования
-                      </span>
-                      <span className="font-mono-tabular text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">
+                    {/* Slip Header */}
+                    <div className="pb-2.5 border-b-2 border-stone-300 flex items-baseline justify-between gap-2">
+                      <div className="space-y-0.5">
+                        <div className="text-[10px] font-black tracking-widest uppercase text-[#135c75]">
+                          Библиотека БГИИК · Кафедра обслуживания
+                        </div>
+                        <h3 className="text-xs font-black tracking-wider uppercase text-stone-800 flex items-center gap-1.5">
+                          <FileText className="w-4 h-4 text-[#135c75]" />
+                          Листок читательского требования
+                        </h3>
+                      </div>
+                      <span className="font-mono-tabular text-xs font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-700 border border-stone-300 shrink-0">
                         № 14-БИД
                       </span>
                     </div>
 
-                    <blockquote className="font-serif italic text-sm leading-relaxed text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                      «Готовлюсь к поступлению на дизайн и медиа — помогите найти книгу Марины Мироновой 2023 года. Точное название не помню, но в ней подробно разбираются работа со шрифтом и композиция плакатов».
-                    </blockquote>
+                    {/* Reader Meta */}
+                    <div className="text-[11px] font-mono-tabular text-stone-600 flex items-center justify-between border-b border-stone-200 pb-2">
+                      <span>Читательский билет: <strong>№ 4821</strong></span>
+                      <span>Читатель: <strong>Смирнова И. В.</strong></span>
+                    </div>
 
-                    {/* Prominent Search Clues */}
-                    <div className="pt-2 border-t-2 border-slate-200 space-y-2 text-xs">
-                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                        Ориентиры для поиска:
+                    {/* Authentic Form Fields */}
+                    <div className="space-y-2 text-xs bg-stone-50/70 p-3 rounded-xl border border-stone-200">
+                      <div className="border-b border-dashed border-stone-300 pb-1.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                        <span className="text-stone-500 font-semibold">1. Автор книги:</span>
+                        <span className="font-bold text-stone-900 font-serif text-sm">Миронова Марина</span>
                       </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-slate-600 font-bold">Автор:</span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-100 border border-sky-300 text-sky-950 font-black shadow-xs">
-                          Марина Миронова
-                        </span>
+                      <div className="border-b border-dashed border-stone-300 pb-1.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                        <span className="text-stone-500 font-semibold">2. Год издания:</span>
+                        <span className="font-mono-tabular font-bold text-stone-900">2023 г.</span>
                       </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-slate-600 font-bold">Год выхода:</span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-950 font-black font-mono-tabular shadow-xs">
-                          2023
-                        </span>
+                      <div className="border-b border-dashed border-stone-300 pb-1.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                        <span className="text-stone-500 font-semibold">3. Тема / Рубрика:</span>
+                        <span className="font-bold text-[#135c75]">Дизайн · Шрифты и плакаты</span>
                       </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-slate-600 font-bold">Тематика:</span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-950 font-black shadow-xs text-right">
-                          Дизайн · шрифты и плакаты
-                        </span>
+                      <div className="pt-1 space-y-1">
+                        <span className="text-stone-500 font-semibold text-[11px]">4. Примечание читателя:</span>
+                        <blockquote className="font-serif italic text-xs leading-relaxed text-stone-800 bg-white p-2.5 rounded-lg border border-stone-200">
+                          «Готовлюсь к поступлению на профиль «Дизайн и медиакоммуникации» — помогите подобрать свежую книгу по типографике и композиции плаката!»
+                        </blockquote>
                       </div>
+                    </div>
+
+                    <div className="pt-1 flex items-center justify-between text-[11px] text-stone-500 font-mono-tabular border-t border-stone-200">
+                      <span>Статус: Принято к выдаче</span>
+                      <span>Абонемент БИД</span>
                     </div>
                   </div>
                 </div>
 
-                {/* RIGHT 8 COLS: OPAC CATALOG WITH INTEGRATED SEARCH ON TOP */}
+                {/* RIGHT 8 COLS: OPAC CATALOG TERMINAL */}
                 <div className="lg:col-span-8 rounded-2xl bg-white border-2 border-slate-300 shadow-sm overflow-hidden">
-                  {/* Authentic ABIS Window Titlebar */}
                   <div className="bg-[#162844] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-xs font-bold tracking-wide">
                       <ScanBarcode className="w-4 h-4 text-sky-300 shrink-0" />
@@ -858,230 +743,144 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                       )}
                     </div>
                   </div>
+                  <div className="p-4 space-y-4">
 
-                  {/* Top Search Controls: Search Input + Categories + Year Filters right above books */}
-                  <div className="p-4 bg-slate-50 border-b-2 border-slate-200 space-y-3">
-                    <div className="relative">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Поиск по автору или названию книги (например, Миронова)..."
-                        className="w-full min-h-[42px] pl-9 pr-3 rounded-xl bg-white border-2 border-slate-300 text-sm font-semibold text-slate-900 outline-none focus:border-[#135c75] transition-all shadow-2xs"
-                      />
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      {/* Topic Chips */}
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-bold text-slate-500 mr-1">Тематика:</span>
-                        {['Все', 'Дизайн', 'Искусство', 'Медиа', 'Путешествия'].map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playSelectTick();
-                              setThemeChip(t);
-                            }}
-                            className={`min-h-[32px] px-3 rounded-lg text-xs font-bold transition-all ${
-                              themeChip === t
-                                ? 'bg-[#135c75] text-white shadow-xs'
-                                : 'bg-white hover:bg-slate-200/80 text-slate-700 border border-slate-300'
-                            }`}
-                          >
-                            {t}
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Year Chips */}
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-bold text-slate-500 mr-1">Год:</span>
-                        {['Все', '2024', '2023', '2022', '2021'].map((y) => (
-                          <button
-                            key={y}
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playSelectTick();
-                              setYearChip(y);
-                            }}
-                            className={`min-h-[32px] px-2.5 rounded-lg font-mono-tabular text-xs font-bold transition-all ${
-                              yearChip === y
-                                ? 'bg-[#13294b] text-white shadow-xs'
-                                : 'bg-white hover:bg-slate-200/80 text-slate-700 border border-slate-300'
-                            }`}
-                          >
-                            {y}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Catalog Book Grid */}
-                  <div className="p-4 bg-[#f8fafc]">
-                    {filteredBooks.length === 0 ? (
-                      <div className="py-12 text-center space-y-2">
-                        <div className="text-sm font-bold text-[#13294b]">
-                          По этим фильтрам издания не найдены
-                        </div>
-                        <p className="text-xs text-slate-500">
-                          Попробуй очистить строку поиска или выбрать другой год и тематику.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
-                        {filteredBooks.map((book) => (
-                          <button
-                            key={book.id}
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playPaperSlide();
-                              setOpenedBook(book);
-                            }}
-                            className="group bg-white rounded-xl p-2.5 border border-slate-200 hover:border-[#135c75] hover:shadow-md transition-all hover:-translate-y-0.5 text-left flex flex-col justify-between"
-                          >
-                            <div>
-                              {/* Book Cover with Realistic Left Spine Fold & Glued Call-Number Sticker */}
-                              <div className="relative rounded-md overflow-hidden mb-2.5 shadow-sm bg-slate-100">
-                                <img
-                                  src={book.cover}
-                                  alt={book.title}
-                                  referrerPolicy="no-referrer"
-                                  className="w-full aspect-[4/4.3] object-cover"
-                                />
-                                <div
-                                  aria-hidden="true"
-                                  className="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-black/35 via-white/15 to-transparent pointer-events-none"
-                                />
-                                <span className="absolute bottom-1.5 left-2 px-1.5 py-0.5 rounded-[3px] bg-[#fbf8f1] text-[#13294b] border border-stone-300 font-mono-tabular text-[10px] font-bold shadow-xs">
-                                  {book.code}
-                                </span>
-                              </div>
-
-                              <div className="font-display font-bold text-xs text-[#13294b] leading-snug line-clamp-2 group-hover:text-[#135c75]">
-                                {book.title}
-                              </div>
-                              <div className="text-[11px] text-slate-500 mt-0.5 truncate">
-                                {book.author}
-                              </div>
-                            </div>
-
-                            <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                              <span>{book.theme}</span>
-                              <span className="font-mono-tabular font-semibold text-[#135c75]">
-                                {book.year}
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+              {/* Clean Filter Bar */}
+              <div className="bg-white rounded-2xl p-3.5 border border-[#13294b]/10 shadow-xs flex flex-wrap items-center gap-2.5">
+                <div className="relative flex-1 min-w-[190px]">
+                  <Search className="w-4 h-4 text-[#13294b]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Поиск по автору или слову..."
+                    className="w-full min-h-[40px] pl-10 pr-4 rounded-xl bg-[#f4f7fc] border border-[#13294b]/12 text-sm text-[#13294b] outline-none focus:border-[#135c75]"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {['Все', 'Дизайн', 'Искусство', 'Медиа', 'Путешествия'].map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playSelectTick();
+                        setThemeChip(t);
+                      }}
+                      className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors ${
+                        themeChip === t
+                          ? 'bg-[#135c75] text-white'
+                          : 'bg-[#f4f7fc] text-[#13294b] hover:bg-[#e5eef9]'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {['Все', '2024', '2023', '2022', '2021'].map((y) => (
+                    <button
+                      key={y}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playSelectTick();
+                        setYearChip(y);
+                      }}
+                      className={`min-h-[38px] px-3 rounded-xl font-mono-tabular text-xs font-bold transition-colors ${
+                        yearChip === y
+                          ? 'bg-[#c41e2e] text-white'
+                          : 'bg-[#f4f7fc] text-[#13294b] hover:bg-[#fde2e4]'
+                      }`}
+                    >
+                      {y}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Authentic Library Catalog Card & Barcode Checkout Modal */}
+              {/* 12 Illustrated Book Covers */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                {filteredBooks.map((book) => (
+                  <button
+                    key={book.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playPaperSlide();
+                      setOpenedBook(book);
+                    }}
+                    className="group bg-white rounded-2xl p-2.5 border border-[#13294b]/10 hover:border-[#135c75] shadow-sm hover:shadow-xl transition-all hover:-translate-y-1 text-left"
+                  >
+                    <img
+                      src={book.cover}
+                      alt={book.title}
+                      className="w-full aspect-square object-cover rounded-xl mb-2.5"
+                    />
+                    <div className="font-display font-bold text-xs text-[#13294b] leading-snug line-clamp-2 group-hover:text-[#135c75]">
+                      {book.title}
+                    </div>
+                    <div className="text-[11px] text-[#13294b]/65 mt-0.5 truncate">{book.author}</div>
+                    <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono-tabular font-extrabold text-[#135c75]">
+                      <span>{book.year}</span>
+                      <span>{book.code}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Book Inspect Popover (Styled as Authentic Catalog Card + Reader Issue Button) */}
               {openedBook && (
                 <div
-                  className="fixed inset-0 z-40 bg-[#0d1c34]/65 flex items-center justify-center p-4"
+                  className="fixed inset-0 z-40 bg-[#0d1c34]/65 backdrop-blur-[2px] flex items-center justify-center p-4"
                   onClick={() => setOpenedBook(null)}
                 >
                   <div
-                    className="max-w-xl w-full bg-[#fbf9f4] rounded-2xl overflow-hidden shadow-2xl border border-stone-300 animate-card-in"
+                    className="max-w-lg w-full bg-[#fdfbf5] rounded-3xl overflow-hidden shadow-2xl border-2 border-[#135c75]/35 animate-card-in"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="bg-[#162844] text-white px-5 py-3 flex items-center justify-between text-xs font-semibold">
-                      <span>Карточка электронного каталога · ГОСТ Р 7.0.100-2018</span>
-                      <span className="font-mono-tabular text-sky-300">{openedBook.code}</span>
+                    <div className="bg-[#13294b] text-white px-5 py-3 flex items-center justify-between text-xs font-extrabold">
+                      <span>КАРТОЧКА ЭЛЕКТРОННОГО КАТАЛОГА · Шифр {openedBook.code}</span>
+                      <span className="font-mono-tabular text-[#7dd3fc]">ГОСТ Р 7.0.100</span>
                     </div>
-
-                    <div className="p-5 space-y-4">
-                      <div className="flex flex-col sm:flex-row gap-4 items-start">
-                        <div className="relative w-28 sm:w-32 shrink-0 rounded-md overflow-hidden shadow-md">
-                          <img
-                            src={openedBook.cover}
-                            alt={openedBook.title}
-                            referrerPolicy="no-referrer"
-                            className="w-full aspect-[3/3.6] object-cover"
-                          />
-                          <div
-                            aria-hidden="true"
-                            className="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-black/35 via-white/15 to-transparent"
-                          />
+                    <div className="p-5 flex gap-4 items-start">
+                      <img
+                        src={openedBook.cover}
+                        alt={openedBook.title}
+                        className="w-28 h-28 rounded-2xl object-cover shadow-md shrink-0"
+                      />
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="text-xs font-mono-tabular font-extrabold text-[#135c75]">
+                          Раздел: {openedBook.theme} · Год: {openedBook.year} · Индекс ББК: {openedBook.code}
                         </div>
-
-                        <div className="flex-1 min-w-0 space-y-2">
-                          <div className="text-xs text-stone-500 flex flex-wrap items-center gap-x-2">
-                            <span>{openedBook.theme}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-mono-tabular">{openedBook.year} г.</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-mono-tabular text-[#135c75] font-semibold">
-                              ББК {openedBook.code}
-                            </span>
-                          </div>
-                          <h3 className="font-display font-extrabold text-xl text-[#13294b] leading-tight">
-                            {openedBook.title}
-                          </h3>
-                          <div className="text-sm font-semibold text-stone-700">
-                            {openedBook.author}
-                          </div>
-
-                          {/* Realistic Library Barcode Strip */}
-                          <div className="pt-2 flex items-center gap-3">
-                            <svg
-                              aria-hidden="true"
-                              viewBox="0 0 96 24"
-                              className="h-6 w-24 text-stone-800 shrink-0"
-                              fill="currentColor"
-                            >
-                              {BARCODE_BARS.reduce<{ x: number; els: React.ReactNode[] }>(
-                                (acc, w, i) => {
-                                  if (i % 2 === 0) {
-                                    acc.els.push(
-                                      <rect key={i} x={acc.x} y={0} width={w * 1.6} height={24} />
-                                    );
-                                  }
-                                  acc.x += w * 1.6 + 1.3;
-                                  return acc;
-                                },
-                                { x: 0, els: [] }
-                              ).els}
-                            </svg>
-                            <span className="font-mono-tabular text-[11px] text-stone-500">
-                              ИНВ. 04218-БИД · В наличии
-                            </span>
-                          </div>
+                        <h3 className="font-display font-extrabold text-lg text-[#13294b] leading-tight">
+                          {openedBook.title}
+                        </h3>
+                        <div className="text-xs font-bold text-[#13294b]/75">
+                          Автор: {openedBook.author}
                         </div>
                       </div>
-
-                      {/* Annotation Box */}
-                      <div className="rounded-xl bg-white border border-stone-200 p-4 text-sm text-stone-800 leading-relaxed">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">
-                          Аннотация издания
-                        </div>
-                        {openedBook.about}
+                    </div>
+                    <div className="px-5 pb-4">
+                      <div className="rounded-2xl bg-white border border-[#13294b]/12 p-4 text-sm text-[#13294b] leading-relaxed">
+                        <strong>О чём книга:</strong> {openedBook.about}
                       </div>
-
-                      <div className="flex gap-2.5 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setOpenedBook(null)}
-                          className="min-h-[44px] px-4 rounded-xl bg-stone-200/80 hover:bg-stone-300/80 text-stone-800 text-xs font-bold whitespace-nowrap"
-                        >
-                          Вернуться в каталог
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleGiveBookToReader(openedBook)}
-                          className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#157a4f] hover:bg-[#116440] text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm whitespace-nowrap"
-                        >
-                          <ScanBarcode className="w-4 h-4 shrink-0" />
-                          <span>Отсканировать и выдать читателю</span>
-                        </button>
-                      </div>
+                    </div>
+                    <div className="px-5 pb-5 flex gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setOpenedBook(null)}
+                        className="min-h-[44px] px-4 rounded-xl bg-[#e9eef6] hover:bg-[#dce4f2] text-[#13294b] text-xs font-bold"
+                      >
+                        Закрыть
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleGiveBookToReader(openedBook)}
+                        className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#157a4f] hover:bg-[#116440] text-white text-sm font-extrabold shadow-sm"
+                      >
+                        Отдать книгу читателю!
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1089,18 +888,18 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
             </>
           )}
 
-          {/* ============ TASK 1: REAL WOODEN LIBRARY BOOKCASE WITH 3D STANDING BOOKS & CIRCULATION DESK ============ */}
+          {/* ============ TASK 1: SYSTEMATIC BBK BOOKSHELF ============ */}
           {taskIdx === 1 && (
             <>
               <MissionBanner
                 image={MEDIA.w1StepShelves}
                 imageAlt="Библиотекарь расставляет книги по отраслевым отделам фонда"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 2 из 4"
-                title="Расстановка фонда: наведи порядок на стеллажах ББК"
-                goal="Передай читателю заказанную книгу и наведи порядок на стеллаже: две книги попали не на свою полку — переставь их в нужный раздел."
+                title="Расстановка фонда: выдай заказ читателю и наведи порядок на полках ББК"
+                goal="Читательница ожидает на кафедре найденное тобой издание Марины Мироновой «Язык формы». Передай книгу на кафедру выдачи читателю, а затем наведи порядок в открытом фонде: две книги по географии ошибочно попали на полку искусства — переставь их в отраслевой отдел ББК 26.8 («Географические науки»)."
                 steps={[
                   {
-                    text: 'Передай найденную книгу Марины Мироновой на кафедру выдачи',
+                    text: 'Передай найденную книгу Марины Мироновой «Язык формы» на кафедру выдачи',
                     done: foundTargetBook,
                   },
                   {
@@ -1112,99 +911,70 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                     done: movedMisplacedIds.length >= totalMisplacedCount,
                   },
                 ]}
-                resultPreview="Читатель получил книгу по заказу, а все издания расставлены строго по отраслевым отделам ББК."
+                resultPreview="Книга «Язык формы» выдана читателю, а все издания расставлены строго по отраслевым отделам ББК."
                 accentColor="#135c75"
                 proTip={{
-                  term: 'Индекс ББК',
-                  text: 'Индекс ББК обозначает тематический раздел, к которому относится книга. Шифр хранения помогает найти её на полке.',
+                  term: 'Индекс ББК и расстановка фонда',
+                  text: 'Индекс ББК определяет отраслевой отдел фонда. В библиотеках применяется систематико-алфавитная расстановка: внутри каждого раздела книги стоят строго по алфавиту.',
                 }}
                 onHint={handleHintClick}
               />
 
-              {/* Compact BBK Classification Reference Strip */}
-              <div className="rounded-xl bg-[#2c1f16] text-[#f4eadc] px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-3 border border-[#4a3425]">
+              {/* BBK Classification Legend Strip */}
+              <div className="rounded-2xl bg-[#13294b] text-white px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span className="font-semibold text-[#e6c999]">Таблицы ББК на стеллаже:</span>
-                  <span>
-                    <strong className="font-mono-tabular text-sky-300">85.15</strong> — Графика
-                    (верхняя полка)
-                  </span>
-                  <span aria-hidden="true" className="opacity-35">
-                    ·
-                  </span>
-                  <span>
-                    <strong className="font-mono-tabular text-emerald-300">26.8</strong> —
-                    Географические науки (нижняя полка)
-                  </span>
+                  <span className="font-display font-extrabold text-[#7dd3fc]">Памятка систематической расстановки ББК:</span>
+                  <span><strong className="font-mono-tabular text-[#7dd3fc]">85.15</strong> — Графика (верхний стеллаж)</span>
+                  <span className="text-white/35">·</span>
+                  <span><strong className="font-mono-tabular text-[#86efac]">26.8</strong> — Географические науки (нижний стеллаж)</span>
                 </div>
-                <span className="text-[11px] text-[#f4eadc]/75">
-                  Сверяй бумажный ярлык ББК внизу каждой книги
+                <span className="text-[11px] text-white/75 font-semibold">
+                  Сверяй шифр на ярлыке каждой книги!
                 </span>
               </div>
 
-              {/* Helper Bar When User Clicked a Book Instead of Dragging */}
+              {/* Helper banner if user clicked a book instead of dragging */}
               {selectedShelfBookId && (
-                <div className="rounded-xl bg-[#162844] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-md animate-card-in">
-                  <div className="text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
-                    <Hand className="w-4 h-4 text-sky-300 shrink-0" />
-                    <span>
-                      В руках издание «
-                      {DESIGN_SHELF_BOOKS.find((b) => b.id === selectedShelfBookId)?.title}» (
-                      <span className="font-mono-tabular text-sky-300">
-                        {DESIGN_SHELF_BOOKS.find((b) => b.id === selectedShelfBookId)?.code}
-                      </span>
-                      ) — куда его перенести?
-                    </span>
+                <div className="rounded-2xl bg-[#e0f2fe] border border-[#0284c7]/40 text-[#13294b] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-md animate-card-in">
+                  <div className="text-sm font-extrabold inline-flex items-center gap-2">
+                    <Hand className="w-4 h-4" />
+                    Выбрано издание «
+                    {DESIGN_SHELF_BOOKS.find((b) => b.id === selectedShelfBookId)?.title}» (
+                    {DESIGN_SHELF_BOOKS.find((b) => b.id === selectedShelfBookId)?.code}) — куда его перенести?
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => handleDropToReader(selectedShelfBookId)}
-                      className="min-h-[36px] px-3.5 rounded-lg bg-[#157a4f] hover:bg-[#116440] text-white text-xs font-bold whitespace-nowrap"
+                      className="min-h-[38px] px-4 rounded-xl bg-[#157a4f] text-white text-xs font-extrabold"
                     >
                       На кафедру выдачи
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDropToTravel(selectedShelfBookId)}
-                      className="min-h-[36px] px-3.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold whitespace-nowrap"
+                      className="min-h-[38px] px-4 rounded-xl bg-[#13294b] text-white text-xs font-extrabold"
                     >
-                      На нижнюю полку · Отдел 26.8 ↓
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedShelfBookId(null)}
-                      className="min-h-[36px] px-3 rounded-lg bg-white/12 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap"
-                    >
-                      Отмена
+                      В отдел 26.8 «Географические науки» ↓
                     </button>
                   </div>
                 </div>
               )}
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                {/* LEFT 8 COLS: REAL WALNUT LIBRARY BOOKCASE WITH STANDING 3D BOOKS */}
-                <div className="lg:col-span-8 rounded-2xl bg-[#4b3220] p-4 sm:p-5 border-4 border-[#311f13] shadow-xl space-y-5">
+                {/* LEFT 8 COLS: REAL WOODEN BOOKCASE WITH SYSTEMATIC BBK SECTIONS */}
+                <div className="lg:col-span-8 rounded-3xl bg-[#5b3b22] p-4 sm:p-5 border-4 border-[#3d2514] shadow-2xl space-y-5">
                   {/* SHELF 1: SECTION 85.15 GRAPHICS */}
-                  <div className="rounded-xl bg-[#24160d] pt-3.5 px-3.5 pb-0 shadow-inner border border-[#5e402a]/40">
-                    {/* Brass-Mounted Section Divider Plaque */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#efe0bf] text-[#2c1a0e] border border-[#c7a974] shadow-xs">
-                        <span className="font-mono-tabular text-xs font-extrabold">85.15</span>
-                        <span aria-hidden="true" className="opacity-40">
-                          |
-                        </span>
-                        <span className="font-display font-bold text-xs">
-                          Отдел «Графика» · Верхний стеллаж
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-[#e8d9c0]/70">
-                        Потяни книгу с полки или нажми на неё
+                  <div className="rounded-2xl bg-[#2d1c10] p-4 pb-0 shadow-inner">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <span className="px-3 py-1 rounded-lg bg-[#f6e4bc] text-[#3d2514] font-display font-extrabold text-xs">
+                        СТЕЛЛАЖ: Отдел 85.15 · Графика
+                      </span>
+                      <span className="text-xs text-[#f6e4bc]/80 font-semibold">
+                        Перетаскивай книги мышкой или кликни для выбора
                       </span>
                     </div>
-
-                    {/* Standing 3D Books Row */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end pb-0.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end pb-1">
                       {DESIGN_SHELF_BOOKS.map((book) => {
                         const isRemoved =
                           (book.isTarget && foundTargetBook) ||
@@ -1225,80 +995,38 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                             onClick={() => {
                               if (isRemoved) return;
                               soundEngine.playSelectTick();
-                              setSelectedShelfBookId((prev) =>
-                                prev === book.id ? null : book.id
-                              );
+                              setSelectedShelfBookId((prev) => (prev === book.id ? null : book.id));
                             }}
-                            className={`relative flex flex-col justify-end transition-all duration-200 select-none ${
-                              book.heightClass
-                            } ${
+                            className={`rounded-xl bg-white p-1.5 shadow-lg transition-all select-none ${
                               isRemoved
-                                ? 'opacity-15 scale-95 pointer-events-none'
+                                ? 'opacity-15 scale-90 pointer-events-none'
                                 : isPicked
-                                  ? '-translate-y-3 -rotate-1 z-10 cursor-grab'
-                                  : 'hover:-translate-y-2 hover:-rotate-1 cursor-grab active:cursor-grabbing'
+                                  ? 'ring-4 ring-[#38bdf8] -translate-y-2 cursor-grab'
+                                  : 'hover:-translate-y-1.5 cursor-grab active:cursor-grabbing'
                             }`}
                           >
-                            {/* Top Cream Page-Block Edge */}
-                            <div
-                              aria-hidden="true"
-                              className="h-1.5 mx-1 rounded-t-[2px] bg-gradient-to-b from-[#ebe3d2] to-[#dfd5c0] border-x border-t border-black/15"
-                            />
-
-                            {/* Physical Book Cover + Left Cloth Spine Strip */}
-                            <div
-                              className={`flex-1 flex rounded-b-[4px] rounded-tr-[4px] overflow-hidden shadow-[0_8px_18px_rgba(0,0,0,0.55)] border ${
-                                isPicked
-                                  ? 'border-sky-400 ring-2 ring-sky-400/70'
-                                  : 'border-black/40'
-                              }`}
-                            >
-                              {/* Binding Spine Edge */}
-                              <div
-                                aria-hidden="true"
-                                className="w-3 shrink-0 relative border-r border-black/25"
-                                style={{ backgroundColor: book.spineColor }}
-                              >
-                                <div className="absolute inset-y-0 right-0 w-[2px] bg-white/15" />
-                              </div>
-
-                              {/* Front Cover Face with Glued Paper BBK Label */}
-                              <div className="flex-1 bg-[#fbf8f1] flex flex-col justify-between p-1.5 min-w-0">
-                                <div className="relative flex-1 min-h-0 rounded-[3px] overflow-hidden bg-stone-200">
-                                  <img
-                                    src={book.cover}
-                                    alt={book.title}
-                                    draggable={false}
-                                    referrerPolicy="no-referrer"
-                                    className="w-full h-full object-cover"
-                                  />
-                                  <div
-                                    aria-hidden="true"
-                                    className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent"
-                                  />
-                                  <div className="absolute bottom-1 left-1 right-1 text-[10px] font-bold text-white leading-tight line-clamp-2 drop-shadow-xs">
-                                    {book.title}
-                                  </div>
-                                </div>
-
-                                <div className="mt-1.5 flex items-center justify-between gap-1">
-                                  <span className="text-[9.5px] text-stone-600 truncate">
-                                    {book.author}
-                                  </span>
-                                  {/* Authentic Glued Paper BBK Sticker */}
-                                  <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-stone-400/80 text-[#13294b] font-mono-tabular text-[9.5px] font-extrabold shrink-0 shadow-2xs">
-                                    {book.code}
-                                  </span>
-                                </div>
-                              </div>
+                            <div className="relative">
+                              <img
+                                src={book.cover}
+                                alt={book.title}
+                                draggable={false}
+                                className="w-full aspect-square object-cover rounded-lg"
+                              />
+                              <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#13294b] text-[#7dd3fc] font-mono-tabular text-[10px] font-extrabold shadow">
+                                {book.code}
+                              </span>
+                            </div>
+                            <div className="mt-1.5 text-[11px] font-extrabold text-[#13294b] leading-tight line-clamp-1">
+                              {book.title}
+                            </div>
+                            <div className="text-[10px] text-[#13294b]/60 truncate">
+                              {book.author}
                             </div>
                           </div>
                         );
                       })}
                     </div>
-
-                    {/* Thick Walnut Shelf Plank with Highlight Bevel */}
-                    <div className="h-4 -mx-3.5 mt-1 bg-gradient-to-b from-[#9d6c43] via-[#7c502d] to-[#56351c] rounded-b-lg border-t-2 border-[#c9986b] shadow-md" />
+                    <div className="h-3.5 -mx-4 mt-1 bg-gradient-to-b from-[#9c6b43] to-[#6e4728] rounded-b-xl border-t border-[#c49266]" />
                   </div>
 
                   {/* SHELF 2: SECTION 26.8 GEOGRAPHY & TRAVEL DROP ZONE */}
@@ -1316,74 +1044,42 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                     onClick={() => {
                       if (selectedShelfBookId) handleDropToTravel(selectedShelfBookId);
                     }}
-                    className={`rounded-xl pt-3.5 px-3.5 pb-0 shadow-inner border transition-colors ${
+                    className={`rounded-2xl p-4 pb-0 shadow-inner transition-all ${
                       shelfOverZone === 'travel'
-                        ? 'bg-[#173c2b] border-emerald-400 ring-2 ring-emerald-400/50'
+                        ? 'bg-[#194a33] ring-4 ring-[#86efac]'
                         : draggedShelfBookId
-                          ? 'bg-[#1e2f24] border-emerald-400/50'
-                          : 'bg-[#24160d] border-[#5e402a]/40'
+                          ? 'bg-[#253a2d] ring-2 ring-dashed ring-[#86efac]/70'
+                          : 'bg-[#2d1c10]'
                     }`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#d8efe2] text-[#123d28] border border-[#8ac4a4] shadow-xs">
-                        <span className="font-mono-tabular text-xs font-extrabold">26.8</span>
-                        <span aria-hidden="true" className="opacity-40">
-                          |
-                        </span>
-                        <span className="font-display font-bold text-xs">
-                          Отдел «Географические науки» · Нижний стеллаж
-                        </span>
-                      </div>
-                      <span className="text-xs text-emerald-300 font-semibold font-mono-tabular">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <span className="px-3 py-1 rounded-lg bg-[#d9f3e6] text-[#14532d] font-display font-extrabold text-xs">
+                        СТЕЛЛАЖ: Отдел 26.8 · Географические науки
+                      </span>
+                      <span className="text-xs text-[#86efac] font-bold">
                         {movedMisplacedIds.length >= totalMisplacedCount
-                          ? 'Расстановка восстановлена'
-                          : `Перенесено ${movedMisplacedIds.length} из ${totalMisplacedCount}`}
+                          ? '✓ Расстановка отдела восстановлена!'
+                          : `Перенесено: ${movedMisplacedIds.length} из ${totalMisplacedCount}`}
                       </span>
                     </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end pb-0.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end pb-1">
                       {TRAVEL_SHELF_BOOKS.map((book) => (
-                        <div
-                          key={book.id}
-                          className={`flex flex-col justify-end ${book.heightClass}`}
-                        >
-                          <div
-                            aria-hidden="true"
-                            className="h-1.5 mx-1 rounded-t-[2px] bg-[#e4dbc8] border-x border-t border-black/15"
-                          />
-                          <div className="flex-1 flex rounded-b-[4px] rounded-tr-[4px] overflow-hidden shadow-[0_8px_16px_rgba(0,0,0,0.45)] border border-black/40">
-                            <div
-                              aria-hidden="true"
-                              className="w-3 shrink-0 border-r border-black/25"
-                              style={{ backgroundColor: book.spineColor }}
+                        <div key={book.id} className="rounded-xl bg-white/95 p-1.5 shadow-md">
+                          <div className="relative">
+                            <img
+                              src={book.cover}
+                              alt={book.title}
+                              draggable={false}
+                              className="w-full aspect-square object-cover rounded-lg"
                             />
-                            <div className="flex-1 bg-[#fbf8f1] flex flex-col justify-between p-1.5 min-w-0">
-                              <div className="relative flex-1 min-h-0 rounded-[3px] overflow-hidden">
-                                <img
-                                  src={book.cover}
-                                  alt={book.title}
-                                  draggable={false}
-                                  referrerPolicy="no-referrer"
-                                  className="w-full h-full object-cover"
-                                />
-                                <div
-                                  aria-hidden="true"
-                                  className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"
-                                />
-                                <div className="absolute bottom-1 left-1 right-1 text-[10px] font-bold text-white leading-tight line-clamp-2">
-                                  {book.title}
-                                </div>
-                              </div>
-                              <div className="mt-1.5 flex items-center justify-between gap-1">
-                                <span className="text-[9.5px] text-stone-600 truncate">
-                                  {book.author}
-                                </span>
-                                <span className="px-1.5 py-0.5 rounded-[2px] bg-emerald-50 border border-emerald-600/40 text-emerald-900 font-mono-tabular text-[9.5px] font-extrabold shrink-0">
-                                  {book.code}
-                                </span>
-                              </div>
-                            </div>
+                            <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#157a4f] text-white font-mono-tabular text-[10px] font-extrabold">
+                              {book.code}
+                            </span>
                           </div>
+                          <div className="mt-1.5 text-[11px] font-extrabold text-[#13294b] line-clamp-1">
+                            {book.title}
+                          </div>
+                          <div className="text-[10px] text-[#13294b]/60 truncate">{book.author}</div>
                         </div>
                       ))}
 
@@ -1393,43 +1089,23 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                         return (
                           <div
                             key={movedBook.id}
-                            className={`flex flex-col justify-end animate-stamp-pop ${movedBook.heightClass}`}
+                            className="rounded-xl bg-white p-1.5 shadow-xl ring-2 ring-[#86efac] animate-stamp-pop"
                           >
-                            <div
-                              aria-hidden="true"
-                              className="h-1.5 mx-1 rounded-t-[2px] bg-[#e4dbc8] border-x border-t border-black/15"
-                            />
-                            <div className="flex-1 flex rounded-b-[4px] rounded-tr-[4px] overflow-hidden shadow-xl border-2 border-emerald-400">
-                              <div
-                                aria-hidden="true"
-                                className="w-3 shrink-0 border-r border-black/25"
-                                style={{ backgroundColor: movedBook.spineColor }}
+                            <div className="relative">
+                              <img
+                                src={movedBook.cover}
+                                alt={movedBook.title}
+                                className="w-full aspect-square object-cover rounded-lg"
                               />
-                              <div className="flex-1 bg-[#fbf8f1] flex flex-col justify-between p-1.5 min-w-0">
-                                <div className="relative flex-1 min-h-0 rounded-[3px] overflow-hidden">
-                                  <img
-                                    src={movedBook.cover}
-                                    alt={movedBook.title}
-                                    referrerPolicy="no-referrer"
-                                    className="w-full h-full object-cover"
-                                  />
-                                  <div
-                                    aria-hidden="true"
-                                    className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"
-                                  />
-                                  <div className="absolute bottom-1 left-1 right-1 text-[10px] font-bold text-white leading-tight line-clamp-2">
-                                    {movedBook.title}
-                                  </div>
-                                </div>
-                                <div className="mt-1.5 flex items-center justify-between gap-1">
-                                  <span className="text-[9.5px] text-emerald-800 font-semibold truncate">
-                                    На месте
-                                  </span>
-                                  <span className="px-1.5 py-0.5 rounded-[2px] bg-emerald-600 text-white font-mono-tabular text-[9.5px] font-extrabold shrink-0">
-                                    {movedBook.code}
-                                  </span>
-                                </div>
-                              </div>
+                              <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#157a4f] text-white font-mono-tabular text-[10px] font-extrabold">
+                                {movedBook.code}
+                              </span>
+                            </div>
+                            <div className="mt-1.5 text-[11px] font-extrabold text-[#157a4f] line-clamp-1">
+                              {movedBook.title}
+                            </div>
+                            <div className="text-[10px] text-[#13294b]/60 truncate">
+                              {movedBook.author}
                             </div>
                           </div>
                         );
@@ -1439,21 +1115,20 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                         <div
                           className={`${
                             movedMisplacedIds.length === 0 ? 'col-span-2' : 'col-span-1'
-                          } h-[176px] rounded-lg border-2 border-dashed border-emerald-400/50 bg-emerald-950/35 flex flex-col items-center justify-center p-3 text-center text-emerald-100`}
+                          } min-h-[118px] rounded-xl border-2 border-dashed border-[#86efac]/70 bg-[#157a4f]/20 flex flex-col items-center justify-center p-3 text-center text-[#d9f3e6]`}
                         >
-                          <ArrowDown className="w-5 h-5 mb-1.5 text-emerald-300" />
-                          <div className="text-xs font-semibold leading-snug">
-                            Поставь сюда издания отдела 26.8
+                          <ArrowDown className="w-5 h-5 mb-1 text-[#86efac]" />
+                          <div className="text-xs font-extrabold leading-snug">
+                            Перенеси сюда издания из этого отдела
                           </div>
                         </div>
                       )}
                     </div>
-
-                    <div className="h-4 -mx-3.5 mt-1 bg-gradient-to-b from-[#9d6c43] via-[#7c502d] to-[#56351c] rounded-b-lg border-t-2 border-[#c9986b] shadow-md" />
+                    <div className="h-3.5 -mx-4 mt-1 bg-gradient-to-b from-[#9c6b43] to-[#6e4728] rounded-b-xl border-t border-[#c49266]" />
                   </div>
                 </div>
 
-                {/* RIGHT 4 COLS: CIRCULATION DESK & READER FORMULAR DROP ZONE */}
+                {/* RIGHT 4 COLS: READER HANDOFF DROP ZONE */}
                 <div
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -1468,124 +1143,84 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                   onClick={() => {
                     if (selectedShelfBookId) handleDropToReader(selectedShelfBookId);
                   }}
-                  className={`lg:col-span-4 rounded-2xl p-5 border-2 flex flex-col justify-between gap-4 transition-all ${
+                  className={`lg:col-span-4 rounded-3xl p-5 border-2 border-dashed flex flex-col items-center justify-center text-center gap-4 transition-all ${
                     foundTargetBook
-                      ? 'bg-[#e9f5ee] border-emerald-600/60'
+                      ? 'bg-[#e9f7ef] border-[#157a4f]'
                       : shelfOverZone === 'reader'
-                        ? 'bg-[#e3f2fd] border-sky-600 scale-[1.01]'
+                        ? 'bg-[#e0f2fe] border-[#0284c7] scale-[1.01]'
                         : draggedShelfBookId
-                          ? 'bg-[#fbf8f1] border-[#135c75] border-dashed'
-                          : 'bg-[#fbf8f1] border-stone-300'
+                          ? 'bg-[#f4faff] border-[#135c75] ring-2 ring-[#7dd3fc]/60'
+                          : 'bg-white border-[#135c75]/45'
                   }`}
                 >
-                  <div className="space-y-3">
-                    <div className="pb-2.5 border-b border-stone-300 flex items-center justify-between text-xs">
-                      <span className="font-bold uppercase tracking-wider text-stone-500">
-                        Кафедра выдачи
-                      </span>
-                      <span className="font-mono-tabular text-stone-500">Формуляр № 14</span>
+                  <img
+                    src={MEDIA.sceneLibraryDesk}
+                    alt="Кафедра выдачи читателю"
+                    referrerPolicy="no-referrer"
+                    className="w-full aspect-[4/3] object-cover rounded-2xl shadow-sm"
+                  />
+                  <div className="space-y-1.5">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#135c75]">
+                      Кафедра выдачи читателю
                     </div>
-
-                    <div className="space-y-1">
-                      <h3 className="font-display font-extrabold text-lg text-[#13294b]">
-                        {foundTargetBook
-                          ? 'Заказ читателя выдан'
-                          : 'Выдача книги по требованию'}
-                      </h3>
-                      <p className="text-xs text-stone-600 leading-relaxed">
-                        {foundTargetBook
-                          ? movedMisplacedIds.length >= totalMisplacedCount
-                            ? 'Все задачи выполнены: заказ выдан и полка приведена в порядок.'
-                            : 'Книга выдана. Осталось перенести 2 чужих издания отдела 26.8 на нижнюю полку.'
-                          : 'Перетащи сюда с верхней полки книгу Марины Мироновой о шрифтах и композиции плакатов, которую ты нашёл на шаге 1.'}
-                      </p>
+                    <h3 className="font-display font-extrabold text-base text-[#13294b]">
+                      {foundTargetBook
+                        ? '✓ Издание «Язык формы» выдано!'
+                        : 'Выдай заказанную книгу'}
+                    </h3>
+                    <p className="text-xs text-[#13294b]/72 leading-relaxed">
+                      {foundTargetBook
+                        ? movedMisplacedIds.length >= totalMisplacedCount
+                          ? 'Все задачи выполнены!'
+                          : 'Теперь перенеси на нижний стеллаж книги, не относящиеся к отделу дизайна.'
+                        : 'Перетащи сюда книгу Марины Мироновой о шрифтах и композиции плакатов, которую ты нашёл в каталоге на шаге 1.'}
+                    </p>
+                  </div>
+                  {foundTargetBook && (
+                    <div className="w-24 rounded-xl bg-white p-1.5 shadow-md border border-[#157a4f]/30 animate-stamp-pop">
+                      <img
+                        src={MEDIA.coverForm}
+                        alt="Язык формы"
+                        className="w-full aspect-square object-cover rounded-lg"
+                      />
                     </div>
-                  </div>
-
-                  {/* Reader Order Slot on Desk */}
-                  <div
-                    className={`rounded-xl border-2 border-dashed p-5 flex flex-col items-center justify-center text-center min-h-[210px] transition-colors relative ${
-                      foundTargetBook
-                        ? 'bg-white border-emerald-500/60'
-                        : shelfOverZone === 'reader'
-                          ? 'bg-sky-50 border-sky-500'
-                          : 'bg-white/75 border-stone-300'
-                    }`}
-                  >
-                    {foundTargetBook ? (
-                      <div className="space-y-3 flex flex-col items-center animate-stamp-pop">
-                        <div className="relative w-28 rounded-md overflow-hidden shadow-lg border border-stone-200">
-                          <img
-                            src={MEDIA.coverForm}
-                            alt="Язык формы"
-                            referrerPolicy="no-referrer"
-                            className="w-full aspect-[3/3.6] object-cover"
-                          />
-                          <div
-                            aria-hidden="true"
-                            className="absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-black/35 to-transparent"
-                          />
-                        </div>
-                        <div className="px-3 py-1 rounded border-2 border-emerald-700 text-emerald-800 font-mono-tabular text-xs font-extrabold tracking-widest uppercase -rotate-2">
-                          ВЫДАНО · 85.15 / М64
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="space-y-2 max-w-[220px]">
-                        <div className="w-11 h-11 rounded-full bg-stone-100 border border-stone-300 mx-auto flex items-center justify-center text-[#135c75]">
-                          <ScanBarcode className="w-5 h-5" />
-                        </div>
-                        <div className="text-xs font-bold text-[#13294b]">
-                          Зона выдачи читателю
-                        </div>
-                        <div className="text-[11px] text-stone-500 leading-snug">
-                          Перетащи нужную книгу сюда или выбери её на полке и нажми «На кафедру выдачи»
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Authentic Lined Reader Slip Footer */}
-                  <div className="pt-2.5 border-t border-stone-300/80 text-[11px] text-stone-500 flex items-center justify-between font-mono-tabular">
-                    <span>Абонемент БИД</span>
-                    <span>{foundTargetBook ? 'Срок: 14 дн.' : 'Ожидает книгу'}</span>
-                  </div>
+                  )}
                 </div>
               </div>
             </>
           )}
 
-          {/* ============ TASK 2: CATALOGER'S DESK — OPEN BOOK SPREAD + PUNCHED CATALOG CARD ============ */}
+          {/* ============ TASK 2: BIBLIOGRAPHIC RECORD VERIFICATION ============ */}
           {taskIdx === 2 && (
             <>
               <MissionBanner
                 image={MEDIA.w1StepCatalog}
                 imageAlt="Сверка библиографической записи в электронном каталоге"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 3 из 4"
-                title="Сверь библиографическую запись с книгой"
-                goal="Перед публикацией в электронном каталоге библиотекарь проверяет описание по книге. В записи справа допущены 2 фактические ошибки — найди их и нажми на неверные поля, чтобы исправить."
+                title="Сверка каталога: проверь библиографическую запись перед публикацией"
+                goal="В библиотеку поступило новое издание — книга Елены Крыловой «Экспедиция на дно океана». Перед включением в электронный каталог библиограф сверяет карточку RUSMARC с титульным листом и аннотацией книги. Сверь поля карточки справа с книгой слева: найди 2 расхождения и исправь их."
                 steps={[
-                  { text: 'Изучи титульный лист и аннотацию книги слева', done: true },
+                  { text: 'Изучи титульный лист и аннотацию издания слева', done: true },
                   {
-                    text: 'Найди и исправь первое расхождение в карточке справа',
-                    done: fixedYear || fixedTopic,
+                    text: `Сверь поля карточки RUSMARC и исправь 2 ошибки (${(fixedYear ? 1 : 0) + (fixedTopic ? 1 : 0)} из 2)`,
+                    done: fixedYear && fixedTopic,
                   },
                   {
-                    text: 'Найди и исправь второе расхождение',
-                    done: fixedYear && fixedTopic,
+                    text: 'Утверди проверенную библиографическую запись для каталога',
+                    done: progress[2].completed,
                   },
                 ]}
                 resultPreview="Библиографическая запись полностью соответствует изданию и готова к публикации в каталоге."
                 accentColor="#135c75"
                 proTip={{
-                  term: 'Библиографическая запись',
-                  text: 'Сведения о книге в электронном каталоге, которые помогают её найти. Библиографическое описание составляют по ГОСТ Р 7.0.100-2018.',
+                  term: 'Библиографическое описание и RUSMARC',
+                  text: 'Библиограф составляет описание по ГОСТ Р 7.0.100-2018 и международному формату RUSMARC. Предметная рубрика (поле 606) определяется по аннотации и оглавлению издания.',
                 }}
                 onHint={handleHintClick}
               />
 
               {deskToast && (
-                <div className="rounded-xl bg-white border border-[#135c75]/30 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#13294b] shadow-xs animate-card-in">
+                <div className="rounded-xl bg-white border border-[#135c75]/30 px-4 py-3 text-sm font-bold text-[#13294b] shadow-xs animate-card-in">
                   {deskToast}
                 </div>
               )}
@@ -1593,7 +1228,6 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                 {/* LEFT 6 COLS: OPEN PHYSICAL BOOK SPREAD WITH ANNOTATION */}
                 <div className="lg:col-span-6 flex flex-col gap-4">
-                  {/* Open Hardcover Book Spread (Оборот титула + Титульный лист) */}
                   <div className="rounded-2xl bg-[#38271b] p-2.5 shadow-lg border border-[#241810]">
                     <div className="grid grid-cols-1 sm:grid-cols-2 rounded-lg overflow-hidden bg-[#fbf8f1] border border-stone-300 relative">
                       {/* Central Book Gutter Shadow */}
@@ -1628,17 +1262,10 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                           </p>
                         </div>
 
-                        <div className="space-y-1.5 text-xs text-stone-700 border-t border-stone-200 pt-2.5">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                            Оборот титульного листа
-                          </div>
-                          <div>
-                            <span className="text-stone-500">Предметная рубрика: </span>
-                            <strong className="text-stone-900">Глубоководные экспедиции</strong>
-                          </div>
-                          <div className="font-mono-tabular text-[11px] text-stone-500">
-                            ISBN 978-5-907412-18-4
-                          </div>
+                        <div className="space-y-1 text-xs text-stone-600 border-t border-stone-200 pt-2 font-mono-tabular text-[11px]">
+                          <div>Оборот титульного листа</div>
+                          <div>Издательство «Наука и мысль», Москва</div>
+                          <div>ISBN 978-5-907412-18-4</div>
                         </div>
                       </div>
 
@@ -1672,12 +1299,12 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                   <div className="rounded-xl bg-sky-50 border-2 border-sky-200 p-4 text-xs sm:text-sm text-sky-950 flex items-center gap-3">
                     <CheckCircle2 className="w-5 h-5 text-sky-600 shrink-0" />
                     <span>
-                      Сверь данные книги слева с каталожной карточкой справа. Нажми <strong>«Сверить»</strong> напротив полей с ошибками, чтобы исправить их.
+                      Сверь данные книги слева с каталожной карточкой справа. Нажми <strong>«Сверить»</strong> напротив каждого поля.
                     </span>
                   </div>
                 </div>
 
-                {/* RIGHT 6 COLS: DESKTOP CATALOG CARD (RUSMARC) - NO SPOILERS */}
+                {/* RIGHT 6 COLS: DESKTOP CATALOG CARD (RUSMARC) - UNIFORM VERIFICATION */}
                 <div className="lg:col-span-6 flex flex-col gap-4">
                   <div className="rounded-2xl bg-[#fbf9f4] p-5 sm:p-6 border-2 border-stone-300 shadow-sm flex flex-col justify-between gap-4">
                     <div className="flex items-center justify-between border-b border-stone-300 pb-3">
@@ -1692,10 +1319,12 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                       </span>
                     </div>
 
-                    {/* Interactive Catalog Fields - Player Discovers Discrepancies */}
+                    {/* Interactive Catalog Fields - Uniform buttons without spoiler hints */}
                     <div className="space-y-2.5">
                       {/* 200$a Title */}
-                      <div className="w-full px-4 py-3 rounded-xl bg-white border-2 border-stone-200 flex items-center justify-between gap-3 shadow-2xs">
+                      <div className={`w-full px-4 py-3 rounded-xl border-2 transition-all flex items-center justify-between gap-3 shadow-2xs ${
+                        verifiedTitle ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-stone-200'
+                      }`}>
                         <div>
                           <div className="text-xs font-bold text-stone-500">
                             200$a · Заглавие книги
@@ -1704,17 +1333,25 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                             Экспедиция на дно океана
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleStickyFieldClick('title')}
-                          className="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer transition-colors"
-                        >
-                          Сверить
-                        </button>
+                        {verifiedTitle ? (
+                          <span className="text-xs font-bold text-emerald-700 px-2.5 py-1 rounded bg-emerald-100/80">
+                            Сверено ✓
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleStickyFieldClick('title')}
+                            className="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer transition-colors border border-stone-200 whitespace-nowrap"
+                          >
+                            Сверить
+                          </button>
+                        )}
                       </div>
 
                       {/* 700$a Author */}
-                      <div className="w-full px-4 py-3 rounded-xl bg-white border-2 border-stone-200 flex items-center justify-between gap-3 shadow-2xs">
+                      <div className={`w-full px-4 py-3 rounded-xl border-2 transition-all flex items-center justify-between gap-3 shadow-2xs ${
+                        verifiedAuthor ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-stone-200'
+                      }`}>
                         <div>
                           <div className="text-xs font-bold text-stone-500">
                             700$a · Автор
@@ -1723,20 +1360,26 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                             Елена Крылова
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleStickyFieldClick('author')}
-                          className="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer transition-colors"
-                        >
-                          Сверить
-                        </button>
+                        {verifiedAuthor ? (
+                          <span className="text-xs font-bold text-emerald-700 px-2.5 py-1 rounded bg-emerald-100/80">
+                            Сверено ✓
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleStickyFieldClick('author')}
+                            className="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer transition-colors border border-stone-200 whitespace-nowrap"
+                          >
+                            Сверить
+                          </button>
+                        )}
                       </div>
 
                       {/* 210$d Year: 2019 vs 2022 */}
                       <div className={`w-full px-4 py-3 rounded-xl border-2 transition-all flex items-center justify-between gap-3 shadow-2xs ${
                         fixedYear
                           ? 'bg-emerald-50 border-emerald-400'
-                          : 'bg-white border-stone-200 hover:border-amber-400'
+                          : 'bg-white border-stone-200'
                       }`}>
                         <div>
                           <div className="text-xs font-bold text-stone-500">
@@ -1758,7 +1401,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleStickyFieldClick('year')}
-                            className="px-3 py-1.5 rounded-lg bg-[#135c75] hover:bg-[#0f495d] text-white text-xs font-bold shadow-xs whitespace-nowrap cursor-pointer transition-colors"
+                            className="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer transition-colors border border-stone-200 whitespace-nowrap"
                           >
                             Сверить
                           </button>
@@ -1769,7 +1412,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                       <div className={`w-full px-4 py-3 rounded-xl border-2 transition-all flex items-center justify-between gap-3 shadow-2xs ${
                         fixedTopic
                           ? 'bg-emerald-50 border-emerald-400'
-                          : 'bg-white border-stone-200 hover:border-amber-400'
+                          : 'bg-white border-stone-200'
                       }`}>
                         <div>
                           <div className="text-xs font-bold text-stone-500">
@@ -1779,7 +1422,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                             {fixedTopic ? (
                               <span className="text-emerald-800 font-extrabold">Глубоководные экспедиции ✓</span>
                             ) : (
-                              <span className="text-stone-900">Коралловые рифы и пляжи</span>
+                              <span className="text-stone-900">Коралловые рифы и курортные пляжи</span>
                             )}
                           </div>
                         </div>
@@ -1791,7 +1434,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleStickyFieldClick('topic')}
-                            className="px-3 py-1.5 rounded-lg bg-[#135c75] hover:bg-[#0f495d] text-white text-xs font-bold shadow-xs whitespace-nowrap cursor-pointer transition-colors"
+                            className="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer transition-colors border border-stone-200 whitespace-nowrap"
                           >
                             Сверить
                           </button>
@@ -1810,7 +1453,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                       </strong>
                       . — Рубрика:{' '}
                       <strong className={fixedTopic ? 'text-emerald-700' : 'text-stone-900'}>
-                        {fixedTopic ? 'Глубоководные экспедиции' : 'Коралловые рифы и пляжи'}
+                        {fixedTopic ? 'Глубоководные экспедиции' : 'Коралловые рифы и курортные пляжи'}
                       </strong>
                       .
                     </div>
@@ -1820,19 +1463,22 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
             </>
           )}
 
-          {/* ============ TASK 3: MUSEUM GALLERY EXHIBITION VITRINES ============ */}
+          {/* ============ TASK 3: DRAG-AND-DROP OCEAN VIRTUAL EXHIBITION ============ */}
           {taskIdx === 3 && (
             <>
               <MissionBanner
                 image={MEDIA.w1StepExhibition}
                 imageAlt="Виртуальная выставка Тайны океанских глубин"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 4 из 4"
-                title="Отбери 6 изданий для виртуальной книжной выставки"
-                goal="В фонде 10 книг об океане, но выставка посвящена строго большим глубинам (4 книги о пляжах, рифах и дайвинге не подходят по теме). Читай аннотации слева и перетащи 6 нужных книг в 3 раздела справа."
+                title="Виртуальная выставка: сформируй экспозицию «Тайны океанских глубин»"
+                goal="Библиотека готовит виртуальную книжную выставку «Тайны океанских глубин». Для онлайн-экспозиции требуется отобрать из фонда 6 подходящих изданий и распределить их по 3 тематическим витринам (по 2 книги в каждую). Нажимай на обложки книг фонда, читай аннотации во всплывающем окне и направляй издания в нужные разделы выставки."
                 steps={[
-                  { text: 'Открывай обложки слева и читай аннотации', done: true },
                   {
-                    text: 'Перетащи по 2 книги в каждый из 3 разделов выставки',
+                    text: 'Открывай книги фонда и читай аннотации во всплывающем окне',
+                    done: Boolean(selectedOceanModal) || totalPlacedOcean > 0,
+                  },
+                  {
+                    text: `Распредели подходящие издания по 3 витринам (${totalPlacedOcean} из 6)`,
                     done: totalPlacedOcean === 6,
                   },
                   {
@@ -1850,59 +1496,40 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
               />
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* LEFT: 10 REAL OCEAN COVERS + LIVE BRIEF INSPECTOR WITH FULL ANNOTATION */}
+                {/* LEFT: 10 REAL OCEAN COVERS + LIVE BRIEF STRIP */}
                 <div className="lg:col-span-7 space-y-4">
-                  {/* Curatorial Specimen Inspector with Crystal Clear Annotation */}
-                  <div className="rounded-2xl bg-white border-2 border-slate-300 shadow-sm p-5 flex flex-col sm:flex-row gap-5 items-start">
+                  {/* Live Book Inspector */}
+                  <div className="rounded-2xl bg-white border border-[#13294b]/12 shadow-sm p-4 flex flex-col sm:flex-row gap-4 items-start">
                     <img
                       src={inspectedOcean.cover}
                       alt={inspectedOcean.title}
-                      referrerPolicy="no-referrer"
-                      className="w-28 h-36 object-cover rounded-xl shadow-md shrink-0 border border-slate-200"
+                      className="w-24 h-32 object-cover rounded-xl shadow-md shrink-0"
                     />
-                    <div className="flex-1 min-w-0 space-y-2.5">
-                      <div className="flex flex-wrap items-center gap-x-2 text-xs font-bold text-[#135c75]">
-                        <span>Стол куратора выставки</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono-tabular">
-                          {inspectedOcean.author}, {inspectedOcean.year}
-                        </span>
-                      </div>
-                      <h3 className="font-display font-extrabold text-lg text-[#13294b] leading-snug">
+                    <div className="flex-1 space-y-2">
+                      <div className="font-display font-extrabold text-base text-[#135c75]">
                         {inspectedOcean.title}
-                      </h3>
-
-                      {/* HIGH CONTRAST ANNOTATION BOX */}
-                      <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-300/80 space-y-1">
-                        <div className="text-[10px] font-black uppercase tracking-wider text-amber-950">
-                          Аннотация издания (читай внимательно для отбора):
-                        </div>
-                        <p className="text-xs sm:text-sm text-stone-900 leading-relaxed font-semibold">
-                          {inspectedOcean.desc}
-                        </p>
                       </div>
-
-                      <div className="flex flex-wrap gap-2 pt-1">
+                      <p className="text-xs sm:text-sm text-[#13294b]/80 leading-relaxed">
+                        {inspectedOcean.desc}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
                         {OCEAN_DIVISIONS.map((div) => (
                           <button
                             key={div.id}
                             type="button"
-                            disabled={
-                              sections[div.id].length >= 2 &&
-                              !sections[div.id].includes(inspectedOcean.id)
-                            }
+                            disabled={sections[div.id].length >= 2 && !sections[div.id].includes(inspectedOcean.id)}
                             onClick={() => assignOceanBook(inspectedOcean.id, div.id)}
-                            className="min-h-[36px] px-3.5 rounded-xl text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-35 whitespace-nowrap shadow-xs cursor-pointer"
+                            className="min-h-[34px] px-3 rounded-lg text-[11px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:opacity-35"
                             style={{ backgroundColor: div.color }}
                           >
-                            В витрину «{div.title.split(' ')[0]}…»
+                            + В «{div.title.split(' ')[0]}...»
                           </button>
                         ))}
                       </div>
                     </div>
                   </div>
 
-                  {/* 10 Archive Editions Grid - High Contrast Cards */}
+                  {/* Draggable Book Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     {OCEAN_BOOKS.map((book) => {
                       const isUsed = assignedIds.has(book.id);
@@ -1923,35 +1550,29 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                           onClick={() => {
                             soundEngine.playSelectTick();
                             setInspectedOceanId(book.id);
+                            setSelectedOceanModal(book);
                           }}
-                          className={`rounded-xl p-2 border-2 transition-all cursor-pointer flex flex-col justify-between text-left ${
+                          className={`group rounded-2xl p-2 text-left transition-all cursor-grab active:cursor-grabbing select-none border-2 shadow-2xs ${
                             isSelected
-                              ? 'bg-sky-50 border-[#135c75] shadow-md ring-2 ring-[#135c75]/30'
+                              ? 'bg-[#e0f2fe] border-[#0284c7]'
                               : isUsed
-                                ? 'bg-slate-100 border-slate-200 opacity-60'
-                                : 'bg-white border-slate-200 hover:border-slate-400 shadow-2xs'
+                                ? 'bg-[#ecfdf3] border-[#86efac] opacity-80'
+                                : 'bg-white border-[#13294b]/10 hover:border-[#0284c7]/40'
                           }`}
                         >
-                          <div>
-                            <div className="relative aspect-[3/4] rounded-lg overflow-hidden mb-2 bg-slate-100">
-                              <img
-                                src={book.cover}
-                                alt={book.title}
-                                referrerPolicy="no-referrer"
-                                className="w-full h-full object-cover"
-                              />
-                              {isUsed && (
-                                <div className="absolute inset-0 bg-emerald-950/70 flex items-center justify-center text-white">
-                                  <Check className="w-6 h-6 text-emerald-400 stroke-[3]" />
-                                </div>
-                              )}
-                            </div>
-                            <div className="font-display font-bold text-xs text-[#13294b] leading-tight line-clamp-2">
-                              {book.title}
-                            </div>
+                          <div className="relative">
+                            <img
+                              src={book.cover}
+                              alt={book.title}
+                              draggable={false}
+                              className="w-full aspect-[3/4] object-cover rounded-xl mb-1.5"
+                            />
+                            <span className="absolute top-1 right-1 w-6 h-6 rounded-lg bg-[#13294b]/70 text-white flex items-center justify-center">
+                              {isUsed ? <Check className="w-3.5 h-3.5 text-[#86efac]" /> : <GripVertical className="w-3.5 h-3.5" />}
+                            </span>
                           </div>
-                          <div className="text-[10px] text-slate-500 font-medium mt-1 truncate">
-                            {book.author}
+                          <div className="text-[11px] font-bold text-[#13294b] leading-tight line-clamp-2">
+                            {book.title}
                           </div>
                         </div>
                       );
@@ -1960,8 +1581,8 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 </div>
 
                 {/* RIGHT: 3 DRAG-AND-DROP EXHIBITION GALLERY FRAMES */}
-                <div className="lg:col-span-5 space-y-3.5">
-                  {OCEAN_DIVISIONS.map((div, dIdx) => {
+                <div className="lg:col-span-5 space-y-3">
+                  {OCEAN_DIVISIONS.map((div) => {
                     const placedIds = sections[div.id];
                     const isOver = overOceanSection === div.id;
                     return (
@@ -1984,26 +1605,25 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                             ? 'border-[#0284c7] scale-[1.015] shadow-md'
                             : draggedOceanId && placedIds.length < 2
                               ? 'border-[#0284c7]/50'
-                              : 'border-slate-300'
+                              : 'border-[#13294b]/12'
                         }`}
                       >
                         <div
-                          className="px-4 py-3 flex items-center justify-between gap-2"
+                          className="px-4 py-2.5 flex items-center justify-between gap-2"
                           style={{ backgroundColor: div.color }}
                         >
                           <div>
                             <div className="font-display font-bold text-xs sm:text-sm text-white">
-                              Витрина 0${dIdx + 1} · ${div.title}
+                              {div.title}
                             </div>
-                            <div className="text-[11px] text-white/90">{div.desc}</div>
+                            <div className="text-[11px] text-white/85">{div.desc}</div>
                           </div>
-                          <span className="font-mono-tabular text-xs font-black bg-black/25 text-white px-2.5 py-1 rounded-lg">
-                            ${placedIds.length} / 2
+                          <span className="font-mono-tabular text-xs font-extrabold bg-black/25 text-white px-2.5 py-1 rounded-lg">
+                            {placedIds.length} / 2
                           </span>
                         </div>
 
-                        {/* Vitrine Slots */}
-                        <div className="p-3.5 grid grid-cols-2 gap-3 bg-slate-50">
+                        <div className="p-3 grid grid-cols-2 gap-2.5">
                           {[0, 1].map((slotIdx) => {
                             const bId = placedIds[slotIdx];
                             const book = bId ? OCEAN_BOOKS.find((x) => x.id === bId) : null;
@@ -2011,47 +1631,38 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                               return (
                                 <div
                                   key={slotIdx}
-                                  className={`min-h-[105px] rounded-xl border-2 border-dashed flex flex-col items-center justify-center text-center p-2.5 text-xs font-semibold transition-colors ${
+                                  className={`min-h-[82px] rounded-xl border-2 border-dashed flex items-center justify-center text-center p-2 text-[11px] font-bold transition-colors ${
                                     isOver
-                                      ? 'border-[#0284c7] bg-sky-50 text-[#0284c7]'
-                                      : 'border-slate-300 bg-white text-slate-500'
+                                      ? 'border-[#0284c7] bg-[#e0f2fe] text-[#0369a1]'
+                                      : draggedOceanId
+                                        ? 'border-[#0284c7]/45 bg-[#f0f9ff] text-[#135c75]'
+                                        : 'border-[#13294b]/20 bg-[#f8fafc] text-[#13294b]/55'
                                   }`}
                                 >
-                                  <span>Подставка ${slotIdx + 1}</span>
-                                  <span className="text-[10px] opacity-75 mt-0.5">
-                                    Перетащи или выбери книгу
-                                  </span>
+                                  Перетащи обложку сюда
                                 </div>
                               );
                             }
                             return (
                               <div
                                 key={book.id}
-                                className="rounded-xl bg-white border-2 border-slate-200 p-2 flex items-center gap-2.5 relative group shadow-2xs"
+                                className="rounded-xl bg-[#f4f7fc] border border-[#13294b]/10 p-2 flex items-center gap-2 relative group"
                               >
-                                <div className="relative w-12 shrink-0 rounded overflow-hidden shadow-xs">
-                                  <img
-                                    src={book.cover}
-                                    alt={book.title}
-                                    referrerPolicy="no-referrer"
-                                    className="w-full aspect-[3/4] object-cover"
-                                  />
-                                </div>
-                                <div className="min-w-0 pr-4">
-                                  <div className="text-xs font-bold text-[#13294b] leading-tight line-clamp-2">
-                                    {book.title}
-                                  </div>
-                                  <div className="text-[10px] font-mono-tabular text-slate-500 mt-0.5">
-                                    {book.year}
-                                  </div>
+                                <img
+                                  src={book.cover}
+                                  alt={book.title}
+                                  className="w-11 h-15 object-cover rounded-lg shrink-0"
+                                />
+                                <div className="text-[11px] font-bold text-[#13294b] leading-tight line-clamp-3 pr-4">
+                                  {book.title}
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => removeOceanBook(book.id)}
-                                  title="Убрать экспонат"
-                                  className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-200 hover:bg-[#c41e2e] hover:text-white text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+                                  title="Убрать книгу"
+                                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/50 hover:bg-[#c41e2e] text-white flex items-center justify-center"
                                 >
-                                  <X className="w-3.5 h-3.5" />
+                                  <X className="w-3 h-3" />
                                 </button>
                               </div>
                             );
@@ -2061,23 +1672,130 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                     );
                   })}
 
-                  {/* Submission Button */}
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      disabled={totalPlacedOcean !== 6}
-                      onClick={handleCheckTask3}
-                      className="w-full min-h-[46px] rounded-xl bg-[#135c75] hover:bg-[#0e485c] disabled:opacity-40 text-white font-bold text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
-                    >
-                      <Sparkles className="w-4 h-4 text-sky-300" />
-                      <span>Проверить и открыть выставку ({totalPlacedOcean}/6)</span>
-                    </button>
+                  <button
+                    type="button"
+                    onClick={handleCheckTask3}
+                    className="w-full min-h-[50px] rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-display font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-xl transition-colors"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    Проверить и открыть выставку ({totalPlacedOcean}/6) →
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+
+      {/* Pop-up Annotation & Vitrine Selection Modal for Ocean Exhibition */}
+      {selectedOceanModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 backdrop-blur-xs"
+          onClick={() => setSelectedOceanModal(null)}
+        >
+          <div
+            className="max-w-lg w-full bg-[#fbf9f4] text-[#13294b] rounded-2xl overflow-hidden shadow-2xl border-2 border-stone-300 animate-card-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#135c75] text-white px-5 py-3.5 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-sky-300" />
+                <span className="font-display font-bold text-sm">Карточка издания фонда</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedOceanModal(null)}
+                className="w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row gap-4 items-start">
+                <img
+                  src={selectedOceanModal.cover}
+                  alt={selectedOceanModal.title}
+                  referrerPolicy="no-referrer"
+                  className="w-28 sm:w-32 aspect-[3/4] object-cover rounded-xl shadow-md shrink-0 border border-stone-300 mx-auto sm:mx-0"
+                />
+                <div className="space-y-2 flex-1 min-w-0">
+                  <div className="text-xs font-bold text-[#135c75] font-mono-tabular">
+                    {selectedOceanModal.author} · {selectedOceanModal.year} г.
+                  </div>
+                  <h3 className="font-display font-extrabold text-lg text-[#13294b] leading-snug">
+                    {selectedOceanModal.title}
+                  </h3>
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200/90 space-y-1">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-amber-950">
+                      Аннотация издания:
+                    </div>
+                    <p className="text-xs sm:text-sm text-stone-900 leading-relaxed font-semibold">
+                      {selectedOceanModal.desc}
+                    </p>
                   </div>
                 </div>
               </div>
-            </>          )}
+
+              {/* Assignment action buttons */}
+              <div className="space-y-2 pt-2 border-t border-stone-200">
+                <div className="text-xs font-bold text-stone-600">
+                  Направить издание в витрину выставки:
+                </div>
+                <div className="grid grid-cols-1 gap-2">
+                  {OCEAN_DIVISIONS.map((div) => {
+                    const isAssignedToThis = sections[div.id].includes(selectedOceanModal.id);
+                    const isFull = sections[div.id].length >= 2 && !isAssignedToThis;
+                    return (
+                      <button
+                        key={div.id}
+                        type="button"
+                        disabled={isFull}
+                        onClick={() => {
+                          assignOceanBook(selectedOceanModal.id, div.id);
+                          setSelectedOceanModal(null);
+                        }}
+                        className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer ${
+                          isAssignedToThis
+                            ? 'bg-emerald-600 text-white ring-2 ring-emerald-400'
+                            : isFull
+                              ? 'bg-stone-200 text-stone-400 cursor-not-allowed opacity-60'
+                              : 'text-white hover:opacity-90 shadow-xs'
+                        }`}
+                        style={!isAssignedToThis && !isFull ? { backgroundColor: div.color } : {}}
+                      >
+                        <span>{div.title}</span>
+                        <span className="font-mono-tabular">
+                          {isAssignedToThis ? 'В этой витрине ✓' : isFull ? 'Заполнено (2/2)' : `Поместить в витрину → (${sections[div.id].length}/2)`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {assignedIds.has(selectedOceanModal.id) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playTrashPaper();
+                      setSections((prev) => ({
+                        life: prev.life.filter((id) => id !== selectedOceanModal.id),
+                        research: prev.research.filter((id) => id !== selectedOceanModal.id),
+                        expedition: prev.expedition.filter((id) => id !== selectedOceanModal.id),
+                      }));
+                      setSelectedOceanModal(null);
+                    }}
+                    className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer text-center"
+                  >
+                    Убрать книгу из выставки
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

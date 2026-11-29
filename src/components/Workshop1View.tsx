@@ -146,21 +146,21 @@ const DESIGN_SHELF_BOOKS: ShelfBook[] = [
 const TRAVEL_SHELF_BOOKS: ShelfBook[] = [
   {
     id: 's2-1',
-    title: 'Морские открытия',
+    title: 'Географические открытия и экспедиции',
     author: 'П. Орлов',
     code: '26.8 / О-66',
     department: 'Географические науки',
-    cover: MEDIA.oceanDiscoveries,
+    cover: MEDIA.coverTravel,
     heightClass: 'h-[184px]',
     spineColor: '#1d4d4f',
   },
   {
     id: 's2-2',
-    title: 'Экспедиция на дно океана',
+    title: 'Атлас ландшафтов и маршрутов',
     author: 'Е. Крылова',
     code: '26.8 / К85',
     department: 'Географические науки',
-    cover: MEDIA.oceanExpedition,
+    cover: MEDIA.coverRoutes,
     heightClass: 'h-[190px]',
     spineColor: '#1a4259',
   },
@@ -369,7 +369,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       setDeskToast(
         field === 'author'
           ? 'Автор (Елена Крылова) уже указан верно — это поле исправлять не нужно.'
-          : 'Заглавие («Экспедиция на дно океана») уже указано верно — это поле исправлять не нужно.'
+          : 'Заглавие («Атлас ландшафтов и маршрутов») уже указано верно — это поле исправлять не нужно.'
       );
       setSelectedCatalogTag(null);
       return;
@@ -381,7 +381,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       setDeskToast(
         field === 'year'
           ? 'В поле «Год издания» нужно перенести бирку с годом выпуска книги (2022).'
-          : 'В поле «Предметная рубрика» нужно перенести бирку с темой книги («Глубоководные экспедиции»).'
+          : 'В поле «Предметная рубрика» нужно перенести бирку с темой книги («Географические исследования»).'
       );
       setSelectedCatalogTag(null);
       return;
@@ -399,7 +399,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       soundEngine.playPencilMark();
       setFixedTopic(true);
       setSelectedCatalogTag(null);
-      setDeskToast('Ошибка №2 исправлена! Предметная рубрика: «Глубоководные экспедиции».');
+      setDeskToast('Ошибка №2 исправлена! Предметная рубрика: «Географические исследования».');
       if (fixedYear) triggerTask2Win();
     }
   };
@@ -415,7 +415,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       setDeskToast(
         field === 'author'
           ? 'Автор (Елена Крылова) указан верно — совпадает с титульным листом книги!'
-          : 'Заглавие («Экспедиция на дно океана») указано без ошибок!'
+          : 'Заглавие («Атлас ландшафтов и маршрутов») указано без ошибок!'
       );
       return;
     }
@@ -430,7 +430,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
     if (field === 'topic' && !fixedTopic) {
       soundEngine.playPencilMark();
       setFixedTopic(true);
-      setDeskToast('Ошибка №2 исправлена! Предметная рубрика: «Глубоководные экспедиции».');
+      setDeskToast('Ошибка №2 исправлена! Предметная рубрика: «Географические исследования».');
       if (fixedYear) triggerTask2Win();
     }
   };
@@ -440,7 +440,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       onCompleteTask(2, {
         success: true,
         title: 'Библиографическая запись сверена!',
-        body: 'Библиографическая запись исправлена: уточнён год издания (2022) и предметная рубрика («Глубоководные экспедиции»).',
+        body: 'Библиографическая запись исправлена: уточнён год издания (2022) и предметная рубрика («Географические исследования»).',
         lesson:
           'При каталогизации специалист проверяет сведения о книге и определяет её тематику. Это помогает читателям находить нужные издания.',
         nextActionLabel: 'Собрать виртуальную выставку (шаг 4)',
@@ -509,7 +509,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       },
       {
         title: 'Подсказка · Шаг 3',
-        body: 'В библиографической записи справа кликни по двум неверным полям (или перетащи на них бирки): «Год издания: 2019» (в книге 2022) и «Предметная рубрика: Коралловые рифы и пляжи».',
+        body: 'В библиографической записи справа кликни по двум неверным полям (или перетащи на них бирки): «Год издания: 2019» (в книге 2022) и «Предметная рубрика: Курортные пляжи и зоны отдыха».',
       },
       {
         title: 'Подсказка · Шаг 4',
@@ -673,23 +673,14 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
   const allDone = progress.every((p) => p.completed);
   const doneCount = progress.filter((p) => p.completed).length;
 
-  const stageBgClass =
-    taskIdx === 3
-      ? 'bg-[#091828] text-white'
-      : taskIdx === 2
-        ? 'bg-[#e9e4db] text-[#1c1917]'
-        : taskIdx === 1
-          ? 'bg-[#efeae1] text-[#1c1917]'
-          : 'bg-[#f3f5f8] text-[#13294b]';
+  const stageBgClass = 'bg-slate-50 text-slate-900';
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Single Clean Step Navigation Strip (No Duplicate Stepper!) */}
       <div
         className={`shrink-0 border-b px-4 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto ${
-          taskIdx === 3
-            ? 'bg-[#0c1f33] border-white/10 text-white'
-            : 'bg-white border-slate-200/90 text-[#13294b]'
+          'bg-white border-slate-200/90 text-[#13294b]'
         }`}
       >
         <div className="flex items-center gap-1.5">
@@ -739,7 +730,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
 
         <div
           className={`hidden md:flex items-center gap-2 text-xs font-mono-tabular shrink-0 ${
-            taskIdx === 3 ? 'text-slate-400' : 'text-slate-500'
+            'text-slate-500'
           }`}
         >
           <span>{wsMeta.title}</span>
@@ -789,63 +780,67 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
               />
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* LEFT 4 COLS: ARCHIVAL PAPER READER REQUEST SLIP + OPAC FILTERS */}
-                <div className="lg:col-span-4 space-y-4">
-                  {/* Tactile Paper Request Slip with High Contrast Tags */}
-                  <div className="relative rounded-2xl bg-amber-50/70 border-2 border-amber-300/90 shadow-md p-4 sm:p-5 text-stone-900">
+                {/* LEFT 4 COLS: CLEAN WHITE READER REQUEST SLIP */}
+                <div className="lg:col-span-4 space-y-3">
+                  <div className="relative rounded-2xl bg-white border-2 border-slate-300 shadow-sm p-4 sm:p-5 text-slate-900 space-y-3">
                     <div
                       aria-hidden="true"
-                      className="absolute -top-3 right-5 w-8 h-8 rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-amber-800 shadow-xs"
+                      className="absolute -top-3 right-5 w-8 h-8 rounded-full bg-slate-100 border-2 border-slate-300 flex items-center justify-center text-slate-600 shadow-xs"
                     >
                       <Paperclip className="w-4 h-4 -rotate-45" />
                     </div>
 
-                    <div className="pb-2.5 border-b-2 border-amber-200 flex items-baseline justify-between gap-2">
-                      <span className="text-xs font-black tracking-wider uppercase text-amber-900 flex items-center gap-1.5">
-                        <FileText className="w-3.5 h-3.5" />
+                    <div className="pb-2.5 border-b-2 border-slate-200 flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-black tracking-wider uppercase text-[#135c75] flex items-center gap-1.5">
+                        <FileText className="w-4 h-4 text-[#135c75]" />
                         Листок читательского требования
                       </span>
-                      <span className="font-mono-tabular text-xs font-bold px-2 py-0.5 rounded bg-amber-200/80 text-amber-950">
+                      <span className="font-mono-tabular text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">
                         № 14-БИД
                       </span>
                     </div>
 
-                    <blockquote className="mt-3 font-serif italic text-sm leading-relaxed text-stone-900 bg-white/70 p-3 rounded-xl border border-amber-200/80">
+                    <blockquote className="font-serif italic text-sm leading-relaxed text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-200">
                       «Готовлюсь к поступлению на дизайн и медиа — помогите найти книгу Марины Мироновой 2023 года. Точное название не помню, но в ней подробно разбираются работа со шрифтом и композиция плакатов».
                     </blockquote>
 
-                    {/* Prominent Search Clue Badges */}
-                    <div className="mt-3.5 pt-3 border-t-2 border-dashed border-amber-300/80 space-y-2 text-xs">
-                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-950">
-                        Ориентиры для поиска в каталоге:
+                    {/* Prominent Search Clues */}
+                    <div className="pt-2 border-t-2 border-slate-200 space-y-2 text-xs">
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                        Ориентиры для поиска:
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-stone-600 font-bold">Автор:</span>
+                        <span className="text-slate-600 font-bold">Автор:</span>
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-100 border border-sky-300 text-sky-950 font-black shadow-xs">
                           Марина Миронова
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-stone-600 font-bold">Год выхода:</span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/90 border border-amber-400 text-amber-950 font-black font-mono-tabular shadow-xs">
+                        <span className="text-slate-600 font-bold">Год выхода:</span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-950 font-black font-mono-tabular shadow-xs">
                           2023
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-stone-600 font-bold">Тематика:</span>
+                        <span className="text-slate-600 font-bold">Тематика:</span>
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-950 font-black shadow-xs text-right">
                           Дизайн · шрифты и плакаты
                         </span>
                       </div>
                     </div>
                   </div>
+                </div>
 
-                  {/* Clean OPAC Search & Filter Panel */}
-                  <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#13294b]">
-                        Параметры поиска в каталоге
-                      </span>
+                {/* RIGHT 8 COLS: OPAC CATALOG WITH INTEGRATED SEARCH ON TOP */}
+                <div className="lg:col-span-8 rounded-2xl bg-white border-2 border-slate-300 shadow-sm overflow-hidden">
+                  {/* Authentic ABIS Window Titlebar */}
+                  <div className="bg-[#162844] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-bold tracking-wide">
+                      <ScanBarcode className="w-4 h-4 text-sky-300 shrink-0" />
+                      <span>АБИС «OPAC-Global» — Электронный каталог фонда</span>
+                    </div>
+                    <div className="font-mono-tabular text-xs text-sky-200 flex items-center gap-3">
+                      <span>Найдено: <strong className="text-white font-bold">{filteredBooks.length}</strong> из {CATALOG_BOOKS.length}</span>
                       {(themeChip !== 'Все' || yearChip !== 'Все' || searchQuery) && (
                         <button
                           type="button"
@@ -855,29 +850,31 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                             setThemeChip('Все');
                             setYearChip('Все');
                           }}
-                          className="text-[11px] font-semibold text-[#135c75] hover:underline"
+                          className="text-xs font-semibold text-rose-300 hover:text-rose-100 underline cursor-pointer"
                         >
-                          Сбросить
+                          Сбросить фильтры
                         </button>
                       )}
                     </div>
+                  </div>
 
+                  {/* Top Search Controls: Search Input + Categories + Year Filters right above books */}
+                  <div className="p-4 bg-slate-50 border-b-2 border-slate-200 space-y-3">
                     <div className="relative">
                       <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Фамилия автора, заглавие или слово..."
-                        className="w-full min-h-[40px] pl-9 pr-3 rounded-lg bg-slate-50 border border-slate-200 text-sm text-[#13294b] outline-none focus:border-[#135c75] focus:bg-white transition-colors"
+                        placeholder="Поиск по автору или названию книги (например, Миронова)..."
+                        className="w-full min-h-[42px] pl-9 pr-3 rounded-xl bg-white border-2 border-slate-300 text-sm font-semibold text-slate-900 outline-none focus:border-[#135c75] transition-all shadow-2xs"
                       />
                     </div>
 
-                    <div className="space-y-1.5">
-                      <div className="text-[11px] font-semibold text-slate-500">
-                        Отраслевая тематика
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      {/* Topic Chips */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-bold text-slate-500 mr-1">Тематика:</span>
                         {['Все', 'Дизайн', 'Искусство', 'Медиа', 'Путешествия'].map((t) => (
                           <button
                             key={t}
@@ -886,21 +883,20 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                               soundEngine.playSelectTick();
                               setThemeChip(t);
                             }}
-                            className={`min-h-[34px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                            className={`min-h-[32px] px-3 rounded-lg text-xs font-bold transition-all ${
                               themeChip === t
-                                ? 'bg-[#135c75] text-white'
-                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
+                                ? 'bg-[#135c75] text-white shadow-xs'
+                                : 'bg-white hover:bg-slate-200/80 text-slate-700 border border-slate-300'
                             }`}
                           >
                             {t}
                           </button>
                         ))}
                       </div>
-                    </div>
 
-                    <div className="space-y-1.5">
-                      <div className="text-[11px] font-semibold text-slate-500">Год издания</div>
-                      <div className="flex flex-wrap gap-1.5">
+                      {/* Year Chips */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-bold text-slate-500 mr-1">Год:</span>
                         {['Все', '2024', '2023', '2022', '2021'].map((y) => (
                           <button
                             key={y}
@@ -909,30 +905,16 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                               soundEngine.playSelectTick();
                               setYearChip(y);
                             }}
-                            className={`min-h-[34px] px-3 rounded-lg font-mono-tabular text-xs font-semibold transition-colors whitespace-nowrap ${
+                            className={`min-h-[32px] px-2.5 rounded-lg font-mono-tabular text-xs font-bold transition-all ${
                               yearChip === y
-                                ? 'bg-[#13294b] text-white'
-                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
+                                ? 'bg-[#13294b] text-white shadow-xs'
+                                : 'bg-white hover:bg-slate-200/80 text-slate-700 border border-slate-300'
                             }`}
                           >
                             {y}
                           </button>
                         ))}
                       </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* RIGHT 8 COLS: OPAC-GLOBAL DESKTOP CATALOG WINDOW */}
-                <div className="lg:col-span-8 rounded-xl bg-white border border-slate-300/90 shadow-sm overflow-hidden">
-                  {/* Authentic ABIS Window Titlebar */}
-                  <div className="bg-[#162844] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold">
-                      <ScanBarcode className="w-4 h-4 text-sky-300 shrink-0" />
-                      <span>АБИС «OPAC-Global» — Электронный каталог фонда</span>
-                    </div>
-                    <div className="font-mono-tabular text-xs text-sky-200">
-                      Найдено записей: {filteredBooks.length} из {CATALOG_BOOKS.length}
                     </div>
                   </div>
 
@@ -1113,19 +1095,19 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 image={MEDIA.w1StepShelves}
                 imageAlt="Библиотекарь расставляет книги по отраслевым отделам фонда"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 2 из 4"
-                title="Выдай книгу читателю и наведи порядок на полках ББК"
-                goal="Книги в библиотеке стоят по отраслевым индексам ББК. Перенеси найденную книгу на кафедру выдачи, а 2 книги с чужими индексами перемести на правильные полки."
+                title="Расстановка фонда: наведи порядок на стеллажах ББК"
+                goal="Передай читателю заказанную книгу и наведи порядок на стеллаже: две книги попали не на свою полку — переставь их в нужный раздел."
                 steps={[
                   {
-                    text: 'Перенеси заказанную на шаге 1 книгу на кафедру выдачи справа',
+                    text: 'Передай найденную книгу Марины Мироновой на кафедру выдачи',
                     done: foundTargetBook,
                   },
                   {
-                    text: 'Проверь индексы ББК и тематику книг на верхнем стеллаже',
+                    text: 'Найди на верхней полке графики 2 книги по географии',
                     done: movedMisplacedIds.length > 0,
                   },
                   {
-                    text: `Перенеси на нижний стеллаж оба несоответствующих разделу издания (${movedMisplacedIds.length} из ${totalMisplacedCount})`,
+                    text: `Переставь обе книги на нижнюю полку географии (${movedMisplacedIds.length} из ${totalMisplacedCount})`,
                     done: movedMisplacedIds.length >= totalMisplacedCount,
                   },
                 ]}
@@ -1623,13 +1605,13 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                       <div className="p-4 sm:p-5 sm:pr-6 border-b sm:border-b-0 sm:border-r border-stone-200 flex flex-col justify-between gap-4">
                         <div className="flex items-start gap-3">
                           <img
-                            src={MEDIA.oceanExpedition}
-                            alt="Издание Экспедиция на дно океана"
+                            src={MEDIA.coverRoutes}
+                            alt="Издание Атлас ландшафтов и маршрутов"
                             referrerPolicy="no-referrer"
                             className="w-16 aspect-[3/4] object-cover rounded shadow-sm shrink-0 border border-stone-300"
                           />
                           <div className="space-y-1 text-[11px] font-mono-tabular text-stone-600">
-                            <div>УДК 551.46</div>
+                            <div>УДК 910.4</div>
                             <div className="font-bold text-[#135c75]">ББК 26.8 / К85</div>
                             <div>К85</div>
                           </div>
@@ -1641,7 +1623,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                           </div>
                           <div>
                             <span className="text-stone-500">Предметная рубрика: </span>
-                            <strong className="text-stone-900">Глубоководные экспедиции</strong>
+                            <strong className="text-stone-900">Географические исследования</strong>
                           </div>
                           <div className="font-mono-tabular text-[11px] text-stone-500">
                             ISBN 978-5-907412-18-4
@@ -1663,7 +1645,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                         <div className="py-4 space-y-2">
                           <div className="w-10 h-px bg-stone-300 mx-auto" />
                           <h2 className="font-serif font-bold text-xl text-[#13294b] leading-snug">
-                            Экспедиция на дно океана
+                            Атлас ландшафтов и маршрутов
                           </h2>
                           <div className="w-10 h-px bg-stone-300 mx-auto" />
                         </div>
@@ -1676,63 +1658,12 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Tactile Draggable Data Slips Tray */}
-                  <div className="rounded-xl bg-[#f7f4ec] border border-stone-300 p-4 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-bold text-stone-800">
-                        Выписки с титульного листа
-                      </span>
-                      <span className="text-[11px] text-stone-500">
-                        Перетащи на поле карточки справа или кликни
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {(
-                        [
-                          { id: 'year', label: '2022', done: fixedYear },
-                          { id: 'topic', label: 'Глубоководные экспедиции', done: fixedTopic },
-                          { id: 'author', label: 'Елена Крылова', done: false },
-                          { id: 'title', label: 'Экспедиция на дно океана', done: false },
-                        ] as const
-                      ).map((tag) => {
-                        const isSelected = selectedCatalogTag === tag.id;
-                        return (
-                          <button
-                            key={tag.id}
-                            type="button"
-                            disabled={tag.done}
-                            draggable={!tag.done}
-                            onDragStart={(e) => {
-                              setDraggedCatalogTag(tag.id);
-                              setSelectedCatalogTag(tag.id);
-                              e.dataTransfer.setData('text/plain', tag.id);
-                            }}
-                            onDragEnd={() => {
-                              setDraggedCatalogTag(null);
-                              setOverCatalogField(null);
-                            }}
-                            onClick={() => {
-                              soundEngine.playSelectTick();
-                              setSelectedCatalogTag((prev) => (prev === tag.id ? null : tag.id));
-                            }}
-                            className={`px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 border transition-all select-none ${
-                              tag.done
-                                ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-75 cursor-default'
-                                : isSelected
-                                  ? 'bg-[#13294b] border-[#13294b] text-white shadow-sm'
-                                  : 'bg-white border-stone-300 text-stone-900 hover:border-[#135c75] cursor-grab active:cursor-grabbing shadow-2xs'
-                            }`}
-                          >
-                            {tag.done ? (
-                              <Check className="w-3.5 h-3.5 shrink-0" />
-                            ) : (
-                              <GripVertical className="w-3.5 h-3.5 opacity-50 shrink-0" />
-                            )}
-                            <span>{tag.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                  {/* Clear instruction hint */}
+                  <div className="rounded-xl bg-sky-50 border-2 border-sky-200 p-4 text-xs sm:text-sm text-sky-950 flex items-center gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-sky-600 shrink-0" />
+                    <span>
+                      Сверь данные на открытом развороте книги и нажми красные кнопки <strong>«Исправить»</strong> в каталожной карточке справа.
+                    </span>
                   </div>
                 </div>
 
@@ -1765,163 +1696,105 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
 
                     {/* Interactive Catalog Fields */}
                     <div className="space-y-2">
-                      <button
-                        type="button"
-                        onClick={() => handleStickyFieldClick('title')}
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          setOverCatalogField('title');
-                        }}
-                        onDragLeave={() => setOverCatalogField(null)}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          const tag = (e.dataTransfer.getData('text/plain') ||
-                            draggedCatalogTag) as 'title' | 'author' | 'year' | 'topic' | null;
-                          handleDropCatalogTag('title', tag);
-                        }}
-                        className={`w-full px-3.5 py-2.5 rounded-lg text-left border transition-colors flex items-center justify-between gap-2 ${
-                          overCatalogField === 'title'
-                            ? 'bg-sky-50 border-sky-500'
-                            : 'bg-white/80 hover:bg-white border-stone-200/90'
-                        }`}
-                      >
+                      <div className="w-full px-4 py-3 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-between gap-3 shadow-2xs">
                         <div>
-                          <div className="text-[11px] font-mono-tabular text-stone-500">
-                            200$a · Заглавие
+                          <div className="text-xs font-bold text-slate-500">
+                            200$a · Заглавие книги
                           </div>
-                          <div className="font-serif font-bold text-sm text-[#13294b]">
-                            Экспедиция на дно океана
+                          <div className="font-serif font-bold text-base text-slate-900 mt-0.5">
+                            Атлас ландшафтов и маршрутов
                           </div>
                         </div>
-                        <span className="text-[11px] font-medium text-stone-400">Сверить</span>
-                      </button>
+                        <span className="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold">
+                          Сверено ✓
+                        </span>
+                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleStickyFieldClick('author')}
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          setOverCatalogField('author');
-                        }}
-                        onDragLeave={() => setOverCatalogField(null)}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          const tag = (e.dataTransfer.getData('text/plain') ||
-                            draggedCatalogTag) as 'title' | 'author' | 'year' | 'topic' | null;
-                          handleDropCatalogTag('author', tag);
-                        }}
-                        className={`w-full px-3.5 py-2.5 rounded-lg text-left border transition-colors flex items-center justify-between gap-2 ${
-                          overCatalogField === 'author'
-                            ? 'bg-sky-50 border-sky-500'
-                            : 'bg-white/80 hover:bg-white border-stone-200/90'
-                        }`}
-                      >
+                      <div className="w-full px-4 py-3 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-between gap-3 shadow-2xs">
                         <div>
-                          <div className="text-[11px] font-mono-tabular text-stone-500">
+                          <div className="text-xs font-bold text-slate-500">
                             700$a · Автор
                           </div>
-                          <div className="font-serif font-bold text-sm text-[#13294b]">
+                          <div className="font-serif font-bold text-base text-slate-900 mt-0.5">
                             Елена Крылова
                           </div>
                         </div>
-                        <span className="text-[11px] font-medium text-stone-400">Сверить</span>
-                      </button>
+                        <span className="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold">
+                          Сверено ✓
+                        </span>
+                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleStickyFieldClick('year')}
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          setOverCatalogField('year');
-                        }}
-                        onDragLeave={() => setOverCatalogField(null)}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          const tag = (e.dataTransfer.getData('text/plain') ||
-                            draggedCatalogTag) as 'title' | 'author' | 'year' | 'topic' | null;
-                          handleDropCatalogTag('year', tag);
-                        }}
-                        className={`w-full px-3.5 py-2.5 rounded-lg text-left border transition-all flex items-center justify-between gap-2 ${
-                          fixedYear
-                            ? 'bg-emerald-50/90 border-emerald-500/60'
-                            : overCatalogField === 'year' || selectedCatalogTag === 'year'
-                              ? 'bg-sky-50 border-sky-500 border-dashed'
-                              : 'bg-white/80 hover:bg-rose-50/60 border-stone-300 hover:border-[#c41e2e]/60'
-                        }`}
-                      >
+                      {/* Year field with clear fix button */}
+                      <div className={`w-full px-4 py-3 rounded-xl border-2 transition-all flex items-center justify-between gap-3 shadow-2xs ${
+                        fixedYear
+                          ? 'bg-emerald-50/90 border-emerald-500'
+                          : 'bg-white border-rose-200 hover:border-rose-300'
+                      }`}>
                         <div>
-                          <div className="text-[11px] font-mono-tabular text-stone-500">
+                          <div className="text-xs font-bold text-slate-500">
                             210$d · Год издания
                           </div>
-                          <div className="font-mono-tabular font-bold text-sm flex items-center gap-2">
+                          <div className="font-mono-tabular font-bold text-base flex items-center gap-2 mt-0.5">
                             {fixedYear ? (
                               <>
-                                <span className="line-through text-[#c41e2e]">2019</span>
-                                <span className="text-emerald-700">→ 2022 ✓</span>
+                                <span className="line-through text-slate-400">2019</span>
+                                <span className="text-emerald-800 font-extrabold">→ 2022 ✓</span>
                               </>
                             ) : (
-                              <span className="text-[#13294b]">2019</span>
+                              <span className="text-rose-700 font-extrabold">2019 (опечатка)</span>
                             )}
                           </div>
                         </div>
-                        <span className="text-[11px] font-semibold text-[#135c75]">
-                          {fixedYear
-                            ? 'Исправлено'
-                            : selectedCatalogTag
-                              ? 'Вставить сюда'
-                              : 'Исправить'}
-                        </span>
-                      </button>
+                        {fixedYear ? (
+                          <span className="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold shadow-xs">
+                            Исправлено ✓
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleStickyFieldClick('year')}
+                            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-sm transition-all"
+                          >
+                            Исправить на 2022 →
+                          </button>
+                        )}
+                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleStickyFieldClick('topic')}
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          setOverCatalogField('topic');
-                        }}
-                        onDragLeave={() => setOverCatalogField(null)}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          const tag = (e.dataTransfer.getData('text/plain') ||
-                            draggedCatalogTag) as 'title' | 'author' | 'year' | 'topic' | null;
-                          handleDropCatalogTag('topic', tag);
-                        }}
-                        className={`w-full px-3.5 py-2.5 rounded-lg text-left border transition-all flex items-center justify-between gap-2 ${
-                          fixedTopic
-                            ? 'bg-emerald-50/90 border-emerald-500/60'
-                            : overCatalogField === 'topic' || selectedCatalogTag === 'topic'
-                              ? 'bg-sky-50 border-sky-500 border-dashed'
-                              : 'bg-white/80 hover:bg-rose-50/60 border-stone-300 hover:border-[#c41e2e]/60'
-                        }`}
-                      >
+                      {/* Topic field with clear fix button */}
+                      <div className={`w-full px-4 py-3 rounded-xl border-2 transition-all flex items-center justify-between gap-3 shadow-2xs ${
+                        fixedTopic
+                          ? 'bg-emerald-50/90 border-emerald-500'
+                          : 'bg-white border-rose-200 hover:border-rose-300'
+                      }`}>
                         <div>
-                          <div className="text-[11px] font-mono-tabular text-stone-500">
-                            606$a · Предметная рубрика
+                          <div className="text-xs font-bold text-slate-500">
+                            606$a · Предметная рубрика (тематика)
                           </div>
-                          <div className="font-serif font-bold text-sm flex flex-wrap items-center gap-2">
+                          <div className="font-serif font-bold text-base flex flex-wrap items-center gap-2 mt-0.5">
                             {fixedTopic ? (
                               <>
-                                <span className="line-through text-[#c41e2e]">
-                                  Коралловые рифы и пляжи
-                                </span>
-                                <span className="text-emerald-700">
-                                  → Глубоководные экспедиции ✓
-                                </span>
+                                <span className="line-through text-slate-400">Курортные пляжи и зоны отдыха</span>
+                                <span className="text-emerald-800 font-extrabold">→ Географические исследования ✓</span>
                               </>
                             ) : (
-                              <span className="text-[#13294b]">Коралловые рифы и пляжи</span>
+                              <span className="text-rose-700 font-extrabold">Курортные пляжи и зоны отдыха (неверная тема)</span>
                             )}
                           </div>
                         </div>
-                        <span className="text-[11px] font-semibold text-[#135c75]">
-                          {fixedTopic
-                            ? 'Исправлено'
-                            : selectedCatalogTag
-                              ? 'Вставить сюда'
-                              : 'Исправить'}
-                        </span>
-                      </button>
+                        {fixedTopic ? (
+                          <span className="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold shadow-xs">
+                            Исправлено ✓
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleStickyFieldClick('topic')}
+                            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-sm transition-all"
+                          >
+                            Исправить тему →
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     {/* Live ISBD / ГОСТ Р 7.0.100-2018 Line */}
@@ -1930,7 +1803,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                         ГОСТ Р 7.0.100-2018 (ISBD)
                       </div>
                       <p className="font-mono-tabular text-xs text-stone-800 leading-relaxed">
-                        Крылова, Е. Экспедиция на дно океана / Елена Крылова. — Москва,{' '}
+                        Крылова, Е. Атлас ландшафтов и маршрутов / Елена Крылова. — Москва,{' '}
                         <strong className={fixedYear ? 'text-emerald-700' : 'text-[#c41e2e] underline'}>
                           {fixedYear ? '2022' : '2019'}
                         </strong>
@@ -1938,7 +1811,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                         <strong
                           className={fixedTopic ? 'text-emerald-700' : 'text-[#c41e2e] underline'}
                         >
-                          {fixedTopic ? 'Глубоководные экспедиции' : 'Коралловые рифы и пляжи'}
+                          {fixedTopic ? 'Географические исследования' : 'Курортные пляжи и зоны отдыха'}
                         </strong>
                         .
                       </p>
@@ -1961,7 +1834,6 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
           {taskIdx === 3 && (
             <>
               <MissionBanner
-                dark
                 image={MEDIA.w1StepExhibition}
                 imageAlt="Виртуальная выставка Тайны океанских глубин"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 4 из 4"
@@ -1991,7 +1863,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 {/* LEFT 7 COLS: CURATOR'S TABLE & 10 CANDIDATE EDITIONS */}
                 <div className="lg:col-span-7 space-y-4">
                   {/* Curatorial Specimen Inspector */}
-                  <div className="rounded-xl bg-[#0f2238] border border-white/12 p-4 flex flex-col sm:flex-row gap-4 items-start">
+                  <div className="rounded-xl bg-white border-2 border-slate-200 text-slate-900 border border-white/12 p-4 flex flex-col sm:flex-row gap-4 items-start">
                     <div className="relative w-24 sm:w-28 shrink-0 rounded-md overflow-hidden shadow-lg border border-white/15">
                       <img
                         src={inspectedOcean.cover}
@@ -2065,7 +1937,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                               ? 'bg-[#163454] border-sky-400 shadow-md'
                               : isUsed
                                 ? 'bg-emerald-950/40 border-emerald-500/45 opacity-80'
-                                : 'bg-[#0f2238] border-white/10 hover:border-sky-400/50'
+                                : 'bg-white border-2 border-slate-200 text-slate-900 border-white/10 hover:border-sky-400/50'
                           }`}
                         >
                           <div className="relative rounded-md overflow-hidden mb-1.5">
@@ -2135,7 +2007,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                         {/* Gallery Plaque Header */}
                         <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-black/20">
                           <div className="min-w-0">
-                            <div className="text-[10px] font-mono-tabular uppercase tracking-widest text-amber-200/80">
+                            <div className="text-[10px] font-mono-tabular uppercase tracking-widest text-sky-400">
                               Витрина 0{dIdx + 1}
                             </div>
                             <div className="font-display font-bold text-sm text-white truncate">

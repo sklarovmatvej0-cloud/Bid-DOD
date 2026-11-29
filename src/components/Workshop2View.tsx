@@ -682,8 +682,8 @@ export const Workshop2View: React.FC<Workshop2ViewProps> = ({
   /* ================= ACTIVE TASKS ================= */
   const allDone = progress.every((t) => t.completed);
   const doneCount = progress.filter((t) => t.completed).length;
-  const isDarkStage = taskIdx === 2 || taskIdx === 3;
-  const stageBgClass = isDarkStage ? 'bg-[#101622]' : 'bg-[#f1ede5]';
+  const isDarkStage = false;
+  const stageBgClass = 'bg-slate-50 text-slate-900';
 
   return (
     <div className="h-full flex flex-col min-h-0">

@@ -166,7 +166,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
         nextActionLabel: 'Распределить грант по площадкам (шаг 2)',
         onNext: 'next_task',
       },
-      { festivalName: 'Библионочь: квиз, профессии и живое общение' }
+      { festivalName: 'Библионочь: интеллектуальный квиз, профессии и открытый лекторий' }
     );
   };
 
@@ -286,7 +286,7 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
     const hints = [
       {
         title: 'Подсказка · Шаг 1',
-        body: 'По опросу 76% хотят живое общение и интерактивы: выбери формат «Вечерняя акция «Библионочь»», название «Библионочь: квиз, профессии и живое общение» и партнёров «Студенческий книжный клуб + локальный книжный магазин».',
+        body: 'По опросу 76% поддерживают интерактивный открытый формат: выбери акцию «Библионочь», название «Библионочь: интеллектуальный квиз, профессии и открытый лекторий» и партнёров «Студенческий книжный клуб + локальный книжный магазин».',
       },
       {
         title: 'Подсказка · Шаг 2',
@@ -415,15 +415,8 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
   const activeSmmStep = SMM_CONSTRUCTOR_STEPS[smmStepIdx] ?? SMM_CONSTRUCTOR_STEPS[0];
   const activeZone = EVENT_BUDGET_STEPS[activeZoneIdx] ?? EVENT_BUDGET_STEPS[0];
 
-  const isBlueprintDark = taskIdx === 1;
-  const stageBgClass =
-    taskIdx === 1
-      ? 'bg-[#0c1829] text-white'
-      : taskIdx === 0
-        ? 'bg-[#eceae4] text-[#13294b]'
-        : taskIdx === 2
-          ? 'bg-[#f1f4f8] text-[#13294b]'
-          : 'bg-[#edf1f6] text-[#13294b]';
+  const isBlueprintDark = false;
+  const stageBgClass = 'bg-slate-50 text-slate-900';
 
   return (
     <div className="h-full flex flex-col overflow-hidden">

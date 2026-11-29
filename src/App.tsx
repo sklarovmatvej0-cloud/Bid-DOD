@@ -343,7 +343,7 @@ export function App() {
             save={save}
             onSelectTask={(idx) => handleNavigate({ view: 'workshop', workshop: 3, task: idx })}
             onOpenShowcase={() => handleNavigate({ view: 'showcase', workshop: 3 })}
-            onOpenResults={() => handleNavigate({ view: 'results' })}
+            onOpenResults={() => handleNavigate({ view: 'hub' })}
             onRecordMistake={(tIdx) => handleRecordMistake(3, tIdx)}
             onUseHint={(tIdx, title, body) => handleUseHint(3, tIdx, title, body)}
             onCompleteTask={(tIdx, fb, extra) => handleCompleteTask(3, tIdx, fb, extra)}
@@ -351,15 +351,7 @@ export function App() {
           />
         )}
 
-        {route.view === 'results' && (
-          <ResultsView
-            save={save}
-            totalBibliks={totalBibliks}
-            completedTasks={completedTasks}
-            onNavigate={handleNavigate}
-            onResetProgress={handleResetProgress}
-          />
-        )}
+
       </main>
 
       <FeedbackModal

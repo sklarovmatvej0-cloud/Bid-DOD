@@ -300,7 +300,7 @@ export function createScreenCanvasTexture(
     ctx.fillRect(24, 62, 464, 44);
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 19px Manrope, sans-serif';
-    ctx.fillText('Кем я стану, когда вырасту: гид без паники', 36, 90);
+    ctx.fillText('Куда поступать? Гид по выбору профессии', 36, 90);
     // Photo block (2x2)
     ctx.fillStyle = '#c41e2e';
     ctx.fillRect(24, 118, 224, 128);
@@ -385,7 +385,7 @@ export function createScreenCanvasTexture(
     ctx.fillText('№ 01 · ИЗДАТЕЛЬСКИЙ ВЫПУСК · 12+', 28, 134);
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 24px Manrope, sans-serif';
-    const title = dynamicText || 'Кем я стану, когда вырасту';
+    const title = dynamicText || 'Куда поступать? Гид по выбору профессии';
     ctx.fillText(title.slice(0, 32), 28, 196);
     if (title.length > 32) {
       ctx.fillText(title.slice(32, 64), 28, 228);

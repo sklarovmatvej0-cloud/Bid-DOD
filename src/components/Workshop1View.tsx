@@ -3,8 +3,12 @@ import {
   ArrowDown,
   ArrowRight,
   Check,
+  CheckCircle2,
+  FileText,
   GripVertical,
   Hand,
+  Paperclip,
+  ScanBarcode,
   Search,
   Sparkles,
   X,
@@ -407,7 +411,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       },
       {
         title: 'Подсказка · Шаг 2',
-        body: '1) Выдай читателю «Язык формы» (85.15 / М64) на кафедру справа. 2) На верхнем стеллаже отдела 85.15 стоят 2 книги из отдела 26.8 («Маршруты города» и «Искусство путешествовать») — перенеси обе на нижний стеллаж «Отдел 26.8 · Географические науки».',
+        body: '1) Выдай читателю «Язык формы» (85.15 / М64) на стойку выдачи справа. 2) На верхнем стеллаже отдела 85.15 стоят 2 книги из отдела 26.8 («Маршруты города» и «Искусство путешествовать») — перенеси обе на нижний стеллаж «Отдел 26.8 · Географические науки».',
       },
       {
         title: 'Подсказка · Шаг 3',
@@ -415,7 +419,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
       },
       {
         title: 'Подсказка · Шаг 4',
-        body: '4 издания не подходят по теме больших глубин: «Мир коралловых рифов», «Необычные обитатели океана», «Загадки затонувших кораблей» и «Подводные путешествия». Остальные 6 перетащи в 3 раздела выставки.',
+        body: 'Ориентируйся на аннотации во всплывающем окне: для выставки нужны книги о глубоководных желобах, батискафах и обитателях глубин. Издания о коралловых рифах, курортах и дайвинге для этой темы не подходят.',
       },
     ];
     onUseHint(taskIdx, hints[taskIdx].title, hints[taskIdx].body);
@@ -626,10 +630,10 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
             <>
               <MissionBanner
                 image={MEDIA.sceneLibraryDesk}
-                imageAlt="Читатель у кафедры выдачи библиотеки"
+                imageAlt="Читатель в библиотеке у стойки выдачи книг"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 1 из 4"
                 title="Запрос читателя: найди книгу в электронном каталоге фонда"
-                goal="На кафедру обслуживания библиотеки пришла читательница и передала заполненный листок читательского требования. Внимательно изучи сведения в листке требования слева, найди подходящее издание в электронном каталоге АБИС «OPAC-Global» по автору, году или ключевым словам и выдай найденную книгу читателю."
+                goal="В библиотеку пришла читательница и передала заполненный листок читательского требования. Внимательно изучи сведения в листке требования слева, найди подходящее издание в электронном каталоге АБИС «OPAC-Global» по автору, году или ключевым словам и выдай найденную книгу читателю."
                 steps={[
                   {
                     text: 'Изучи заполненный листок читательского требования слева',
@@ -671,7 +675,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                     <div className="pb-2.5 border-b-2 border-stone-300 flex items-baseline justify-between gap-2">
                       <div className="space-y-0.5">
                         <div className="text-[10px] font-black tracking-widest uppercase text-[#135c75]">
-                          Библиотека БГИИК · Кафедра обслуживания
+                          Библиотека БГИИК · Читальный зал и абонемент
                         </div>
                         <h3 className="text-xs font-black tracking-wider uppercase text-stone-800 flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-[#135c75]" />
@@ -713,7 +717,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
 
                     <div className="pt-1 flex items-center justify-between text-[11px] text-stone-500 font-mono-tabular border-t border-stone-200">
                       <span>Статус: Принято к выдаче</span>
-                      <span>Абонемент БИД</span>
+                      <span>Абонемент библиотеки</span>
                     </div>
                   </div>
                 </div>
@@ -896,10 +900,10 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 imageAlt="Библиотекарь расставляет книги по отраслевым отделам фонда"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 2 из 4"
                 title="Расстановка фонда: выдай заказ читателю и наведи порядок на полках ББК"
-                goal="Читательница ожидает на кафедре найденное тобой издание Марины Мироновой «Язык формы». Передай книгу на кафедру выдачи читателю, а затем наведи порядок в открытом фонде: две книги по географии ошибочно попали на полку искусства — переставь их в отраслевой отдел ББК 26.8 («Географические науки»)."
+                goal="Читательница ждёт в библиотеке найденное тобой издание Марины Мироновой «Язык формы». Выдай ей книгу на стойку выдачи, а затем наведи порядок в открытом фонде: две книги по географии ошибочно попали на полку искусства — переставь их в отраслевой отдел ББК 26.8 («Географические науки»)."
                 steps={[
                   {
-                    text: 'Передай найденную книгу Марины Мироновой «Язык формы» на кафедру выдачи',
+                    text: 'Выдай читательнице книгу Марины Мироновой «Язык формы»',
                     done: foundTargetBook,
                   },
                   {
@@ -911,7 +915,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                     done: movedMisplacedIds.length >= totalMisplacedCount,
                   },
                 ]}
-                resultPreview="Книга «Язык формы» выдана читателю, а все издания расставлены строго по отраслевым отделам ББК."
+                resultPreview="Книга «Язык формы» выдана читательнице, а все издания расставлены строго по отраслевым отделам ББК."
                 accentColor="#135c75"
                 proTip={{
                   term: 'Индекс ББК и расстановка фонда',
@@ -948,7 +952,7 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                       onClick={() => handleDropToReader(selectedShelfBookId)}
                       className="min-h-[38px] px-4 rounded-xl bg-[#157a4f] text-white text-xs font-extrabold"
                     >
-                      На кафедру выдачи
+                      Выдать читателю
                     </button>
                     <button
                       type="button"
@@ -1155,17 +1159,17 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 >
                   <img
                     src={MEDIA.sceneLibraryDesk}
-                    alt="Кафедра выдачи читателю"
+                    alt="Стойка выдачи читателям"
                     referrerPolicy="no-referrer"
                     className="w-full aspect-[4/3] object-cover rounded-2xl shadow-sm"
                   />
                   <div className="space-y-1.5">
                     <div className="text-xs font-extrabold uppercase tracking-wider text-[#135c75]">
-                      Кафедра выдачи читателю
+                      Стойка выдачи читателям
                     </div>
                     <h3 className="font-display font-extrabold text-base text-[#13294b]">
                       {foundTargetBook
-                        ? '✓ Издание «Язык формы» выдано!'
+                        ? '✓ Издание «Язык формы» выдано читательнице!'
                         : 'Выдай заказанную книгу'}
                     </h3>
                     <p className="text-xs text-[#13294b]/72 leading-relaxed">

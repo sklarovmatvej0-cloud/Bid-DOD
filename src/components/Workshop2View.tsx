@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Check,
   CheckCircle2,
   Eye,
@@ -364,6 +365,10 @@ export const Workshop2View: React.FC<Workshop2ViewProps> = ({
         setProofPageIdx(nextUnfixedIdx);
         setProofFeedback(null);
       }, 750);
+    } else {
+      setTimeout(() => {
+        handleFinishTask3();
+      }, 850);
     }
   };
 
@@ -572,7 +577,7 @@ export const Workshop2View: React.FC<Workshop2ViewProps> = ({
                 onClick={onNextWorkshop}
                 className="min-h-[42px] px-5 rounded-xl bg-white text-[#c41e2e] hover:bg-rose-50 font-display font-bold text-sm inline-flex items-center gap-2 shadow"
               >
-                <span>К треку 3: Креативный менеджмент</span>
+                <span>Дальше: Трек 03 · Креативный менеджмент и медиа</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -631,6 +636,82 @@ export const Workshop2View: React.FC<Workshop2ViewProps> = ({
 
             <div key={readerPage} className="animate-card-in">
               {pages[readerPage].content}
+            </div>
+
+            {/* Flipper Controls Under Page Preview */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-200">
+              <button
+                type="button"
+                disabled={readerPage === 0}
+                onClick={() => {
+                  soundEngine.playPaperSlide();
+                  setReaderPage((p) => Math.max(0, p - 1));
+                }}
+                className="min-h-[40px] px-4 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-40 text-xs sm:text-sm font-bold text-[#13294b] inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Предыдущая полоса</span>
+              </button>
+
+              <div className="text-xs sm:text-sm font-bold text-[#13294b] font-mono-tabular">
+                Полоса {readerPage + 1} из {pages.length}: <span className="text-[#c41e2e]">{pages[readerPage].label}</span>
+              </div>
+
+              {readerPage < pages.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playPaperSlide();
+                    setReaderPage((p) => Math.min(pages.length - 1, p + 1));
+                  }}
+                  className="min-h-[40px] px-5 rounded-xl bg-[#c41e2e] hover:bg-[#a21725] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition-transform active:scale-95"
+                >
+                  <span>Следующая полоса</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onNextWorkshop}
+                  className="min-h-[40px] px-5 rounded-xl bg-[#135c75] hover:bg-[#0f485c] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition-transform active:scale-95"
+                >
+                  <span>Дальше к Треку 03</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Dedicated Next Track Action Card at bottom of Showcase */}
+          <div className="rounded-2xl bg-white border border-stone-200 p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="space-y-1 text-center sm:text-left">
+              <div className="text-xs font-bold text-[#c41e2e] uppercase tracking-wider">
+                Трек 02 пройден полностью!
+              </div>
+              <div className="font-display font-extrabold text-lg text-[#13294b]">
+                Журнал «Культура» готов к печати и распространению
+              </div>
+              <p className="text-xs sm:text-sm text-stone-600">
+                Переходи к следующему направлению: организация социокультурного фестиваля и медиакоммуникации.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onSelectTask(0)}
+                className="min-h-[44px] px-4 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-700 font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>К заданиям редакции</span>
+              </button>
+              <button
+                type="button"
+                onClick={onNextWorkshop}
+                className="min-h-[44px] px-6 rounded-xl bg-[#c41e2e] hover:bg-[#a21725] text-white font-display font-bold text-sm inline-flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                <span>Перейти к Треку 03: Креативный менеджмент и медиа</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
 
@@ -709,12 +790,19 @@ export const Workshop2View: React.FC<Workshop2ViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenShowcase}
-                className="min-h-[34px] px-3 rounded-lg text-xs font-bold bg-[#13294b] text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="min-h-[34px] px-3.5 rounded-lg text-xs font-bold bg-[#c41e2e] hover:bg-[#a21725] text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm cursor-pointer transition-transform active:scale-95"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Готовый журнал</span>
+                <span>Полистать готовый журнал</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={onNextWorkshop}
+              className="min-h-[34px] px-3 rounded-lg text-xs font-bold bg-[#135c75] hover:bg-[#0f485c] text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs cursor-pointer ml-auto"
+            >
+              <span>Трек 03: Медиа →</span>
+            </button>
           </div>
           <span
             className={`text-xs font-mono-tabular hidden sm:inline ${
@@ -1545,9 +1633,30 @@ export const Workshop2View: React.FC<Workshop2ViewProps> = ({
                     </div>
 
                     {isCurrentProofFixed ? (
-                      <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-4 py-3.5 text-sm font-bold text-emerald-200 flex items-center gap-2">
-                        <CheckCircle2 className="w-5 h-5 shrink-0" />
-                        <span>Страница «{activeProofPage.tab}» проверена и исправлена!</span>
+                      <div className="space-y-3">
+                        <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-4 py-3 text-sm font-bold text-emerald-200 flex items-center gap-2">
+                          <CheckCircle2 className="w-5 h-5 shrink-0" />
+                          <span>Страница «{activeProofPage.tab}» проверена и исправлена!</span>
+                        </div>
+                        {fixedProofCount === 4 && (
+                          <div className="rounded-xl bg-emerald-500/20 border-2 border-emerald-400 p-4 space-y-2.5 animate-card-in">
+                            <div className="font-display font-bold text-sm text-emerald-200 flex items-center gap-2">
+                              <Sparkles className="w-4 h-4 text-emerald-300" />
+                              <span>Все 4 страницы макета исправлены!</span>
+                            </div>
+                            <p className="text-xs text-emerald-100/90 leading-relaxed">
+                              Знак 12+, нумерация, имя фотографа и подпись к снимку выверены. Номер готов к печати!
+                            </p>
+                            <button
+                              type="button"
+                              onClick={handleFinishTask3}
+                              className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#091528] font-display font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95 cursor-pointer"
+                            >
+                              <Printer className="w-4 h-4" />
+                              <span>Подписать в печать и полистать журнал →</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div className="space-y-2.5">
@@ -1580,6 +1689,70 @@ export const Workshop2View: React.FC<Workshop2ViewProps> = ({
               </div>
             </>
           )}
+        </div>
+      </div>
+
+      {/* Persistent Bottom Navigation Strip */}
+      <div
+        className={`shrink-0 border-t px-4 sm:px-6 py-3 transition-colors ${
+          isDarkStage
+            ? 'bg-[#161e2e] border-white/10 text-white'
+            : 'bg-white border-stone-200/90 text-[#13294b]'
+        }`}
+      >
+        <div className="max-w-[1180px] mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onSelectTask(Math.max(0, taskIdx - 1))}
+              disabled={taskIdx === 0}
+              className={`min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer ${
+                isDarkStage
+                  ? 'bg-white/10 hover:bg-white/15 text-white'
+                  : 'bg-stone-100 hover:bg-stone-200 text-[#13294b]'
+              }`}
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Предыдущий шаг</span>
+            </button>
+
+            {allDone && (
+              <button
+                type="button"
+                onClick={onOpenShowcase}
+                className="min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#c41e2e] hover:bg-[#a21725] text-white inline-flex items-center gap-2 shadow-sm transition-transform active:scale-95 cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Полистать готовый журнал</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {taskIdx < 3 && (
+              <button
+                type="button"
+                onClick={() => onSelectTask(taskIdx + 1)}
+                className={`min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  isDarkStage
+                    ? 'bg-white/10 hover:bg-white/15 text-white'
+                    : 'bg-stone-100 hover:bg-stone-200 text-[#13294b]'
+                }`}
+              >
+                <span>Следующий шаг</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onNextWorkshop}
+              className="min-h-[40px] px-5 rounded-xl font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#135c75] hover:bg-[#0f485c] text-white shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <span>Дальше: Трек 03 · Креативный менеджмент и медиа</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

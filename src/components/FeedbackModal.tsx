@@ -10,6 +10,8 @@ interface FeedbackModalProps {
   onAction: () => void;
   onBackToWorld?: () => void;
   backToWorldLabel?: string;
+  onNextTrack?: () => void;
+  nextTrackLabel?: string;
 }
 
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({
@@ -18,6 +20,8 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   onAction,
   onBackToWorld,
   backToWorldLabel = 'На главную',
+  onNextTrack,
+  nextTrackLabel = 'К следующему треку →',
 }) => {
   const isSuccess = Boolean(feedback?.success);
   const isHint = Boolean(feedback && !feedback.success && feedback.title.toLowerCase().includes('подсказк'));
@@ -188,6 +192,16 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                   >
                     Остаться здесь
                   </button>
+                  {onNextTrack && (
+                    <button
+                      type="button"
+                      onClick={onNextTrack}
+                      className="min-h-[42px] px-4 rounded-xl bg-[#135c75] hover:bg-[#0f485c] text-sm font-extrabold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shadow-sm cursor-pointer"
+                    >
+                      <span>{nextTrackLabel}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={onAction}

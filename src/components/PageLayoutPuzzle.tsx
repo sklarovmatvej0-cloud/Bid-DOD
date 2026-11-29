@@ -78,7 +78,7 @@ const LAYOUT_BLOCKS: LayoutBlockDef[] = [
   {
     id: 'fact',
     title: 'Факт-врезка «5 вузов»',
-    subtitle: 'Компактная цифра для внимания',
+    subtitle: 'Краткая справка о правилах поступления',
     defaultW: 1,
     defaultH: 1,
     rotatable: false,
@@ -188,7 +188,7 @@ export const PageLayoutPuzzle: React.FC<PageLayoutPuzzleProps> = ({
           w,
           h,
           valid: false,
-          reason: '«Заголовок статьи» всегда ставится в самый верхний ряд страницы (ряд 1).',
+          reason: 'В этом макете заголовок нужно разместить в верхнем ряду.',
         };
       }
 
@@ -266,7 +266,7 @@ export const PageLayoutPuzzle: React.FC<PageLayoutPuzzleProps> = ({
     if (!nextUnplaced) {
       setNotice({
         ok: true,
-        text: 'Вся полоса 4 × 5 собрана без единого пробела! Нажми «Утвердить вёрстку полосы».',
+        text: 'Все шесть блоков размещены. Можно утверждать вёрстку полосы!',
       });
     } else {
       setNotice(null);
@@ -314,7 +314,7 @@ export const PageLayoutPuzzle: React.FC<PageLayoutPuzzleProps> = ({
               Тема номера · стр. 8
             </div>
             <div className="font-display font-extrabold text-xs sm:text-sm leading-tight mt-0.5 text-balance">
-              Кем я стану, когда вырасту: гид по выбору профессии без паники
+              Куда поступать? Гид по выбору профессии
             </div>
           </div>
         );

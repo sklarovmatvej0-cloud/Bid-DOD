@@ -182,15 +182,15 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               />
             </div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#7dd3fc]/30 text-[11px] font-bold uppercase tracking-widest text-[#7dd3fc]">
-              Личный профиль абитуриента · БГИИК · Кафедра БИД
+              Твои результаты в „Инфополисе БИД“ · БГИИК · Кафедра БИД
             </div>
             <h1 className="font-display font-extrabold text-2xl sm:text-3xl leading-tight">
               {rankTitle}
             </h1>
             <p className="text-sm text-white/85 leading-relaxed">
               {completedTasks === 0
-                ? 'Пройди хотя бы несколько заданий в проф-треках, чтобы собрать библики и увидеть, какая профессия кафедры БИД тебе ближе всего.'
-                : `Ты выполнил ${completedTasks} из 12 практических заданий и заработал ${totalBibliks} из 36 библиков. Ниже — подробный разбор твоих сильных сторон и рекомендации направлений.`}
+                ? 'Пройди несколько заданий, заработай библики и посмотри свои результаты по трём профессиональным трекам.'
+                : `Ты выполнил ${completedTasks} из 12 практических заданий и заработал ${totalBibliks} из 36 библиков. Ниже ты увидишь свои результаты по каждому профессиональному треку.`}
             </p>
 
             <div className="inline-flex items-center gap-4 bg-white/10 rounded-2xl px-5 py-3.5 border border-[#7dd3fc]/35 mt-2">
@@ -350,7 +350,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                   <span>
                     {unlockedTier
                       ? 'Покажи этот экран преподавателю или волонтёру кафедры БИД, чтобы обменять библики на приз!'
-                      : 'Выполни несколько заданий в мастерских и набери от 10 библиков, чтобы получить первый приз на стенде кафедры!'}
+                      : 'Выполни несколько заданий и набери от 10 библиков, чтобы получить первый приз на стенде кафедры!'}
                   </span>
                 </div>
                 {nextTier && (

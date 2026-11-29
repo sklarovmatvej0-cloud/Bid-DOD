@@ -111,16 +111,13 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               </div>
 
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-                Попробуй себя в мире профессий «Инфополис БИД» на реальных рабочих задачах: управляй
-                информационными ресурсами и электронным каталогом, редактируй и верстай новый выпуск
-                журнала, запускай культурный проект и продвигай его в цифровой среде.
+                Попробуй себя в „Инфополисе БИД“ на реальных рабочих задачах: находи книги в электронном каталоге, готовь молодёжный журнал к выпуску и организуй „Библионочь“. Выполняй задания, зарабатывай библики и собирай своё цифровое портфолио!
               </p>
 
               {/* Prominent Call-to-Action Block + Primary 3D Tour Button */}
               <div className="rounded-2xl bg-white/10 border border-[#7dd3fc]/35 p-4 sm:p-5 space-y-3.5">
                 <div className="font-display font-extrabold text-sm sm:text-base text-white leading-snug">
-                  Твоим идеям пора получить профессию — исследуй 3D-залы «Инфополиса БИД» или выбери
-                  проф-трек ниже!
+                  Выбери проф-трек или исследуй 3D-залы „Инфополиса БИД“!
                 </div>
                 {onSwitchTo3D && (
                   <div className="flex flex-wrap items-center gap-3">
@@ -257,12 +254,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <Sparkles className="w-5 h-5" />
               </div>
               <h2 className="font-display font-extrabold text-base text-[#13294b]">
-                3. Узнай, какая роль тебе ближе
+                3. Забирай призы
               </h2>
             </div>
             <p className="text-sm text-[#13294b]/75 leading-relaxed">
-              После прохождения игра покажет диаграмму твоих результатов и подскажет, какое
-              направление или профиль на кафедре БИД подходит именно тебе.
+              Попробуй себя в разных профессиональных ролях, выполняй задания и зарабатывай библики, которые можно обменять на призы!
             </p>
           </div>
         </section>
@@ -481,7 +477,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       {prog.id === 'spo-bid' || prog.id === 'bak-bid-base'
                         ? 'Библиотечно-информационная деятельность'
                         : prog.id === 'bak-bid'
-                          ? 'Креативный менеджмент в БИД'
+                          ? 'Креативный менеджмент в библиотечно-информационной деятельности'
                           : prog.id === 'bak-pub'
                             ? 'Издательское дело'
                             : prog.id === 'mag-bid'

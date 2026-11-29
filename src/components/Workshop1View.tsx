@@ -759,22 +759,22 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 image={MEDIA.sceneLibraryDesk}
                 imageAlt="Читатель у кафедры выдачи библиотеки"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 1 из 4"
-                title="Выполни запрос читателя в электронном каталоге"
-                goal="Абитуриентка обратилась к библиотекарю: «Готовлюсь к поступлению на дизайн и медиа — помогите найти книгу Марины Мироновой 2023 года. Точное название не помню, но в ней подробно разбираются работа со шрифтом и композиция плакатов». Найди нужное издание среди 12 книг фонда."
+                title="Найди нужную книгу в электронном каталоге фонда"
+                goal="Изучи параметры в читательском листке слева, настрой фильтры каталога и выдай читателю найденную книгу."
                 steps={[
                   {
-                    text: 'Определи по запросу нужную тематику, год или автора в фильтрах',
+                    text: 'Изучи автора, год и тему в листке слева',
                     done:
                       themeChip !== 'Все' ||
                       yearChip !== 'Все' ||
                       searchQuery.trim().length > 0,
                   },
                   {
-                    text: 'Открой карточки подходящих книг и сравни их аннотации',
+                    text: 'Примени фильтры или поиск по каталогу фонда',
                     done: Boolean(openedBook) || progress[0].completed,
                   },
                   {
-                    text: 'Выдай читателю подходящее издание',
+                    text: 'Открой книгу Марины Мироновой и нажми «Выдать читателю»',
                     done: progress[0].completed,
                   },
                 ]}
@@ -790,44 +790,53 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 {/* LEFT 4 COLS: ARCHIVAL PAPER READER REQUEST SLIP + OPAC FILTERS */}
                 <div className="lg:col-span-4 space-y-4">
-                  {/* Tactile Paper Request Slip with Paperclip */}
-                  <div className="relative rounded-xl bg-[#fbf8f1] border border-stone-300/90 shadow-sm p-4 sm:p-5 text-stone-900">
+                  {/* Tactile Paper Request Slip with High Contrast Tags */}
+                  <div className="relative rounded-2xl bg-amber-50/70 border-2 border-amber-300/90 shadow-md p-4 sm:p-5 text-stone-900">
                     <div
                       aria-hidden="true"
-                      className="absolute -top-2.5 right-5 w-8 h-8 rounded-full bg-stone-100 border border-stone-300 flex items-center justify-center text-stone-500 shadow-xs"
+                      className="absolute -top-3 right-5 w-8 h-8 rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-amber-800 shadow-xs"
                     >
                       <Paperclip className="w-4 h-4 -rotate-45" />
                     </div>
 
-                    <div className="pb-2.5 border-b border-stone-300/80 flex items-baseline justify-between gap-2">
-                      <span className="text-[11px] font-bold tracking-wider uppercase text-stone-500">
+                    <div className="pb-2.5 border-b-2 border-amber-200 flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-black tracking-wider uppercase text-amber-900 flex items-center gap-1.5">
+                        <FileText className="w-3.5 h-3.5" />
                         Листок читательского требования
                       </span>
-                      <span className="font-mono-tabular text-[11px] text-stone-500">
+                      <span className="font-mono-tabular text-xs font-bold px-2 py-0.5 rounded bg-amber-200/80 text-amber-950">
                         № 14-БИД
                       </span>
                     </div>
 
-                    <blockquote className="mt-3 font-serif italic text-[14px] leading-relaxed text-stone-800">
+                    <blockquote className="mt-3 font-serif italic text-sm leading-relaxed text-stone-900 bg-white/70 p-3 rounded-xl border border-amber-200/80">
                       «Готовлюсь к поступлению на дизайн и медиа — помогите найти книгу Марины Мироновой 2023 года. Точное название не помню, но в ней подробно разбираются работа со шрифтом и композиция плакатов».
                     </blockquote>
 
-                    <dl className="mt-3.5 pt-3 border-t border-dashed border-stone-300 space-y-1.5 text-xs">
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-stone-500">Автор:</dt>
-                        <dd className="font-semibold text-stone-900">Марина Миронова</dd>
+                    {/* Prominent Search Clue Badges */}
+                    <div className="mt-3.5 pt-3 border-t-2 border-dashed border-amber-300/80 space-y-2 text-xs">
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-950">
+                        Ориентиры для поиска в каталоге:
                       </div>
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-stone-500">Год выхода:</dt>
-                        <dd className="font-mono-tabular font-semibold text-stone-900">2023</dd>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-stone-600 font-bold">Автор:</span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-100 border border-sky-300 text-sky-950 font-black shadow-xs">
+                          Марина Миронова
+                        </span>
                       </div>
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-stone-500">Ориентир:</dt>
-                        <dd className="font-semibold text-stone-900 text-right">
-                          шрифты и композиция плакатов
-                        </dd>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-stone-600 font-bold">Год выхода:</span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/90 border border-amber-400 text-amber-950 font-black font-mono-tabular shadow-xs">
+                          2023
+                        </span>
                       </div>
-                    </dl>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-stone-600 font-bold">Тематика:</span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-950 font-black shadow-xs text-right">
+                          Дизайн · шрифты и плакаты
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Clean OPAC Search & Filter Panel */}
@@ -1103,8 +1112,8 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 image={MEDIA.w1StepShelves}
                 imageAlt="Библиотекарь расставляет книги по отраслевым отделам фонда"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 2 из 4"
-                title="Выдай заказанную книгу и проверь систематическую расстановку фонда"
-                goal="В библиотеке книги стоят по систематическому принципу — по отраслевым индексам ББК. Выдай читателю книгу, найденную на шаге 1, и проверь верхний стеллаж: 2 издания нарушают порядок расстановки и относятся к другому отраслевому отделу — перенеси их на нужный стеллаж."
+                title="Выдай книгу читателю и наведи порядок на полках ББК"
+                goal="Книги в библиотеке стоят по отраслевым индексам ББК. Перенеси найденную книгу на кафедру выдачи, а 2 книги с чужими индексами перемести на правильные полки."
                 steps={[
                   {
                     text: 'Перенеси заказанную на шаге 1 книгу на кафедру выдачи справа',
@@ -1569,17 +1578,17 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 image={MEDIA.w1StepCatalog}
                 imageAlt="Сверка библиографической записи в электронном каталоге"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 3 из 4"
-                title="Сверь библиографическую запись с самой книгой"
-                goal="Перед публикацией в электронном каталоге библиотекарь проверяет описание издания по титульному листу. В каталожной карточке справа допущены 2 фактические ошибки — перетащи верные выписки с книги или кликни по ошибочным полям."
+                title="Сверь каталожную карточку с титульным листом книги"
+                goal="В карточке каталога справа допущены 2 ошибки (в годе выпуска и теме). Сверься с титульным листом слева и исправь неточности."
                 steps={[
-                  { text: 'Изучи выходные данные на титульном листе книги слева', done: true },
+                  { text: 'Изучи выходные данные на титульном листе слева', done: true },
                   {
-                    text: 'Найди первое расхождение в библиографической записи справа',
-                    done: fixedYear || fixedTopic,
+                    text: 'Исправь неверный год издания в карточке справа (2024 → 2023)',
+                    done: fixedYear,
                   },
                   {
-                    text: 'Найди и исправь второе расхождение',
-                    done: fixedYear && fixedTopic,
+                    text: 'Исправь предметную рубрику в карточке справа',
+                    done: fixedTopic,
                   },
                 ]}
                 resultPreview="Библиографическая запись полностью соответствует изданию и готова к публикации в каталоге."
@@ -1955,12 +1964,12 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                 image={MEDIA.w1StepExhibition}
                 imageAlt="Виртуальная выставка Тайны океанских глубин"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 4 из 4"
-                title="Отбери 6 изданий для виртуальной книжной выставки"
-                goal="В фонде 10 книг об океане, но выставка посвящена строго большим глубинам (4 книги о пляжах, рифах и дайвинге не подходят по теме). Читай аннотации на столе куратора слева и расставь 6 нужных книг в 3 витрины справа."
+                title="Отбери 6 книг для выставки «Тайны океанских глубин»"
+                goal="Тема выставки — строго глубоководные исследования (пляжи и дайвинг не подходят). Отбери 6 подходящих книг из 10 и распредели по 2 в каждую из 3 витрин."
                 steps={[
-                  { text: 'Открывай обложки слева и читай аннотации', done: true },
+                  { text: 'Изучи аннотации книг на столе куратора слева', done: true },
                   {
-                    text: 'Расставь по 2 книги в каждую из 3 витрин выставки',
+                    text: 'Распредели по 2 глубоководные книги в 3 витрины выставки',
                     done: totalPlacedOcean === 6,
                   },
                   {

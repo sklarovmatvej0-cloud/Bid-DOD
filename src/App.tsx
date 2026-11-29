@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FeedbackModal } from './components/FeedbackModal';
 import { HubScreen } from './components/HubScreen';
-import { KnigogradExplorer3D, PlayerWorldPos } from './components/KnigogradExplorer3D';
+import { KnigogradExplorer3D } from './components/KnigogradExplorer3D';
 import { ResultsView } from './components/ResultsView';
 import { TopBar } from './components/TopBar';
 import { Workshop1View } from './components/Workshop1View';
@@ -23,13 +23,13 @@ import {
 import { soundEngine } from './game/sound';
 
 const TASK_SUCCESS_STICKERS: Record<WorkshopId, string[]> = {
-  1: [STICKERS.searchPro, STICKERS.systematize, STICKERS.gost, STICKERS.inResource],
-  2: [STICKERS.sourceCheck, STICKERS.editing, STICKERS.noFormat, STICKERS.gost],
-  3: [STICKERS.ideas, STICKERS.heroBid, STICKERS.content, STICKERS.vibe],
+  1: [STICKERS.sourceCheck, STICKERS.systematize, STICKERS.gost, STICKERS.inResource],
+  2: [STICKERS.sourceCheck, STICKERS.noFormat, STICKERS.editing, STICKERS.gost],
+  3: [STICKERS.ideasFull, STICKERS.teamIdea, STICKERS.content, STICKERS.vibe],
 };
 
 const WORKSHOP_HINT_STICKERS: Record<WorkshopId, string> = {
-  1: STICKERS.database,
+  1: STICKERS.inResource,
   2: STICKERS.sourceCheck,
   3: STICKERS.ideas,
 };
@@ -44,7 +44,6 @@ export function App() {
   const [save, setSave] = useState<KnigogradSave>(() => loadKnigogradSave());
   const [route, setRoute] = useState<ScreenRoute>({ view: 'hub' });
   const [hubMode, setHubMode] = useState<'3d' | '2d'>('2d');
-  const [playerPos, setPlayerPos] = useState<PlayerWorldPos>({ x: 0, z: 5.1, rotY: Math.PI });
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [streakCount, setStreakCount] = useState(0);
@@ -283,8 +282,6 @@ export function App() {
             save={save}
             totalBibliks={totalBibliks}
             completedTasks={completedTasks}
-            initialPlayerPos={playerPos}
-            onSavePlayerPos={setPlayerPos}
             onNavigate={handleNavigate}
             onSwitchTo2D={() => {
               soundEngine.playSelectTick();
@@ -370,6 +367,7 @@ export function App() {
         onClose={() => setFeedback(null)}
         onAction={handleModalAction}
         onBackToWorld={() => handleNavigate({ view: 'hub' })}
+        backToWorldLabel={hubMode === '3d' ? 'В 3D-залы' : 'На главную'}
       />
 
       {achievementToast && (

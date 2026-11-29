@@ -360,6 +360,24 @@ export function App() {
         onAction={handleModalAction}
         onBackToWorld={() => handleNavigate({ view: 'hub' })}
         backToWorldLabel={hubMode === '3d' ? 'В 3D-залы' : 'На главную'}
+        onNextTrack={
+          (route.view === 'workshop' || route.view === 'showcase') && route.workshop === 1
+            ? () => {
+                setFeedback(null);
+                handleNavigate({ view: 'workshop', workshop: 2, task: 0 });
+              }
+            : (route.view === 'workshop' || route.view === 'showcase') && route.workshop === 2
+              ? () => {
+                  setFeedback(null);
+                  handleNavigate({ view: 'workshop', workshop: 3, task: 0 });
+                }
+              : undefined
+        }
+        nextTrackLabel={
+          (route.view === 'workshop' || route.view === 'showcase') && route.workshop === 1
+            ? 'К Треку 02: Редактор →'
+            : 'К Треку 03: Медиа →'
+        }
       />
 
       {achievementToast && (

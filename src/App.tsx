@@ -261,6 +261,13 @@ export function App() {
     setRoute({ view: 'hub' });
   }, []);
 
+  const handleGo3DHub = useCallback(() => {
+    soundEngine.playSelectTick();
+    setFeedback(null);
+    setHubMode('3d');
+    setRoute({ view: 'hub' });
+  }, []);
+
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col studio-canvas text-[#13294b]">
       <TopBar
@@ -272,6 +279,7 @@ export function App() {
         muted={muted}
         onNavigate={handleNavigate}
         onReturnToMainHub={handleReturnToMainHub}
+        onGo3DHub={handleGo3DHub}
         onToggleMute={handleToggleMute}
         onResetProgress={handleResetProgress}
       />
@@ -312,6 +320,7 @@ export function App() {
             onSelectTask={(idx) => handleNavigate({ view: 'workshop', workshop: 1, task: idx })}
             onOpenShowcase={() => handleNavigate({ view: 'showcase', workshop: 1 })}
             onNextWorkshop={() => handleNavigate({ view: 'workshop', workshop: 2, task: 0 })}
+            onOpen3D={handleGo3DHub}
             onRecordMistake={(tIdx) => handleRecordMistake(1, tIdx)}
             onUseHint={(tIdx, title, body) => handleUseHint(1, tIdx, title, body)}
             onCompleteTask={(tIdx, fb, extra) => handleCompleteTask(1, tIdx, fb, extra)}
@@ -328,6 +337,7 @@ export function App() {
             onSelectTask={(idx) => handleNavigate({ view: 'workshop', workshop: 2, task: idx })}
             onOpenShowcase={() => handleNavigate({ view: 'showcase', workshop: 2 })}
             onNextWorkshop={() => handleNavigate({ view: 'workshop', workshop: 3, task: 0 })}
+            onOpen3D={handleGo3DHub}
             onRecordMistake={(tIdx) => handleRecordMistake(2, tIdx)}
             onUseHint={(tIdx, title, body) => handleUseHint(2, tIdx, title, body)}
             onCompleteTask={(tIdx, fb, extra) => handleCompleteTask(2, tIdx, fb, extra)}
@@ -344,6 +354,7 @@ export function App() {
             onSelectTask={(idx) => handleNavigate({ view: 'workshop', workshop: 3, task: idx })}
             onOpenShowcase={() => handleNavigate({ view: 'showcase', workshop: 3 })}
             onOpenResults={() => handleNavigate({ view: 'hub' })}
+            onOpen3D={handleGo3DHub}
             onRecordMistake={(tIdx) => handleRecordMistake(3, tIdx)}
             onUseHint={(tIdx, title, body) => handleUseHint(3, tIdx, title, body)}
             onCompleteTask={(tIdx, fb, extra) => handleCompleteTask(3, tIdx, fb, extra)}

@@ -51,4 +51,6 @@ export interface KnigogradSave {
   hiredStaff: Record<string, number>;
   releases: ReleasedProject[];
   publishedTrends: number;
+  resolvedEvents: string[];
+  bonusBibliks: number;
 }

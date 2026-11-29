@@ -394,6 +394,39 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Bottom Navigation Card */}
+          <div className="rounded-2xl bg-white/8 border border-white/15 p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="space-y-1 text-center sm:text-left">
+              <div className="text-xs font-bold text-sky-300 uppercase tracking-wider">
+                Все 3 проф-трека пройдены!
+              </div>
+              <div className="font-display font-extrabold text-lg text-white">
+                Фестиваль «Библионочь» успешно спроектирован
+              </div>
+              <p className="text-xs sm:text-sm text-white/80">
+                Ты освоил все 3 профиля кафедры БИД — от фондов и каталога до издательства и социокультурного продюсирования.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onSelectTask(0)}
+                className="min-h-[44px] px-4 rounded-xl bg-white/12 hover:bg-white/20 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>К заданиям фестиваля</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenResults}
+                className="min-h-[44px] px-6 rounded-xl bg-[#ffd66b] text-[#13294b] hover:bg-[#ffdf85] font-display font-bold text-sm inline-flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                <Award className="w-4 h-4" />
+                <span>Завершить игру и перейти на главную</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -463,12 +496,20 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
             <button
               type="button"
               onClick={onOpenShowcase}
-              className="min-h-[36px] px-3.5 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:bg-sky-200/80"
+              className="min-h-[36px] px-3.5 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:bg-sky-200/80 cursor-pointer shadow-xs transition-transform active:scale-95"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Готовая «Библионочь»</span>
             </button>
           )}
+          <button
+            type="button"
+            onClick={onOpenResults}
+            className="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-[#ffd66b] text-[#13294b] hover:bg-[#ffdf85] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs cursor-pointer ml-auto transition-transform active:scale-95"
+          >
+            <Award className="w-3.5 h-3.5" />
+            <span>Итоги игры →</span>
+          </button>
         </div>
 
         <div
@@ -1821,6 +1862,56 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
               </div>
             </>
           )}
+        </div>
+      </div>
+
+      {/* Persistent Bottom Navigation Strip */}
+      <div className="shrink-0 bg-[#0f1d32] border-t border-white/10 text-white px-4 sm:px-6 py-3">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onSelectTask(Math.max(0, taskIdx - 1))}
+              disabled={taskIdx === 0}
+              className="min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer bg-white/10 hover:bg-white/15 text-white"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Предыдущий шаг</span>
+            </button>
+
+            {allDone && (
+              <button
+                type="button"
+                onClick={onOpenShowcase}
+                className="min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#135c75] hover:bg-[#0f495d] text-white inline-flex items-center gap-2 shadow-sm transition-transform active:scale-95 cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-sky-300" />
+                <span>Посмотреть «Библионочь»</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {taskIdx < 3 && (
+              <button
+                type="button"
+                onClick={() => onSelectTask(taskIdx + 1)}
+                className="min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer bg-white/10 hover:bg-white/15 text-white"
+              >
+                <span>Следующий шаг</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onOpenResults}
+              className="min-h-[40px] px-5 rounded-xl font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#ffd66b] text-[#13294b] hover:bg-[#ffdf85] shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <Award className="w-4 h-4" />
+              <span>Завершить игру: На главную</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

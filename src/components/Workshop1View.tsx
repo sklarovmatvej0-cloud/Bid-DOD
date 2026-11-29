@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
+  BookOpen,
   Check,
   CheckCircle2,
   FileText,
@@ -514,23 +516,37 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
             ))}
           </div>
 
-          {/* Bottom Navigation Bar */}
-          <div className="rounded-2xl bg-white/10 border border-white/15 p-4 flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => onSelectTask(0)}
-              className="min-h-[44px] px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold whitespace-nowrap"
-            >
-              ← Вернуться к заданиям
-            </button>
-            <button
-              type="button"
-              onClick={onNextWorkshop}
-              className="min-h-[44px] px-5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 whitespace-nowrap shadow-sm"
-            >
-              Дальше: Редактор-издатель
-              <ArrowRight className="w-4 h-4" />
-            </button>
+          {/* Bottom Navigation Card */}
+          <div className="rounded-2xl bg-white/10 border border-white/15 p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="space-y-1 text-center sm:text-left">
+              <div className="text-xs font-bold text-[#7dd3fc] uppercase tracking-wider">
+                Трек 01 пройден полностью!
+              </div>
+              <div className="font-display font-extrabold text-lg text-white">
+                Виртуальная выставка собрана и готова к показу
+              </div>
+              <p className="text-xs sm:text-sm text-white/80">
+                Переходи ко второму треку — издательское дело, вёрстка и выпуск молодёжного журнала.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onSelectTask(0)}
+                className="min-h-[44px] px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>К заданиям фонда</span>
+              </button>
+              <button
+                type="button"
+                onClick={onNextWorkshop}
+                className="min-h-[44px] px-6 rounded-xl bg-[#c41e2e] hover:bg-[#a21725] text-white font-display font-bold text-sm inline-flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                <span>Перейти к Треку 02: Редактор-издатель</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -607,12 +623,19 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
             <button
               type="button"
               onClick={onOpenShowcase}
-              className="min-h-[36px] px-3.5 rounded-xl bg-[#e0f2fe] text-[#0369a1] text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[36px] px-3.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shadow-sm cursor-pointer transition-transform active:scale-95"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              Готовая выставка
+              <span>Посмотреть выставку</span>
             </button>
           )}
+          <button
+            type="button"
+            onClick={onNextWorkshop}
+            className="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-[#c41e2e] hover:bg-[#a21725] text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs cursor-pointer ml-auto transition-transform active:scale-95"
+          >
+            <span>Трек 02: Редактор →</span>
+          </button>
         </div>
       </div>
 
@@ -1691,6 +1714,55 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
         </div>
       </div>
 
+      {/* Persistent Bottom Navigation Strip */}
+      <div className="shrink-0 bg-white border-t border-stone-200/90 text-[#13294b] px-4 sm:px-6 py-3">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onSelectTask(Math.max(0, taskIdx - 1))}
+              disabled={taskIdx === 0}
+              className="min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer bg-stone-100 hover:bg-stone-200 text-[#13294b]"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Предыдущий шаг</span>
+            </button>
+
+            {allDone && (
+              <button
+                type="button"
+                onClick={onOpenShowcase}
+                className="min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#0284c7] hover:bg-[#0369a1] text-white inline-flex items-center gap-2 shadow-sm transition-transform active:scale-95 cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Посмотреть готовую выставку</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {taskIdx < 3 && (
+              <button
+                type="button"
+                onClick={() => onSelectTask(taskIdx + 1)}
+                className="min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer bg-stone-100 hover:bg-stone-200 text-[#13294b]"
+              >
+                <span>Следующий шаг</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onNextWorkshop}
+              className="min-h-[40px] px-5 rounded-xl font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#c41e2e] hover:bg-[#a21725] text-white shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <span>Дальше: Трек 02 · Редактор-издатель</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Pop-up Annotation & Vitrine Selection Modal for Ocean Exhibition */}
       {selectedOceanModal && (

@@ -293,24 +293,36 @@ export function createScreenCanvasTexture(
     ctx.fillStyle = '#c41e2e';
     ctx.fillRect(0, 0, 512, 46);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 20px Manrope, sans-serif';
-    ctx.fillText('ВЁРСТКА ПОЛОСЫ · ЖУРНАЛ «КУЛЬТУРА»', 20, 30);
-    // Two columns spread
+    ctx.font = '800 19px Manrope, sans-serif';
+    ctx.fillText('МОДУЛЬНАЯ СЕТКА 4 × 5 · ЖУРНАЛ «КУЛЬТУРА»', 18, 30);
+    // Modular grid blocks
     ctx.fillStyle = '#13294b';
-    ctx.font = '800 22px Manrope, sans-serif';
-    ctx.fillText('От эскиза до плаката', 28, 86);
-    ctx.fillStyle = '#475569';
-    for (let i = 0; i < 8; i++) {
-      ctx.fillRect(28, 108 + i * 24, i === 7 ? 150 : 210, 11);
-    }
+    ctx.fillRect(24, 62, 464, 44);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 19px Manrope, sans-serif';
+    ctx.fillText('Кем я стану, когда вырасту: гид без паники', 36, 90);
+    // Photo block (2x2)
     ctx.fillStyle = '#c41e2e';
-    ctx.fillRect(264, 68, 220, 182);
+    ctx.fillRect(24, 118, 224, 128);
     ctx.fillStyle = '#ffd66b';
     ctx.beginPath();
-    ctx.arc(374, 158, 52, 0, Math.PI * 2);
+    ctx.arc(136, 182, 40, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#13294b';
-    ctx.fillRect(264, 266, 190, 12);
+    // Main text block (2x3)
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(262, 118, 226, 198);
+    ctx.fillStyle = '#475569';
+    for (let i = 0; i < 8; i++) {
+      ctx.fillRect(278, 134 + i * 21, i === 7 ? 130 : 192, 9);
+    }
+    // Quote & fact blocks
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(24, 258, 150, 58);
+    ctx.fillStyle = '#135c75';
+    ctx.fillRect(184, 258, 64, 58);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 22px Unbounded, sans-serif';
+    ctx.fillText('5', 207, 294);
   } else if (variant === 'smm') {
     ctx.fillStyle = '#13294b';
     ctx.fillRect(0, 0, 512, 340);
@@ -324,7 +336,7 @@ export function createScreenCanvasTexture(
     ctx.fillRect(46, 152, 160, 10);
     ctx.fillStyle = '#13294b';
     ctx.font = '700 18px Manrope, sans-serif';
-    ctx.fillText('Квиз · Книги · Арт', 46, 195);
+    ctx.fillText('Квиз · Профессии', 46, 195);
     ctx.fillText('450+ регистраций', 46, 232);
     // Right metrics
     ctx.fillStyle = '#ffffff';
@@ -373,7 +385,7 @@ export function createScreenCanvasTexture(
     ctx.fillText('№ 01 · ИЗДАТЕЛЬСКИЙ ВЫПУСК · 12+', 28, 134);
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 24px Manrope, sans-serif';
-    const title = dynamicText || 'От эскиза до плаката';
+    const title = dynamicText || 'Кем я стану, когда вырасту';
     ctx.fillText(title.slice(0, 32), 28, 196);
     if (title.length > 32) {
       ctx.fillText(title.slice(32, 64), 28, 228);
@@ -410,3 +422,227 @@ export function createScreenCanvasTexture(
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return tex;
 }
+
+/**
+ * Architectural marble & brass compass inlay floor for the Central Atrium.
+ */
+export function createAtriumTileTexture(renderer: THREE.WebGLRenderer): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  // Warm cream terrazzo base
+  ctx.fillStyle = '#e7dfd1';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle tile grid
+  const step = 64;
+  for (let y = 0; y < 512; y += step) {
+    for (let x = 0; x < 512; x += step) {
+      const alt = ((x / step) + (y / step)) % 2 === 0;
+      ctx.fillStyle = alt ? '#eae3d6' : '#ded5c5';
+      ctx.fillRect(x + 2, y + 2, step - 4, step - 4);
+    }
+  }
+
+  // Decorative navy + brass geometric border inlays
+  ctx.strokeStyle = '#1b355c';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(20, 20, 472, 472);
+  ctx.strokeStyle = '#d4a345';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(34, 34, 444, 444);
+
+  // Center compass rose ring
+  ctx.strokeStyle = '#d4a345';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(256, 256, 152, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(27, 53, 92, 0.35)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(256, 256, 134, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
+/**
+ * Woven geometric architectural carpet rug texture.
+ */
+export function createRugTexture(
+  renderer: THREE.WebGLRenderer,
+  baseHex: string,
+  borderHex: string,
+  accentHex: string
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 384;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 512, 384);
+
+  // Subtle fabric weave grain
+  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+  for (let y = 0; y < 384; y += 6) {
+    ctx.fillRect(0, y, 512, 2);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.04)';
+  for (let x = 0; x < 512; x += 6) {
+    ctx.fillRect(x, 0, 2, 384);
+  }
+
+  // Outer woven border
+  ctx.strokeStyle = borderHex;
+  ctx.lineWidth = 18;
+  ctx.strokeRect(20, 20, 472, 344);
+
+  // Inner geometric diamond motif
+  ctx.strokeStyle = accentHex;
+  ctx.lineWidth = 5;
+  ctx.strokeRect(42, 42, 428, 300);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 4; i++) {
+    const cx = 112 + i * 96;
+    ctx.beginPath();
+    ctx.moveTo(cx, 132);
+    ctx.lineTo(cx + 42, 192);
+    ctx.lineTo(cx, 252);
+    ctx.lineTo(cx - 42, 192);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
+/**
+ * Subtle dark atmospheric loft brick texture for Hall 3 («Библионочь»).
+ */
+export function createBrickWallTexture(
+  renderer: THREE.WebGLRenderer,
+  baseHex: string,
+  altHex: string,
+  mortarHex: string
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = mortarHex;
+  ctx.fillRect(0, 0, 512, 512);
+
+  const rows = 16;
+  const cols = 8;
+  const bh = 512 / rows;
+  const bw = 512 / cols;
+
+  for (let r = 0; r < rows; r++) {
+    const offset = (r % 2) * (bw * 0.5);
+    for (let c = -1; c <= cols; c++) {
+      const x = c * bw + offset;
+      const y = r * bh;
+      ctx.fillStyle = (r * 3 + c) % 3 === 0 ? altHex : baseHex;
+      ctx.fillRect(x + 2, y + 2, bw - 4, bh - 4);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3.5, 1.8);
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
+/**
+ * Stylized friendly character face texture (expressive eyes with catchlights, brows, smile & blush).
+ */
+export function createCharacterFaceTexture(options: {
+  skinHex: string;
+  eyeHex?: string;
+  browHex?: string;
+  blushHex?: string;
+  smile?: 'happy' | 'gentle' | 'focused';
+}): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = options.skinHex;
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Soft rosy cheeks
+  ctx.fillStyle = options.blushHex ?? 'rgba(244, 114, 114, 0.34)';
+  ctx.beginPath();
+  ctx.ellipse(76, 146, 20, 12, 0, 0, Math.PI * 2);
+  ctx.ellipse(180, 146, 20, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Warm expressive eyebrows
+  ctx.strokeStyle = options.browHex ?? '#3b2416';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(92, 108, 22, Math.PI * 1.15, Math.PI * 1.82);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(164, 108, 22, Math.PI * 1.18, Math.PI * 1.85);
+  ctx.stroke();
+
+  // Stylized warm eyes with crisp specular catchlights
+  const eyeColor = options.eyeHex ?? '#1e293b';
+  [92, 164].forEach((ex) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(ex, 126, 14, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    ctx.ellipse(ex, 127, 10.5, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Specular sparkles
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(ex - 4, 121, 4.2, 0, Math.PI * 2);
+    ctx.arc(ex + 3.5, 132, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Friendly smile
+  ctx.strokeStyle = '#7c3a2d';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  if (options.smile === 'focused') {
+    ctx.arc(128, 152, 16, Math.PI * 0.18, Math.PI * 0.82);
+  } else if (options.smile === 'gentle') {
+    ctx.arc(128, 148, 20, Math.PI * 0.16, Math.PI * 0.84);
+  } else {
+    ctx.arc(128, 144, 24, Math.PI * 0.14, Math.PI * 0.86);
+  }
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+

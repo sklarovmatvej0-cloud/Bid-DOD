@@ -1,10 +1,15 @@
 import * as THREE from 'three';
 import { MEDIA, STICKERS } from '../game/assets';
+import { DIORAMA_EVENTS, DioramaEventId } from '../game/dioramaEvents';
 import { WORKSHOPS } from '../game/knigogradData';
 import { KnigogradSave, WorkshopId } from '../game/knigogradTypes';
 import {
+  createAtriumTileTexture,
+  createBrickWallTexture,
+  createCharacterFaceTexture,
   createContactShadowTexture,
   createPlaqueTexture,
+  createRugTexture,
   createScreenCanvasTexture,
   createWoodFloorTexture,
 } from './webglUtils';
@@ -58,10 +63,28 @@ export interface NpcHandle {
   mode?: 'wave' | 'work' | 'read';
 }
 
+export interface LiveEventVisuals {
+  readerNpc: PlayerAvatarHandle;
+  flyingBook: THREE.Group;
+  rareArchivalBoxLid: THREE.Group;
+  rareFolioMesh: THREE.Group;
+  rareSpotLight: THREE.PointLight;
+  pressJammedSheet: THREE.Mesh;
+  stageBeamMat: THREE.MeshBasicMaterial;
+  stageLampMat: THREE.MeshStandardMaterial;
+  stageGuests: PlayerAvatarHandle[];
+  smmRingMat: THREE.MeshStandardMaterial;
+  smmStars: THREE.Mesh[];
+  oceanBubbles: THREE.Mesh[];
+  burstParticles: THREE.Mesh[];
+  eventRings: Record<DioramaEventId, THREE.MeshStandardMaterial>;
+}
+
 export interface KnigogradWorldHandles {
   root: THREE.Group;
   floorClickables: THREE.Object3D[];
   stationClickables: THREE.Object3D[];
+  eventClickables: THREE.Object3D[];
   stations: WorldStation[];
   colliders: AABB[];
   player: PlayerAvatarHandle;
@@ -78,6 +101,7 @@ export interface KnigogradWorldHandles {
     w3StageLight: THREE.PointLight;
     w3FairyMats: THREE.MeshStandardMaterial[];
   };
+  liveEvents: LiveEventVisuals;
 }
 
 function makeMat(params: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial {
@@ -107,7 +131,6 @@ function createFloatingLabelSprite(
   ctx.lineWidth = 5;
   ctx.stroke();
 
-  // Number badge circle on left
   ctx.fillStyle = completed ? '#22c55e' : accentHex;
   ctx.beginPath();
   ctx.arc(54, 52, 28, 0, Math.PI * 2);
@@ -142,8 +165,6 @@ export function updateStationLabelSprite(
   completed: boolean,
   isNear: boolean
 ): void {
-  // Hide the 3D floating label when standing right next to the station
-  // so it never overlaps the player avatar or duplicates the bottom action bar!
   station.labelSprite.visible = !isNear;
   if (isNear) return;
 
@@ -187,15 +208,25 @@ export function updateStationLabelSprite(
   prevMap?.dispose();
 }
 
-/**
- * Composite articulated 3D stylized student character (player or mentor NPC).
- */
+/* =========================================================================
+ * CHARMING STYLIZED MINIATURE CHARACTERS (Sculpted Lathe torso, painted face,
+ * multi-part hairstyles, glasses/headphones/scarves & two-tone sneakers!)
+ * ========================================================================= */
+type HairStyle = 'quiff' | 'bob' | 'ponytail' | 'bun' | 'wavy';
+
 function buildCharacter(options: {
   jacketHex: string;
   pantsHex: string;
   hairHex: string;
   accentHex: string;
+  skinHex?: string;
+  shirtHex?: string;
+  hairStyle?: HairStyle;
+  glasses?: boolean;
+  headphones?: boolean;
+  scarf?: boolean;
   hasBackpack?: boolean;
+  smile?: 'happy' | 'gentle' | 'focused';
   scale?: number;
 }): PlayerAvatarHandle {
   const root = new THREE.Group();
@@ -205,143 +236,367 @@ function buildCharacter(options: {
   const bodyGroup = new THREE.Group();
   root.add(bodyGroup);
 
-  const skinMat = makeMat({ color: '#f3c6a5', roughness: 0.65, metalness: 0.0 });
-  const jacketMat = makeMat({ color: options.jacketHex, roughness: 0.62, metalness: 0.05 });
-  const shirtMat = makeMat({ color: '#f8fafc', roughness: 0.72 });
-  const pantsMat = makeMat({ color: options.pantsHex, roughness: 0.75 });
-  const shoeMat = makeMat({ color: '#1e293b', roughness: 0.55 });
-  const hairMat = makeMat({ color: options.hairHex, roughness: 0.68 });
-  const accentMat = makeMat({ color: options.accentHex, roughness: 0.45 });
+  const skinHex = options.skinHex ?? '#f7d1b6';
+  const skinMat = makeMat({ color: skinHex, roughness: 0.62, metalness: 0.0 });
+  const jacketMat = makeMat({ color: options.jacketHex, roughness: 0.68, metalness: 0.04 });
+  const shirtMat = makeMat({ color: options.shirtHex ?? '#f8fafc', roughness: 0.74 });
+  const pantsMat = makeMat({ color: options.pantsHex, roughness: 0.78 });
+  const shoeMainMat = makeMat({ color: options.accentHex, roughness: 0.55 });
+  const shoeSoleMat = makeMat({ color: '#f8fafc', roughness: 0.48 });
+  const hairMat = makeMat({ color: options.hairHex, roughness: 0.58, metalness: 0.04 });
+  const accentMat = makeMat({ color: options.accentHex, roughness: 0.42, metalness: 0.1 });
+  const frameMat = makeMat({ color: '#1e293b', roughness: 0.25, metalness: 0.75 });
+  const goldMat = makeMat({ color: '#e5b84b', roughness: 0.28, metalness: 0.8 });
 
-  // Soft ground shadow disc under feet
+  // Soft ground contact shadow under feet
   const footShadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.9, 0.9),
+    new THREE.PlaneGeometry(0.88, 0.88),
     new THREE.MeshBasicMaterial({
       map: createContactShadowTexture(),
       transparent: true,
       depthWrite: false,
-      opacity: 0.55,
+      opacity: 0.52,
     })
   );
   footShadow.rotation.x = -Math.PI / 2;
   footShadow.position.y = 0.015;
   root.add(footShadow);
 
-  // Legs (pivoted at hips y = 0.62)
+  // Smooth sculpted legs + two-tone rounded sneakers
   const makeLeg = (x: number) => {
     const leg = new THREE.Group();
-    leg.position.set(x, 0.62, 0);
-    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.36, 6, 10), pantsMat);
-    thigh.position.y = -0.25;
-    thigh.castShadow = true;
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.28), shoeMat);
-    shoe.position.set(0, -0.56, 0.04);
-    shoe.castShadow = true;
-    leg.add(thigh, shoe);
+    leg.position.set(x, 0.58, 0);
+
+    const pant = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.34, 8, 12), pantsMat);
+    pant.position.y = -0.23;
+    pant.castShadow = true;
+
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.055, 12), pantsMat);
+    cuff.position.y = -0.43;
+
+    // Rounded sneaker (upper + white sole + rounded toe cap)
+    const shoeGroup = new THREE.Group();
+    shoeGroup.position.set(0, -0.52, 0.04);
+    const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.11, 6, 10), shoeSoleMat);
+    sole.rotation.x = Math.PI / 2;
+    sole.scale.set(1.05, 1, 0.55);
+    sole.position.y = -0.025;
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.09, 6, 10), shoeMainMat);
+    upper.rotation.x = Math.PI / 2;
+    upper.scale.set(1.0, 1, 0.78);
+    upper.position.set(0, 0.018, -0.01);
+    upper.castShadow = true;
+    const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.064, 10, 8), shoeSoleMat);
+    toeCap.scale.set(1.0, 0.65, 0.8);
+    toeCap.position.set(0, 0.005, 0.09);
+    shoeGroup.add(sole, upper, toeCap);
+
+    leg.add(pant, cuff, shoeGroup);
     return leg;
   };
-  const leftLeg = makeLeg(-0.13);
-  const rightLeg = makeLeg(0.13);
+  const leftLeg = makeLeg(-0.115);
+  const rightLeg = makeLeg(0.115);
   bodyGroup.add(leftLeg, rightLeg);
 
-  // Torso (layered jacket + shirt collar + lanyard badge)
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.54, 0.26), jacketMat);
-  torso.position.y = 0.9;
+  // Sculpted organic tapered torso using LatheGeometry (smooth coat/cardigan silhouette)
+  const torsoPts = [
+    new THREE.Vector2(0.001, 0.0),
+    new THREE.Vector2(0.18, 0.02),
+    new THREE.Vector2(0.22, 0.12),
+    new THREE.Vector2(0.20, 0.34),
+    new THREE.Vector2(0.225, 0.5),
+    new THREE.Vector2(0.16, 0.59),
+    new THREE.Vector2(0.085, 0.62),
+    new THREE.Vector2(0.001, 0.62),
+  ];
+  const torsoGeo = new THREE.LatheGeometry(torsoPts, 18);
+  const torso = new THREE.Mesh(torsoGeo, jacketMat);
+  torso.scale.set(1.08, 1.0, 0.78);
+  torso.position.y = 0.55;
   torso.castShadow = true;
   bodyGroup.add(torso);
 
-  const shirtFront = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.46, 0.275), shirtMat);
-  shirtFront.position.y = 0.92;
-  bodyGroup.add(shirtFront);
+  // Crisp inner shirt V-insert + collar + lanyard ID badge
+  const shirtPanel = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.11, 0.42, 12), shirtMat);
+  shirtPanel.scale.set(1.0, 1.0, 0.55);
+  shirtPanel.position.set(0, 0.9, 0.13);
+  bodyGroup.add(shirtPanel);
 
-  const badge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, 0.02), accentMat);
-  badge.position.set(0.11, 0.98, 0.145);
-  bodyGroup.add(badge);
+  // Collar / scarf ring around neck
+  const collarRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.115, options.scarf ? 0.048 : 0.032, 10, 20),
+    options.scarf ? accentMat : shirtMat
+  );
+  collarRing.rotation.x = Math.PI / 2;
+  collarRing.position.set(0, 1.155, 0.005);
+  bodyGroup.add(collarRing);
 
-  if (options.hasBackpack) {
-    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.18), accentMat);
-    pack.position.set(0, 0.92, -0.2);
-    pack.castShadow = true;
-    const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.06), jacketMat);
-    pocket.position.set(0, 0.82, -0.3);
-    bodyGroup.add(pack, pocket);
+  if (options.scarf) {
+    const scarfTail = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.18, 6, 8), accentMat);
+    scarfTail.position.set(0.08, 1.02, 0.165);
+    scarfTail.rotation.z = -0.15;
+    bodyGroup.add(scarfTail);
   }
 
-  // Arms (pivoted at shoulders y = 1.12)
+  // Lanyard & brass-accented БИД name badge
+  const badge = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.105, 0.018), goldMat);
+  badge.position.set(0.105, 0.96, 0.17);
+  badge.rotation.y = 0.25;
+  bodyGroup.add(badge);
+
+  // Headphones resting stylishly around neck for creative/SMM characters
+  if (options.headphones) {
+    const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.018, 8, 18, Math.PI * 1.2), frameMat);
+    hpBand.rotation.x = Math.PI / 2 + 0.15;
+    hpBand.rotation.z = -0.3;
+    hpBand.position.set(0, 1.17, 0.02);
+    [-0.12, 0.12].forEach((hx) => {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.035, 12), accentMat);
+      cup.rotation.z = Math.PI / 2;
+      cup.position.set(hx, 1.15, 0.12);
+      bodyGroup.add(cup);
+    });
+    bodyGroup.add(hpBand);
+  }
+
+  // Stylish rounded student backpack with front pocket & gold buckle
+  if (options.hasBackpack) {
+    const packGroup = new THREE.Group();
+    packGroup.position.set(0, 0.88, -0.2);
+    const packMain = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.19, 8, 12), accentMat);
+    packMain.scale.set(1.15, 1.0, 0.72);
+    packMain.castShadow = true;
+    const packPocket = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.08, 6, 10), jacketMat);
+    packPocket.scale.set(1.2, 0.85, 0.55);
+    packPocket.position.set(0, -0.08, -0.09);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.04, 0.02), goldMat);
+    buckle.position.set(0, -0.01, -0.14);
+    packGroup.add(packMain, packPocket, buckle);
+    bodyGroup.add(packGroup);
+  }
+
+  // Smooth tapered arms with shirt cuffs & rounded hands
   const makeArm = (x: number) => {
     const arm = new THREE.Group();
-    arm.position.set(x, 1.12, 0);
-    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.32, 6, 10), jacketMat);
-    sleeve.position.y = -0.2;
+    arm.position.set(x, 1.09, 0);
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 10), jacketMat);
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.28, 8, 10), jacketMat);
+    sleeve.position.y = -0.18;
     sleeve.castShadow = true;
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), skinMat);
-    hand.position.y = -0.43;
-    arm.add(sleeve, hand);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.04, 10), shirtMat);
+    cuff.position.y = -0.34;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), skinMat);
+    hand.scale.set(0.95, 1.08, 0.88);
+    hand.position.y = -0.4;
+    arm.add(shoulder, sleeve, cuff, hand);
     return arm;
   };
-  const leftArm = makeArm(-0.31);
-  const rightArm = makeArm(0.31);
+  const leftArm = makeArm(-0.275);
+  const rightArm = makeArm(0.275);
   bodyGroup.add(leftArm, rightArm);
 
-  // Head group (neck + head + hair cap + eyes)
+  // Sculpted expressive head with painted face, ears, nose, hair & optional glasses
   const headGroup = new THREE.Group();
-  headGroup.position.set(0, 1.24, 0);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), skinMat);
-  neck.position.y = 0.02;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 16), skinMat);
-  head.position.y = 0.21;
+  headGroup.position.set(0, 1.19, 0);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.1, 12), skinMat);
+  neck.position.y = 0.03;
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.215, 22, 18), skinMat);
+  head.scale.set(0.98, 1.04, 0.96);
+  head.position.y = 0.24;
   head.castShadow = true;
-  const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.225, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.62),
+
+  // Curved front face decal disc with crisp painted eyes, brows, smile & rosy blush
+  const faceTex = createCharacterFaceTexture({
+    skinHex,
+    browHex: options.hairHex,
+    smile: options.smile ?? 'happy',
+  });
+  const faceMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.217, 18, 14, -Math.PI * 0.36, Math.PI * 0.72, Math.PI * 0.24, Math.PI * 0.56),
+    makeMat({ map: faceTex, roughness: 0.58, metalness: 0.0 })
+  );
+  faceMesh.scale.set(0.98, 1.04, 0.96);
+  faceMesh.position.y = 0.24;
+  faceMesh.rotation.y = Math.PI / 2;
+
+  // Cute sculpted ears + subtle button nose
+  [-0.205, 0.205].forEach((ex) => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 10), skinMat);
+    ear.scale.set(0.6, 1.0, 0.78);
+    ear.position.set(ex, 0.23, -0.01);
+    headGroup.add(ear);
+  });
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), skinMat);
+  nose.position.set(0, 0.225, 0.21);
+  headGroup.add(neck, head, faceMesh, nose);
+
+  // Stylish glasses for librarians & editors
+  if (options.glasses) {
+    const gGroup = new THREE.Group();
+    gGroup.position.set(0, 0.25, 0.205);
+    [-0.068, 0.068].forEach((gx) => {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.008, 8, 18), frameMat);
+      rim.position.x = gx;
+      const lens = new THREE.Mesh(
+        new THREE.CircleGeometry(0.044, 14),
+        makeMat({ color: '#e0f2fe', transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.2 })
+      );
+      lens.position.set(gx, 0, 0.002);
+      gGroup.add(rim, lens);
+    });
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.012, 0.01), frameMat);
+    gGroup.add(bridge);
+    headGroup.add(gGroup);
+  }
+
+  // Sculpted volumetric hairstyle (multi-part crown + bangs + back locks/ponytail/bun)
+  const hairGroup = new THREE.Group();
+  const hairCrown = new THREE.Mesh(
+    new THREE.SphereGeometry(0.232, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
     hairMat
   );
-  hair.position.set(0, 0.23, -0.02);
-  hair.rotation.x = -0.18;
-  const eyeMat = makeMat({ color: '#13294b', roughness: 0.2 });
-  const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat);
-  leftEye.position.set(-0.075, 0.22, 0.188);
-  const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat);
-  rightEye.position.set(0.075, 0.22, 0.188);
-  headGroup.add(neck, head, hair, leftEye, rightEye);
+  hairCrown.scale.set(1.01, 1.05, 1.02);
+  hairCrown.position.set(0, 0.265, -0.02);
+  hairCrown.rotation.x = -0.22;
+  hairCrown.castShadow = true;
+  hairGroup.add(hairCrown);
+
+  // Swept front fringe / bangs
+  const bangL = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.11, 6, 10), hairMat);
+  bangL.position.set(-0.085, 0.39, 0.13);
+  bangL.rotation.set(0.35, 0.25, 0.85);
+  const bangR = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.095, 6, 10), hairMat);
+  bangR.position.set(0.095, 0.385, 0.125);
+  bangR.rotation.set(0.32, -0.2, -0.78);
+  hairGroup.add(bangL, bangR);
+
+  const style = options.hairStyle ?? 'quiff';
+  if (style === 'quiff') {
+    const crest = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.14, 8, 12), hairMat);
+    crest.position.set(-0.02, 0.445, 0.06);
+    crest.rotation.set(0.45, 0.18, 0.52);
+    const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12), hairMat);
+    backTrim.scale.set(0.95, 0.85, 0.72);
+    backTrim.position.set(0, 0.23, -0.09);
+    hairGroup.add(crest, backTrim);
+  } else if (style === 'bob' || style === 'wavy') {
+    [-0.175, 0.175].forEach((hx) => {
+      const sideLock = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.2, 8, 10), hairMat);
+      sideLock.position.set(hx, 0.19, -0.03);
+      sideLock.rotation.z = hx < 0 ? 0.12 : -0.12;
+      hairGroup.add(sideLock);
+    });
+    const backBob = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.18, 8, 12), hairMat);
+    backBob.scale.set(1.22, 1.0, 0.65);
+    backBob.position.set(0, 0.19, -0.14);
+    hairGroup.add(backBob);
+  } else if (style === 'ponytail') {
+    const tie = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.018, 8, 14), accentMat);
+    tie.position.set(0, 0.32, -0.21);
+    const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.22, 8, 12), hairMat);
+    tail.position.set(0, 0.2, -0.27);
+    tail.rotation.x = 0.28;
+    const backCup = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12), hairMat);
+    backCup.position.set(0, 0.24, -0.08);
+    hairGroup.add(tie, tail, backCup);
+  } else if (style === 'bun') {
+    const tie = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.018, 8, 16), accentMat);
+    tie.rotation.x = Math.PI / 2;
+    tie.position.set(0, 0.44, -0.06);
+    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12), hairMat);
+    bun.position.set(0, 0.5, -0.06);
+    const backCup = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12), hairMat);
+    backCup.position.set(0, 0.24, -0.08);
+    hairGroup.add(tie, bun, backCup);
+  }
+
+  headGroup.add(hairGroup);
   bodyGroup.add(headGroup);
 
   return { root, bodyGroup, leftLeg, rightLeg, leftArm, rightArm, headGroup };
 }
 
 /**
- * Composite potted indoor tree / plant (planter + soil + trunk + lush foliage clusters).
+ * Sculptural indoor architectural Ficus tree with curved organic trunk branches & layered foliage.
  */
-function buildIndoorPlant(scale = 1, potColor = '#c86d4b'): THREE.Group {
+function buildIndoorPlant(scale = 1, potColor = '#c86d4b', multiTrunk = false): THREE.Group {
   const g = new THREE.Group();
   g.scale.setScalar(scale);
 
-  const potMat = makeMat({ color: potColor, roughness: 0.65, metalness: 0.05 });
-  const soilMat = makeMat({ color: '#422c1d', roughness: 0.95 });
-  const trunkMat = makeMat({ color: '#6b472b', roughness: 0.8 });
-  const leafMat1 = makeMat({ color: '#2d6a4f', roughness: 0.68 });
-  const leafMat2 = makeMat({ color: '#40916c', roughness: 0.62 });
+  const potMat = makeMat({ color: potColor, roughness: 0.48, metalness: 0.08 });
+  const rimMat = makeMat({ color: '#d4a345', roughness: 0.26, metalness: 0.8 });
+  const soilMat = makeMat({ color: '#3b2618', roughness: 0.95 });
+  const trunkMat = makeMat({ color: '#6b472b', roughness: 0.82 });
+  const leafMat1 = makeMat({ color: '#245c44', roughness: 0.65 });
+  const leafMat2 = makeMat({ color: '#3a8662', roughness: 0.58 });
+  const leafMat3 = makeMat({ color: '#52a37a', roughness: 0.55 });
 
-  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.22, 0.46, 14), potMat);
-  pot.position.y = 0.23;
-  pot.castShadow = true;
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 8, 16), potMat);
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.45;
-  const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.04, 14), soilMat);
-  soil.position.y = 0.43;
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.72, 8), trunkMat);
-  trunk.position.y = 0.75;
-  g.add(pot, rim, soil, trunk);
-
-  const blobs: [number, number, number, number, boolean][] = [
-    [0, 1.28, 0, 0.36, true],
-    [-0.22, 1.12, 0.14, 0.25, false],
-    [0.24, 1.15, -0.1, 0.24, false],
-    [0.05, 1.1, 0.24, 0.22, true],
-    [-0.14, 1.42, -0.1, 0.22, false],
+  // Sculpted ceramic planter via LatheGeometry
+  const potPts = [
+    new THREE.Vector2(0.001, 0),
+    new THREE.Vector2(0.22, 0),
+    new THREE.Vector2(0.32, 0.24),
+    new THREE.Vector2(0.33, 0.44),
+    new THREE.Vector2(0.29, 0.48),
   ];
-  blobs.forEach(([x, y, z, r, alt]) => {
-    const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), alt ? leafMat1 : leafMat2);
+  const pot = new THREE.Mesh(new THREE.LatheGeometry(potPts, 18), potMat);
+  pot.castShadow = true;
+  pot.receiveShadow = true;
+  const brassBand = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.018, 8, 20), rimMat);
+  brassBand.rotation.x = Math.PI / 2;
+  brassBand.position.y = 0.42;
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.04, 14), soilMat);
+  soil.position.y = 0.44;
+  g.add(pot, brassBand, soil);
+
+  // Curved organic trunk(s) via TubeGeometry
+  const mainCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.44, 0),
+    new THREE.Vector3(0.04, 0.78, 0.02),
+    new THREE.Vector3(-0.03, 1.18, -0.02),
+  ]);
+  const mainTrunk = new THREE.Mesh(new THREE.TubeGeometry(mainCurve, 10, 0.046, 8, false), trunkMat);
+  mainTrunk.castShadow = true;
+  g.add(mainTrunk);
+
+  if (multiTrunk) {
+    const branch1 = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.02, 0.72, 0.01),
+      new THREE.Vector3(0.24, 1.02, 0.14),
+      new THREE.Vector3(0.32, 1.24, 0.18),
+    ]);
+    const branch2 = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.01, 0.78, -0.01),
+      new THREE.Vector3(-0.24, 1.08, -0.12),
+      new THREE.Vector3(-0.3, 1.32, -0.14),
+    ]);
+    g.add(
+      new THREE.Mesh(new THREE.TubeGeometry(branch1, 8, 0.03, 7, false), trunkMat),
+      new THREE.Mesh(new THREE.TubeGeometry(branch2, 8, 0.028, 7, false), trunkMat)
+    );
+  }
+
+  const blobs: [number, number, number, number, number][] = multiTrunk
+    ? [
+        [0, 1.46, 0, 0.42, 0],
+        [-0.32, 1.34, -0.14, 0.32, 1],
+        [0.34, 1.28, 0.18, 0.3, 1],
+        [0.12, 1.22, -0.28, 0.27, 2],
+        [-0.18, 1.2, 0.26, 0.28, 0],
+        [0.05, 1.68, -0.04, 0.26, 2],
+      ]
+    : [
+        [0, 1.32, 0, 0.36, 0],
+        [-0.24, 1.14, 0.14, 0.25, 1],
+        [0.24, 1.16, -0.1, 0.24, 2],
+        [0.05, 1.12, 0.24, 0.22, 0],
+        [-0.14, 1.46, -0.1, 0.23, 1],
+      ];
+  const mats = [leafMat1, leafMat2, leafMat3];
+  blobs.forEach(([x, y, z, r, mIdx]) => {
+    const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mats[mIdx]);
     puff.position.set(x, y, z);
     puff.castShadow = true;
     g.add(puff);
@@ -351,63 +606,87 @@ function buildIndoorPlant(scale = 1, potColor = '#c86d4b'): THREE.Group {
 }
 
 /**
- * Cozy lounge armchair + small side table.
+ * Plush mid-century rounded lounge armchair with velvet cushions & tapered oak legs.
  */
 function buildCozyArmchair(fabricHex: string, woodMat: THREE.Material): THREE.Group {
   const g = new THREE.Group();
   const fabricMat = makeMat({ color: fabricHex, roughness: 0.88, metalness: 0.0 });
-  const cushionMat = makeMat({ color: '#ffd66b', roughness: 0.85 });
+  const cushionMat = makeMat({ color: '#ffd66b', roughness: 0.84 });
 
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 0.78), fabricMat);
-  seat.position.y = 0.34;
+  // Rounded base cushion
+  const seat = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.44, 8, 14), fabricMat);
+  seat.rotation.z = Math.PI / 2;
+  seat.scale.set(0.55, 1.0, 1.55);
+  seat.position.set(0, 0.36, 0.02);
   seat.castShadow = true;
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.62, 0.18), fabricMat);
-  back.position.set(0, 0.68, -0.32);
-  back.rotation.x = -0.12;
+
+  // Curved backrest
+  const back = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.44, 8, 14), fabricMat);
+  back.rotation.z = Math.PI / 2;
+  back.scale.set(1.25, 1.0, 0.45);
+  back.position.set(0, 0.68, -0.29);
+  back.rotation.x = -0.14;
   back.castShadow = true;
-  [-0.39, 0.39].forEach((ax) => {
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.36, 0.76), fabricMat);
-    arm.position.set(ax, 0.52, -0.01);
+
+  // Rounded upholstered armrests
+  [-0.4, 0.4].forEach((ax) => {
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.56, 8, 12), fabricMat);
+    arm.rotation.x = Math.PI / 2;
+    arm.scale.set(0.9, 1.0, 1.6);
+    arm.position.set(ax, 0.52, -0.02);
     arm.castShadow = true;
     g.add(arm);
   });
-  const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.3, 0.11), cushionMat);
-  pillow.position.set(0.12, 0.58, -0.16);
-  pillow.rotation.set(-0.2, -0.25, 0.08);
+
+  // Accent throw pillow
+  const pillow = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), cushionMat);
+  pillow.scale.set(1.15, 0.9, 0.45);
+  pillow.position.set(0.12, 0.58, -0.14);
+  pillow.rotation.set(-0.22, -0.28, 0.1);
   g.add(seat, back, pillow);
 
-  const legGeo = new THREE.CylinderGeometry(0.03, 0.022, 0.22, 8);
+  // Tapered splayed wooden legs
+  const legGeo = new THREE.CylinderGeometry(0.028, 0.018, 0.25, 8);
   [
-    [-0.34, -0.3],
-    [0.34, -0.3],
-    [-0.34, 0.3],
-    [0.34, 0.3],
-  ].forEach(([lx, lz]) => {
+    [-0.32, -0.28, 0.08, -0.08],
+    [0.32, -0.28, -0.08, -0.08],
+    [-0.32, 0.28, 0.08, 0.08],
+    [0.32, 0.28, -0.08, 0.08],
+  ].forEach(([lx, lz, rz, rx]) => {
     const leg = new THREE.Mesh(legGeo, woodMat);
-    leg.position.set(lx, 0.11, lz);
+    leg.position.set(lx, 0.12, lz);
+    leg.rotation.set(rx, 0, rz);
     g.add(leg);
   });
   return g;
 }
 
 /**
- * Warm studio desk (composite top + apron + 4 legs).
+ * Architectural studio desk (beveled top + modesty apron + 4 tapered legs with brass feet).
  */
 function buildDesk(
   w: number,
   d: number,
   h: number,
   topMat: THREE.Material,
-  legMat: THREE.Material
+  legMat: THREE.Material,
+  brassMat?: THREE.Material
 ): THREE.Group {
   const g = new THREE.Group();
-  const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), topMat);
-  top.position.y = h - 0.04;
+  const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.075, d), topMat);
+  top.position.y = h - 0.038;
   top.castShadow = true;
   top.receiveShadow = true;
   g.add(top);
 
-  const legGeo = new THREE.CylinderGeometry(0.036, 0.026, h - 0.08, 10);
+  // Subtle under-apron frame
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(w - 0.18, 0.065, d - 0.18), legMat);
+  apron.position.y = h - 0.1;
+  g.add(apron);
+
+  const legH = h - 0.08;
+  const legGeo = new THREE.CylinderGeometry(0.034, 0.022, legH, 10);
+  const footGeo = new THREE.CylinderGeometry(0.024, 0.026, 0.06, 10);
   const dx = w / 2 - 0.12;
   const dz = d / 2 - 0.12;
   [
@@ -417,15 +696,41 @@ function buildDesk(
     [dx, dz],
   ].forEach(([lx, lz]) => {
     const leg = new THREE.Mesh(legGeo, legMat);
-    leg.position.set(lx, (h - 0.08) / 2, lz);
+    leg.position.set(lx, legH / 2, lz);
     leg.castShadow = true;
     g.add(leg);
+    if (brassMat) {
+      const foot = new THREE.Mesh(footGeo, brassMat);
+      foot.position.set(lx, 0.03, lz);
+      g.add(foot);
+    }
   });
   return g;
 }
 
 /**
- * Framed wall artwork using actual bundled Knigograd illustrations (zero 404).
+ * Modern swivel studio chair (seat + curved backrest + pedestal base).
+ */
+function buildStudioChair(seatHex: string, metalMat: THREE.Material): THREE.Group {
+  const g = new THREE.Group();
+  const seatMat = makeMat({ color: seatHex, roughness: 0.72 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.04, 14), metalMat);
+  base.position.y = 0.04;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.42, 10), metalMat);
+  stem.position.y = 0.25;
+  const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.22, 0.06, 16), seatMat);
+  seat.position.y = 0.47;
+  seat.castShadow = true;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.055), seatMat);
+  back.position.set(0, 0.68, -0.2);
+  back.rotation.x = -0.1;
+  back.castShadow = true;
+  g.add(base, stem, seat, back);
+  return g;
+}
+
+/**
+ * Framed gallery wall artwork with subtle brass inner fillet.
  */
 function buildFramedArtwork(
   texLoader: THREE.TextureLoader,
@@ -437,9 +742,16 @@ function buildFramedArtwork(
   fallbackHex: string
 ): THREE.Group {
   const g = new THREE.Group();
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(width + 0.14, height + 0.14, 0.07), frameMat);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(width + 0.16, height + 0.16, 0.08), frameMat);
   frame.castShadow = true;
   g.add(frame);
+
+  const matBoard = new THREE.Mesh(
+    new THREE.PlaneGeometry(width + 0.04, height + 0.04),
+    makeMat({ color: '#f8f5ee', roughness: 0.85 })
+  );
+  matBoard.position.z = 0.042;
+  g.add(matBoard);
 
   const artMat = makeMat({ color: fallbackHex, roughness: 0.42, metalness: 0.02 });
   texLoader.load(imgUrl, (tex) => {
@@ -449,26 +761,36 @@ function buildFramedArtwork(
     artMat.map = tex;
     artMat.needsUpdate = true;
   });
-  const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), artMat);
-  canvasMesh.position.z = 0.04;
+  const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(width - 0.04, height - 0.04), artMat);
+  canvasMesh.position.z = 0.046;
   g.add(canvasMesh);
   return g;
 }
 
 /**
- * Tall bookcase packed with InstancedMesh colorful books.
+ * Tall architectural bookcase packed with InstancedMesh colorful books + cornice crown + optional brass ladder.
  */
 function buildFullBookcase(
   width: number,
   height: number,
   woodMat: THREE.Material,
-  seed = 1
+  brassMat: THREE.Material,
+  seed = 1,
+  withLadder = false
 ): THREE.Group {
   const g = new THREE.Group();
   const back = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.06), woodMat);
   back.position.set(0, height / 2, -0.22);
   back.castShadow = true;
   g.add(back);
+
+  // Decorative crown cornice & plinth base
+  const crown = new THREE.Mesh(new THREE.BoxGeometry(width + 0.14, 0.12, 0.58), woodMat);
+  crown.position.set(0, height + 0.04, 0.02);
+  crown.castShadow = true;
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(width + 0.06, 0.14, 0.54), woodMat);
+  plinth.position.set(0, 0.07, 0.01);
+  g.add(crown, plinth);
 
   [-width / 2 + 0.05, width / 2 - 0.05].forEach((sx) => {
     const side = new THREE.Mesh(new THREE.BoxGeometry(0.1, height, 0.5), woodMat);
@@ -478,18 +800,18 @@ function buildFullBookcase(
   });
 
   const rows = 5;
-  const rowStep = (height - 0.25) / rows;
+  const rowStep = (height - 0.28) / rows;
   for (let r = 0; r <= rows; r++) {
-    const plank = new THREE.Mesh(new THREE.BoxGeometry(width - 0.04, 0.06, 0.48), woodMat);
-    plank.position.set(0, 0.1 + r * rowStep, 0);
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(width - 0.04, 0.055, 0.48), woodMat);
+    plank.position.set(0, 0.14 + r * rowStep, 0);
     plank.receiveShadow = true;
     g.add(plank);
   }
 
   const cols = Math.max(6, Math.floor((width - 0.25) / 0.14));
   const total = rows * cols;
-  const bookGeo = new THREE.BoxGeometry(0.09, 0.34, 0.28);
-  const bookMat = makeMat({ color: '#ffffff', roughness: 0.72 });
+  const bookGeo = new THREE.BoxGeometry(0.088, 0.34, 0.28);
+  const bookMat = makeMat({ color: '#ffffff', roughness: 0.68 });
   const inst = new THREE.InstancedMesh(bookGeo, bookMat, total);
   const colors = [
     new THREE.Color('#135c75'),
@@ -500,11 +822,12 @@ function buildFullBookcase(
     new THREE.Color('#6d28d9'),
     new THREE.Color('#b45309'),
     new THREE.Color('#0f766e'),
+    new THREE.Color('#e11d48'),
   ];
   const dummy = new THREE.Object3D();
   let idx = 0;
   for (let r = 0; r < rows; r++) {
-    const yBase = 0.13 + r * rowStep;
+    const yBase = 0.17 + r * rowStep;
     for (let c = 0; c < cols; c++) {
       const hScale = 0.78 + ((r * 7 + c * 3 + seed) % 5) * 0.09;
       const xPos = -width / 2 + 0.18 + c * ((width - 0.36) / Math.max(1, cols - 1));
@@ -523,65 +846,141 @@ function buildFullBookcase(
   inst.castShadow = true;
   g.add(inst);
 
+  // Classic rolling brass library rail & leaning ladder
+  if (withLadder) {
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, width - 0.1, 10), brassMat);
+    rail.rotation.z = Math.PI / 2;
+    rail.position.set(0, height - 0.16, 0.3);
+    g.add(rail);
+
+    const ladder = new THREE.Group();
+    ladder.position.set(width * 0.22, 0, 0.44);
+    ladder.rotation.x = -0.12;
+    [-0.18, 0.18].forEach((lx) => {
+      const stile = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, height - 0.1, 8), brassMat);
+      stile.position.set(lx, (height - 0.1) / 2, 0);
+      ladder.add(stile);
+    });
+    for (let step = 0; step < 6; step++) {
+      const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.36, 8), woodMat);
+      rung.rotation.z = Math.PI / 2;
+      rung.position.set(0, 0.32 + step * 0.4, 0);
+      ladder.add(rung);
+    }
+    g.add(ladder);
+  }
+
   return g;
 }
 
 /**
- * Monitor workstation with glowing procedural screen.
+ * Monitor workstation with glowing procedural screen + keyboard & mouse pad.
  */
 function buildMonitor(screenTex: THREE.Texture, frameMat: THREE.Material): THREE.Group {
   const g = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.03, 14), frameMat);
-  base.position.y = 0.015;
-  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.25, 0.04), frameMat);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.025, 16), frameMat);
+  base.position.y = 0.013;
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.25, 0.04), frameMat);
   neck.position.set(0, 0.14, -0.02);
-  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.58, 0.05), frameMat);
-  bezel.position.set(0, 0.45, 0);
+  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.6, 0.045), frameMat);
+  bezel.position.set(0, 0.46, 0);
   bezel.castShadow = true;
   const screen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.86, 0.52),
+    new THREE.PlaneGeometry(0.88, 0.54),
     makeMat({
       map: screenTex,
       emissiveMap: screenTex,
       emissive: new THREE.Color('#ffffff'),
-      emissiveIntensity: 0.45,
-      roughness: 0.18,
+      emissiveIntensity: 0.48,
+      roughness: 0.16,
     })
   );
-  screen.position.set(0, 0.45, 0.028);
-  g.add(base, neck, bezel, screen);
+  screen.position.set(0, 0.46, 0.026);
+  // Sleek wireless keyboard + mouse
+  const kb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.018, 0.14), makeMat({ color: '#e2e8f0', roughness: 0.4 }));
+  kb.position.set(-0.04, 0.01, 0.28);
+  const mouse = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.035, 6, 8), makeMat({ color: '#cbd5e1', roughness: 0.35 }));
+  mouse.rotation.x = Math.PI / 2;
+  mouse.position.set(0.28, 0.014, 0.28);
+  g.add(base, neck, bezel, screen, kb, mouse);
   return g;
 }
 
 /**
- * Warm hanging pendant chandelier lamp.
+ * Architectural pendant chandelier lamp with brass canopy, curved shade & warm glowing filament bulb.
  */
 function buildPendantLamp(brassMat: THREE.Material, shadeHex: string): THREE.Group {
   const g = new THREE.Group();
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.35, 8), brassMat);
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.35, 8), brassMat);
   cord.position.y = 0.675;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.12, 12), brassMat);
+  collar.position.y = 0.14;
   const shade = new THREE.Mesh(
-    new THREE.ConeGeometry(0.32, 0.24, 16, 1, true),
-    makeMat({ color: shadeHex, roughness: 0.35, metalness: 0.2, side: THREE.DoubleSide })
+    new THREE.ConeGeometry(0.34, 0.24, 20, 1, true),
+    makeMat({ color: shadeHex, roughness: 0.32, metalness: 0.24, side: THREE.DoubleSide })
   );
   shade.position.y = 0.02;
+  const innerRim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.014, 8, 22), brassMat);
+  innerRim.rotation.x = Math.PI / 2;
+  innerRim.position.y = -0.1;
   const bulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.09, 12, 12),
-    makeMat({ color: '#fff8db', emissive: '#ffd66b', emissiveIntensity: 1.2, roughness: 0.15 })
+    new THREE.SphereGeometry(0.095, 14, 14),
+    makeMat({ color: '#fff8db', emissive: '#ffd66b', emissiveIntensity: 1.35, roughness: 0.15 })
   );
-  bulb.position.y = -0.06;
-  g.add(cord, shade, bulb);
+  bulb.position.y = -0.05;
+  g.add(cord, collar, shade, innerRim, bulb);
   return g;
 }
 
 /**
- * Builds the entire cozy, richly furnished walkable Grand Knigograd Cultural Center!
- *
- * Logical Floorplan (Y = 0 floor, player walks smoothly everywhere):
- * - Central Atrium (Холл): X ∈ [-4.5, 4.5], Z ∈ [1.5, 8.5] (Player spawns at [0, 0, 5.4] facing North)
- * - West Wing (1. Библиотека): X ∈ [-14.2, -4.5], Z ∈ [-6.5, 6.2]
- * - North Wing (2. Редакция): X ∈ [-4.5, 4.5], Z ∈ [-9.5, 1.5]
- * - East Wing (3. Зал Библионочи): X ∈ [4.5, 14.2], Z ∈ [-6.5, 6.2]
+ * Warm brass wall sconce lantern for architectural hall walls.
+ */
+function buildWallSconce(brassMat: THREE.Material): THREE.Group {
+  const g = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 14), brassMat);
+  plate.rotation.x = Math.PI / 2;
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.16, 8), brassMat);
+  arm.rotation.x = Math.PI / 2;
+  arm.position.z = 0.08;
+  const globe = new THREE.Mesh(
+    new THREE.SphereGeometry(0.095, 14, 12),
+    makeMat({ color: '#fff7e0', emissive: '#ffd66b', emissiveIntensity: 1.15, roughness: 0.2 })
+  );
+  globe.position.set(0, 0.05, 0.15);
+  g.add(plate, arm, globe);
+  return g;
+}
+
+/**
+ * Architectural curved brass floor reading lamp.
+ */
+function buildFloorLamp(brassMat: THREE.Material, shadeHex: string): THREE.Group {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.05, 16), brassMat);
+  base.position.y = 0.025;
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.05, 0),
+    new THREE.Vector3(0, 1.55, 0),
+    new THREE.Vector3(0, 2.05, 0.24),
+    new THREE.Vector3(0, 1.92, 0.56),
+  ]);
+  const pole = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.022, 8, false), brassMat);
+  const shade = new THREE.Mesh(
+    new THREE.ConeGeometry(0.24, 0.2, 16, 1, true),
+    makeMat({ color: shadeHex, roughness: 0.35, side: THREE.DoubleSide })
+  );
+  shade.position.set(0, 1.84, 0.56);
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.07, 10, 10),
+    makeMat({ color: '#fffbeb', emissive: '#ffd66b', emissiveIntensity: 1.25 })
+  );
+  bulb.position.set(0, 1.78, 0.56);
+  g.add(base, pole, shade, bulb);
+  return g;
+}
+
+/**
+ * Builds the entire cozy, richly furnished walkable Grand Infopolis BID Cultural Center!
  */
 export function buildKnigogradWorld(
   renderer: THREE.WebGLRenderer,
@@ -596,27 +995,30 @@ export function buildKnigogradWorld(
 
   const texLoader = new THREE.TextureLoader();
 
-  /* ---- Rich Architectural Material Palette (sculptural mid-tones, zero blown-out white) ---- */
-  const wallCreamMat = makeMat({ color: '#d9cfbe', roughness: 0.88, metalness: 0.0 });
-  const wallLibMat = makeMat({ color: '#c7d5d8', roughness: 0.86, metalness: 0.0 });
-  const wallHallMat = makeMat({ color: '#243554', roughness: 0.82, metalness: 0.04 });
-  const wallTrimMat = makeMat({ color: '#7a5434', roughness: 0.62 });
-  const oakMat = makeMat({ color: '#a8723e', roughness: 0.56, metalness: 0.04 });
-  const walnutMat = makeMat({ color: '#5b3920', roughness: 0.5, metalness: 0.05 });
-  const brassMat = makeMat({ color: '#d4a345', roughness: 0.24, metalness: 0.86 });
-  const darkMetalMat = makeMat({ color: '#243143', roughness: 0.3, metalness: 0.72 });
-  const whiteStudioMat = makeMat({ color: '#e5eaf2', roughness: 0.45, metalness: 0.04 });
-  const tealMat = makeMat({ color: '#135c75', roughness: 0.55, metalness: 0.06 });
-  const crimsonMat = makeMat({ color: '#c41e2e', roughness: 0.5, metalness: 0.06 });
-  const navyMat = makeMat({ color: '#13294b', roughness: 0.52, metalness: 0.1 });
-  const paperMat = makeMat({ color: '#f7f4ec', roughness: 0.88 });
+  /* ---- Rich Architectural Material Palette ---- */
+  const wallCreamMat = makeMat({ color: '#ded5c5', roughness: 0.86, metalness: 0.0 });
+  const wallLibMat = makeMat({ color: '#c4d4d9', roughness: 0.85, metalness: 0.0 });
+  const brickTex = createBrickWallTexture(renderer, '#223352', '#1b2a45', '#152138');
+  const wallHallMat = makeMat({ map: brickTex, roughness: 0.84, metalness: 0.04 });
+  const wallTrimMat = makeMat({ color: '#704b2d', roughness: 0.58 });
+  const oakMat = makeMat({ color: '#ad7742', roughness: 0.52, metalness: 0.04 });
+  const walnutMat = makeMat({ color: '#58361d', roughness: 0.46, metalness: 0.06 });
+  const brassMat = makeMat({ color: '#d8a948', roughness: 0.22, metalness: 0.88 });
+  const darkMetalMat = makeMat({ color: '#222f42', roughness: 0.28, metalness: 0.76 });
+  const whiteStudioMat = makeMat({ color: '#ecf0f7', roughness: 0.4, metalness: 0.04 });
+  const tealMat = makeMat({ color: '#135c75', roughness: 0.52, metalness: 0.06 });
+  const crimsonMat = makeMat({ color: '#c41e2e', roughness: 0.46, metalness: 0.06 });
+  const navyMat = makeMat({ color: '#13294b', roughness: 0.5, metalness: 0.1 });
+  const paperMat = makeMat({ color: '#faf6ee', roughness: 0.85 });
+  const marbleMat = makeMat({ color: '#f3eee4', roughness: 0.24, metalness: 0.04 });
 
-  const oakFloorTex = createWoodFloorTexture(renderer, '#b88b5a', '#ac7e4e', 'rgba(72,42,18,0.22)');
+  const oakFloorTex = createWoodFloorTexture(renderer, '#bc8e5d', '#ae7f4f', 'rgba(72,42,18,0.22)');
   oakFloorTex.repeat.set(7, 5);
-  const studioFloorTex = createWoodFloorTexture(renderer, '#c5bfb4', '#b8b1a5', 'rgba(19,41,75,0.12)');
+  const studioFloorTex = createWoodFloorTexture(renderer, '#cfc9be', '#c2bbb0', 'rgba(19,41,75,0.11)');
   studioFloorTex.repeat.set(3.5, 4);
-  const hallFloorTex = createWoodFloorTexture(renderer, '#2c364b', '#252e40', 'rgba(255,214,107,0.1)');
+  const hallFloorTex = createWoodFloorTexture(renderer, '#2b364c', '#232c40', 'rgba(255,214,107,0.11)');
   hallFloorTex.repeat.set(4, 4.5);
+  const atriumTileTex = createAtriumTileTexture(renderer);
 
   const addCollider = (cx: number, cz: number, w: number, d: number) => {
     colliders.push({
@@ -627,23 +1029,74 @@ export function buildKnigogradWorld(
     });
   };
 
-  /* ---- 1. GRAND ARCHITECTURAL FLOORS & CARPET RUNNERS ---- */
-  // Main cohesive floor slab covering Atrium + West + North + East
+  /* ---- 1. GRAND ARCHITECTURAL FLOORS, MUSEUM PLINTH & WOVEN CARPET RUNNERS ---- */
+  const plinthUpper = new THREE.Mesh(
+    new THREE.BoxGeometry(31.2, 1.05, 20.7),
+    makeMat({ color: '#14233b', roughness: 0.62, metalness: 0.16 })
+  );
+  plinthUpper.position.set(0, -0.82, -0.5);
+  plinthUpper.receiveShadow = true;
+  root.add(plinthUpper);
+
+  const plinthBrassTrim = new THREE.Mesh(
+    new THREE.BoxGeometry(31.42, 0.1, 20.92),
+    brassMat
+  );
+  plinthBrassTrim.position.set(0, -0.32, -0.5);
+  root.add(plinthBrassTrim);
+
+  const plinthLower = new THREE.Mesh(
+    new THREE.BoxGeometry(32.3, 0.38, 21.8),
+    makeMat({ color: '#0c1628', roughness: 0.7, metalness: 0.2 })
+  );
+  plinthLower.position.set(0, -1.52, -0.5);
+  root.add(plinthLower);
+
+  const plinthShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 29),
+    new THREE.MeshBasicMaterial({
+      map: createContactShadowTexture(),
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+    })
+  );
+  plinthShadow.rotation.x = -Math.PI / 2;
+  plinthShadow.position.set(0, -1.72, -0.5);
+  root.add(plinthShadow);
+
+  // Main warm oak parquet floor slab
   const mainFloor = new THREE.Mesh(
     new THREE.BoxGeometry(30, 0.3, 19.5),
-    makeMat({ map: oakFloorTex, roughness: 0.65, metalness: 0.03 })
+    makeMat({ map: oakFloorTex, roughness: 0.62, metalness: 0.04 })
   );
   mainFloor.position.set(0, -0.15, -0.5);
   mainFloor.receiveShadow = true;
   root.add(mainFloor);
   floorClickables.push(mainFloor);
 
-  // Zone 2 (Editorial) slightly distinct light studio floor inlay
+  // Central Atrium terrazzo & brass inlay floor panel
+  const atriumTile = new THREE.Mesh(
+    new THREE.BoxGeometry(8.8, 0.028, 7.8),
+    makeMat({
+      map: atriumTileTex,
+      roughness: 0.42,
+      metalness: 0.06,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    })
+  );
+  atriumTile.position.set(0, 0.014, 3.2);
+  atriumTile.receiveShadow = true;
+  root.add(atriumTile);
+  floorClickables.push(atriumTile);
+
+  // Zone 2 (Editorial) light Scandinavian wood studio inlay
   const editFloor = new THREE.Mesh(
     new THREE.BoxGeometry(9.2, 0.03, 10.6),
     makeMat({
       map: studioFloorTex,
-      roughness: 0.62,
+      roughness: 0.58,
       polygonOffset: true,
       polygonOffsetFactor: -1,
     })
@@ -653,12 +1106,12 @@ export function buildKnigogradWorld(
   root.add(editFloor);
   floorClickables.push(editFloor);
 
-  // Zone 3 (Biblionight Hall) warm dark slate parquet inlay
+  // Zone 3 (Biblionight Hall) dark loft timber floor inlay
   const hallFloor = new THREE.Mesh(
     new THREE.BoxGeometry(10.0, 0.03, 13.4),
     makeMat({
       map: hallFloorTex,
-      roughness: 0.58,
+      roughness: 0.56,
       polygonOffset: true,
       polygonOffsetFactor: -1,
     })
@@ -668,38 +1121,29 @@ export function buildKnigogradWorld(
   root.add(hallFloor);
   floorClickables.push(hallFloor);
 
-  // Directional carpet runners radiating from the Central Atrium into each wing!
+  // Directional woven carpet runners with brass trim strips
   const makeRunner = (x: number, z: number, w: number, d: number, color: string) => {
     const rug = new THREE.Mesh(
       new THREE.BoxGeometry(w, 0.024, d),
       makeMat({
         color,
-        roughness: 0.9,
+        roughness: 0.88,
         polygonOffset: true,
         polygonOffsetFactor: -2,
       })
     );
-    rug.position.set(x, 0.025, z);
+    rug.position.set(x, 0.026, z);
     rug.receiveShadow = true;
     root.add(rug);
     floorClickables.push(rug);
   };
-  makeRunner(-4.2, 3.2, 6.2, 1.5, '#135c75'); // Teal runner to Library
-  makeRunner(0, 0.9, 1.8, 5.2, '#c41e2e'); // Crimson runner to Editorial
-  makeRunner(4.2, 3.2, 6.2, 1.5, '#b45309'); // Warm gold runner to Biblionight
+  makeRunner(-4.2, 2.2, 5.6, 1.5, '#135c75');
+  makeRunner(0, -0.4, 1.8, 4.4, '#c41e2e');
+  makeRunner(4.2, 2.2, 5.6, 1.5, '#b45309');
 
-  // Warm circular atrium welcome rug under central tree bench
-  const atriumRug = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.6, 2.6, 0.024, 32),
-    makeMat({ color: '#1b355c', roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -2 })
-  );
-  atriumRug.position.set(0, 0.025, 3.4);
-  atriumRug.receiveShadow = true;
-  root.add(atriumRug);
-  floorClickables.push(atriumRug);
-
-  /* ---- 2. ARCHITECTURAL BACK & SIDE WALLS WITH WARM SUNLIT ARCHED WINDOWS ---- */
-  const wallH = 4.2;
+  /* ---- 2. ARCHITECTURAL WALLS WITH PILASTERS, CORNICES, SCONCES & ARCHED SUNLIT WINDOWS ---- */
+  const wallH = 4.35;
+  const wallCapMat = makeMat({ color: '#f4eee3', roughness: 0.5, metalness: 0.04 });
   const buildWall = (
     x: number,
     z: number,
@@ -713,50 +1157,91 @@ export function buildKnigogradWorld(
     wall.castShadow = true;
     wall.receiveShadow = true;
     root.add(wall);
-    // Warm oak wainscoting trim strip along bottom
-    const dado = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.85, d + 0.04), wallTrimMat);
-    dado.position.set(x, 0.425, z);
+    // Warm carved wainscoting dado + chair rail molding
+    const dado = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, 0.88, d + 0.05), wallTrimMat);
+    dado.position.set(x, 0.44, z);
     root.add(dado);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(w + 0.09, 0.07, d + 0.09), walnutMat);
+    rail.position.set(x, 0.9, z);
+    root.add(rail);
+    // Crisp architectural cornice cap molding
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.12, d + 0.1), wallCapMat);
+    cap.position.set(x, wallH + 0.06, z);
+    root.add(cap);
     if (withCollider) addCollider(x, z, w + 0.35, d + 0.35);
     return wall;
   };
 
-  // Back walls (North perimeter) with distinct room personalities
-  buildWall(-9.8, -6.9, 10.6, 0.32, wallLibMat); // Library back wall (calm slate-sage)
-  buildWall(0, -9.8, 9.6, 0.32, wallCreamMat); // Editorial back wall (warm stone)
-  buildWall(9.8, -6.9, 10.6, 0.32, wallHallMat); // Biblionight back wall (deep festival navy)
+  buildWall(-9.8, -6.9, 10.6, 0.34, wallLibMat);
+  buildWall(0, -9.8, 9.6, 0.34, wallCreamMat);
+  buildWall(9.8, -6.9, 10.6, 0.34, wallHallMat);
+  buildWall(-14.9, -0.3, 0.34, 13.6, wallLibMat);
+  buildWall(14.9, -0.3, 0.34, 13.6, wallHallMat);
+  buildWall(-4.7, -8.35, 0.34, 3.2, wallCreamMat);
+  buildWall(4.7, -8.35, 0.34, 3.2, wallCreamMat);
 
-  // Side outer walls
-  buildWall(-14.9, -0.3, 0.32, 13.6, wallLibMat); // West outer wall
-  buildWall(14.9, -0.3, 0.32, 13.6, wallHallMat); // East outer wall
+  // Fluted architectural pilasters + glowing brass wall sconces along perimeter walls
+  const addPilaster = (x: number, z: number, rotY = 0, withSconce = false) => {
+    const p = new THREE.Group();
+    p.position.set(x, 0, z);
+    p.rotation.y = rotY;
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.28, wallH, 0.16), walnutMat);
+    shaft.position.y = wallH / 2;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.32, 0.22), walnutMat);
+    base.position.y = 0.16;
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.24), brassMat);
+    cap.position.y = wallH - 0.06;
+    p.add(shaft, base, cap);
+    if (withSconce) {
+      const sc = buildWallSconce(brassMat);
+      sc.position.set(0, 2.65, 0.09);
+      p.add(sc);
+    }
+    root.add(p);
+  };
+  addPilaster(-14.7, -6.7, 0, false);
+  addPilaster(-9.8, -6.7, 0, true);
+  addPilaster(-4.85, -6.7, 0, false);
+  addPilaster(-4.5, -9.6, 0, true);
+  addPilaster(4.5, -9.6, 0, true);
+  addPilaster(5.1, -6.7, 0, true);
+  addPilaster(14.65, -6.7, 0, false);
+  addPilaster(-14.7, 4.2, Math.PI / 2, true);
+  addPilaster(14.7, 4.2, -Math.PI / 2, true);
 
-  // Editorial side wing connectors
-  buildWall(-4.7, -8.35, 0.32, 3.2, wallCreamMat);
-  buildWall(4.7, -8.35, 0.32, 3.2, wallCreamMat);
+  // Exposed warm timber cutaway ceiling beams along the back roofs (never obstructs camera!)
+  [-11.8, -7.8].forEach((bx) => {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 3.4), walnutMat);
+    beam.position.set(bx, wallH - 0.06, -5.2);
+    root.add(beam);
+  });
+  [-2.8, 2.8].forEach((bx) => {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 3.2), walnutMat);
+    beam.position.set(bx, wallH - 0.06, -8.2);
+    root.add(beam);
+  });
 
-  // Architectural Sunlit Window Texture (sky gradient + warm sunbeams + campus foliage)
+  // Sunlit Arched Window Texture + Volumetric Sunbeam Light Shafts
   const windowCanvas = document.createElement('canvas');
   windowCanvas.width = 256;
   windowCanvas.height = 320;
   const wCtx = windowCanvas.getContext('2d')!;
   const skyGrad = wCtx.createLinearGradient(0, 0, 0, 320);
-  skyGrad.addColorStop(0, '#7cb8e8');
-  skyGrad.addColorStop(0.62, '#c7e3f7');
-  skyGrad.addColorStop(1, '#f4e3c1');
+  skyGrad.addColorStop(0, '#6bb2ea');
+  skyGrad.addColorStop(0.58, '#c7e6fb');
+  skyGrad.addColorStop(1, '#f7e5c4');
   wCtx.fillStyle = skyGrad;
   wCtx.fillRect(0, 0, 256, 320);
-  // Soft distant trees outside window
-  wCtx.fillStyle = '#5a8f6a';
+  wCtx.fillStyle = '#4e8860';
   wCtx.beginPath();
   wCtx.arc(46, 285, 62, 0, Math.PI * 2);
   wCtx.arc(138, 295, 74, 0, Math.PI * 2);
   wCtx.arc(220, 280, 58, 0, Math.PI * 2);
   wCtx.fill();
-  // Warm diagonal sunbeam highlight across glass
-  wCtx.fillStyle = 'rgba(255, 250, 224, 0.28)';
+  wCtx.fillStyle = 'rgba(255, 252, 230, 0.34)';
   wCtx.beginPath();
-  wCtx.moveTo(0, 40);
-  wCtx.lineTo(145, 0);
+  wCtx.moveTo(0, 35);
+  wCtx.lineTo(148, 0);
   wCtx.lineTo(256, 195);
   wCtx.lineTo(95, 320);
   wCtx.closePath();
@@ -764,39 +1249,67 @@ export function buildKnigogradWorld(
   const windowSkyTex = new THREE.CanvasTexture(windowCanvas);
   windowSkyTex.colorSpace = THREE.SRGBColorSpace;
 
-  const addWindow = (x: number, y: number, z: number, w: number, h: number, rotY = 0) => {
+  const sunbeamMat = new THREE.MeshBasicMaterial({
+    color: '#fff6d4',
+    transparent: true,
+    opacity: 0.075,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  const addWindow = (x: number, y: number, z: number, w: number, h: number, rotY = 0, withSunbeam = true) => {
     const wg = new THREE.Group();
     wg.position.set(x, y, z);
     wg.rotation.y = rotY;
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, h + 0.2, 0.14), walnutMat);
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(w + 0.34, 0.1, 0.26), walnutMat);
-    sill.position.set(0, -h / 2 - 0.08, 0.08);
+
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.22, h + 0.22, 0.14), walnutMat);
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(w + 0.38, 0.11, 0.3), walnutMat);
+    sill.position.set(0, -h / 2 - 0.08, 0.1);
     const glass = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
       makeMat({
         map: windowSkyTex,
         emissiveMap: windowSkyTex,
-        emissive: new THREE.Color('#fff4d6'),
-        emissiveIntensity: 0.32,
-        roughness: 0.15,
+        emissive: new THREE.Color('#fff5d9'),
+        emissiveIntensity: 0.38,
+        roughness: 0.14,
       })
     );
     glass.position.z = 0.078;
-    // Crisp wooden mullions placed cleanly IN FRONT of the glass
-    const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, h, 0.05), walnutMat);
+
+    // Arched decorative crown above window
+    const crownArch = new THREE.Mesh(new THREE.TorusGeometry(w * 0.5, 0.06, 8, 20, Math.PI), walnutMat);
+    crownArch.position.set(0, h / 2 + 0.05, 0.05);
+
+    const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.065, h, 0.05), walnutMat);
     vBar.position.z = 0.1;
-    const hBar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.07, 0.05), walnutMat);
-    hBar.position.set(0, 0.15, 0.1);
-    wg.add(frame, sill, glass, vBar, hBar);
+    const hBar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.065, 0.05), walnutMat);
+    hBar.position.set(0, 0.18, 0.1);
+
+    // Tiny potted sill herb for lived-in warmth
+    const miniPot = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.12, 10), crimsonMat);
+    miniPot.position.set(w * 0.3, -h / 2 + 0.04, 0.16);
+    const miniLeaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.09, 0), makeMat({ color: '#2d6a4f', roughness: 0.7 }));
+    miniLeaf.position.set(w * 0.3, -h / 2 + 0.14, 0.16);
+
+    wg.add(frame, sill, glass, crownArch, vBar, hBar, miniPot, miniLeaf);
+
+    if (withSunbeam) {
+      const shaft = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.85, 2.9), sunbeamMat);
+      shaft.position.set(0, -1.05, 1.05);
+      shaft.rotation.x = -0.62;
+      wg.add(shaft);
+    }
+
     root.add(wg);
   };
-  addWindow(-12.2, 2.35, -6.7, 1.9, 2.15);
-  addWindow(-7.2, 2.35, -6.7, 1.9, 2.15);
-  addWindow(-2.25, 2.4, -9.6, 2.0, 2.15);
-  addWindow(2.25, 2.4, -9.6, 2.0, 2.15);
-  addWindow(-14.7, 2.35, 1.8, 2.0, 2.15, Math.PI / 2);
+  addWindow(-12.2, 2.38, -6.7, 1.9, 2.15, 0, true);
+  addWindow(-7.2, 2.38, -6.7, 1.9, 2.15, 0, false);
+  addWindow(-2.25, 2.42, -9.6, 2.0, 2.15, 0, true);
+  addWindow(2.25, 2.42, -9.6, 2.0, 2.15, 0, true);
+  addWindow(-14.7, 2.38, 1.8, 2.0, 2.15, Math.PI / 2, true);
 
-  /* ---- 3. THREE GRAND ARCHWAYS WITH READABLE ZONE SIGNS ---- */
+  /* ---- 3. THREE GRAND ARCHITECTURAL ARCHWAYS WITH CURVED MOULDINGS & SCONCES ---- */
   const buildZoneArch = (
     x: number,
     z: number,
@@ -811,17 +1324,24 @@ export function buildKnigogradWorld(
     arch.rotation.y = rotY;
 
     [-2.05, 2.05].forEach((px) => {
-      const col = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.65, 0.36), walnutMat);
-      col.position.set(px, 1.825, 0);
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.48), walnutMat);
+      plinth.position.set(px, 0.19, 0);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 3.3, 14), walnutMat);
+      col.position.set(px, 2.0, 0);
       col.castShadow = true;
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.44), brassMat);
-      cap.position.set(px, 3.65, 0);
-      arch.add(col, cap);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.48), brassMat);
+      cap.position.set(px, 3.68, 0);
+      const sc = buildWallSconce(brassMat);
+      sc.position.set(px, 2.35, 0.2);
+      arch.add(plinth, col, cap, sc);
     });
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.34, 0.4), accentMat);
-    lintel.position.set(0, 3.82, 0);
+
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.36, 0.44), accentMat);
+    lintel.position.set(0, 3.88, 0);
     lintel.castShadow = true;
-    arch.add(lintel);
+    const brassStrip = new THREE.Mesh(new THREE.BoxGeometry(4.78, 0.06, 0.48), brassMat);
+    brassStrip.position.set(0, 3.7, 0);
+    arch.add(lintel, brassStrip);
 
     const plaqueTex = createPlaqueTexture(renderer, {
       bg: accentHex,
@@ -836,20 +1356,19 @@ export function buildKnigogradWorld(
       brassMat,
       brassMat,
       brassMat,
-      makeMat({ map: plaqueTex, roughness: 0.35 }),
-      makeMat({ map: plaqueTex, roughness: 0.35 }),
+      makeMat({ map: plaqueTex, roughness: 0.32 }),
+      makeMat({ map: plaqueTex, roughness: 0.32 }),
     ]);
-    sign.position.set(0, 3.85, 0.22);
+    sign.position.set(0, 3.92, 0.25);
     arch.add(sign);
     root.add(arch);
 
-    // Colliders only on the two arch columns so the middle opening is wide & walkable!
     const cos = Math.cos(rotY);
     const sin = Math.sin(rotY);
     [-2.05, 2.05].forEach((px) => {
       const wx = x + px * cos;
       const wz = z - px * sin;
-      addCollider(wx, wz, 0.55, 0.55);
+      addCollider(wx, wz, 0.56, 0.56);
     });
   };
 
@@ -857,8 +1376,26 @@ export function buildKnigogradWorld(
   buildZoneArch(0, -1.65, 0, 'ПРОФ-ТРЕК 02 · ИЗДАТЕЛЬСТВО', 'РЕДАКЦИЯ', '#c41e2e', crimsonMat);
   buildZoneArch(4.75, 2.2, -Math.PI / 2, 'ПРОФ-ТРЕК 03 · КРЕАТИВ', 'БИБЛИОНОЧЬ', '#13294b', navyMat);
 
-  // Framed Mascot Sticker Posters on 3D Hall Walls
-  const addStickerPoster = (
+  /* ---- CRISP HIGH-RES BRANDED MASCOT STICKER DISPLAYS (WALL LIGHTBOXES & FLOOR STANDEES!) ---- */
+  const loadSharpStickerMat = (stickerUrl: string) => {
+    const tex = texLoader.load(stickerUrl);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return makeMat({
+      map: tex,
+      transparent: true,
+      alphaTest: 0.08,
+      roughness: 0.38,
+      metalness: 0.02,
+      emissive: new THREE.Color('#ffffff'),
+      emissiveMap: tex,
+      emissiveIntensity: 0.14,
+      side: THREE.DoubleSide,
+    });
+  };
+
+  /** Illuminated gallery wall display for crisp die-cut mascot stickers */
+  const addStickerWallDisplay = (
     x: number,
     y: number,
     z: number,
@@ -871,53 +1408,130 @@ export function buildKnigogradWorld(
     const pg = new THREE.Group();
     pg.position.set(x, y, z);
     pg.rotation.y = rotY;
-    const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(pw + 0.14, ph + 0.14, 0.05),
-      makeMat({ color: accentHex, roughness: 0.45 })
+    const outerFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(pw + 0.16, ph + 0.16, 0.07),
+      makeMat({ color: accentHex, roughness: 0.42, metalness: 0.12 })
+    );
+    outerFrame.castShadow = true;
+    const brassTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(pw + 0.06, ph + 0.06, 0.078),
+      brassMat
     );
     const backing = new THREE.Mesh(
       new THREE.PlaneGeometry(pw, ph),
-      makeMat({ color: '#ffffff', roughness: 0.7 })
+      makeMat({ color: '#fdfbf7', roughness: 0.65 })
     );
-    backing.position.z = 0.028;
-    const tex = texLoader.load(stickerUrl);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const art = new THREE.Mesh(
-      new THREE.PlaneGeometry(pw - 0.12, ph - 0.12),
-      makeMat({ map: tex, transparent: true, roughness: 0.5 })
-    );
-    art.position.z = 0.032;
-    pg.add(frame, backing, art);
+    backing.position.z = 0.042;
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(pw - 0.08, ph - 0.08), loadSharpStickerMat(stickerUrl));
+    art.position.z = 0.048;
+    pg.add(outerFrame, brassTrim, backing, art);
     root.add(pg);
   };
 
-  addStickerPoster(-7.2, 2.7, -6.72, 0, 1.35, 1.2, STICKERS.database, '#135c75');
-  addStickerPoster(-2.6, 2.7, -9.62, 0, 1.3, 1.15, STICKERS.editing, '#c41e2e');
-  addStickerPoster(12.2, 2.7, -6.72, 0, 1.35, 1.2, STICKERS.content, '#0284c7');
-  addStickerPoster(-3.1, 2.5, -1.46, 0, 1.25, 1.05, STICKERS.heroBid, '#13294b');
-  addStickerPoster(3.1, 2.5, -1.46, 0, 1.25, 1.05, STICKERS.vibe, '#13294b');
+  /** Free-standing architectural museum standee for die-cut transparent mascots */
+  const addMascotStandee = (
+    x: number,
+    z: number,
+    rotY: number,
+    w: number,
+    h: number,
+    stickerUrl: string,
+    withCol = true
+  ) => {
+    const sg = new THREE.Group();
+    sg.position.set(x, 0, z);
+    sg.rotation.y = rotY;
 
-  /* ---- 4. CENTRAL ATRIUM (COZY FOYER WITH WELCOME BENCH, TREE, MENTOR & POSTERS) ---- */
-  // Circular oak bench with lush centerpiece tree in atrium
-  const benchRing = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.44, 24), oakMat);
-  benchRing.position.set(0, 0.22, 2.1);
-  benchRing.castShadow = true;
-  benchRing.receiveShadow = true;
-  root.add(benchRing);
-  const centerTree = buildIndoorPlant(1.38, '#13294b');
-  centerTree.position.set(0, 0.4, 2.1);
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.44, w * 0.48, 0.12, 20), walnutMat);
+    plinth.position.y = 0.06;
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
+    const brassRim = new THREE.Mesh(new THREE.TorusGeometry(w * 0.44, 0.018, 8, 22), brassMat);
+    brassRim.rotation.x = Math.PI / 2;
+    brassRim.position.y = 0.12;
+
+    const cutout = new THREE.Mesh(new THREE.PlaneGeometry(w, h), loadSharpStickerMat(stickerUrl));
+    cutout.position.set(0, 0.12 + h / 2, 0);
+    sg.add(plinth, brassRim, cutout);
+    root.add(sg);
+    if (withCol) addCollider(x, z, w * 0.72, 0.55);
+  };
+
+  // Grand Atrium Wide Department Banner floating cleanly atop the Central Archway!
+  const grandBannerGroup = new THREE.Group();
+  grandBannerGroup.position.set(0, 4.78, -1.42);
+  const grandBannerMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.8, 1.9),
+    loadSharpStickerMat(STICKERS.bannerBid)
+  );
+  grandBannerGroup.add(grandBannerMesh);
+  root.add(grandBannerGroup);
+
+  // Atrium Mascot Standees greeting visitors on both sides of the entrance!
+  addMascotStandee(-3.55, 4.95, 0.45, 1.32, 1.32, STICKERS.heroBid, true);
+  addMascotStandee(3.55, 4.85, -0.45, 1.48, 1.12, STICKERS.teamIdea, true);
+
+  // Hall 1 (Библиотека) — 3 crisp high-res mascot gallery displays
+  addStickerWallDisplay(-5.95, 2.55, -6.7, 0, 1.25, 1.25, STICKERS.inResource, '#135c75');
+  addStickerWallDisplay(-14.68, 2.55, 4.6, Math.PI / 2, 1.25, 1.25, STICKERS.systematize, '#135c75');
+  addStickerWallDisplay(-14.68, 2.55, -2.8, Math.PI / 2, 1.22, 1.22, STICKERS.gost, '#0f766e');
+
+  // Hall 2 (Редакция) — 3 crisp high-res mascot gallery displays
+  addStickerWallDisplay(-4.48, 2.55, -8.35, Math.PI / 2, 1.22, 1.22, STICKERS.sourceCheck, '#c41e2e');
+  addStickerWallDisplay(4.48, 2.55, -8.35, -Math.PI / 2, 1.22, 1.22, STICKERS.noFormat, '#c41e2e');
+  addStickerWallDisplay(0, 3.35, -9.6, 0, 1.15, 1.15, STICKERS.editing, '#13294b');
+
+  // Hall 3 (Библионочь) — 3 crisp high-res mascot gallery displays
+  addStickerWallDisplay(12.2, 2.75, -6.7, 0, 1.22, 1.34, STICKERS.ideasFull, '#c41e2e');
+  addStickerWallDisplay(14.68, 2.55, 3.6, -Math.PI / 2, 1.28, 1.28, STICKERS.content, '#0284c7');
+  addStickerWallDisplay(14.68, 2.55, -0.35, -Math.PI / 2, 1.42, 1.08, STICKERS.vibe, '#13294b');
+
+  /* ---- 4. CENTRAL ATRIUM (GRAND FOYER WITH VELVET BENCH, SCULPTURAL TREE & RECEPTION) ---- */
+  // Circular velvet-cushioned oak lounge bench with brass trim & glowing under-strip
+  const benchBase = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.22, 0.34, 28), walnutMat);
+  benchBase.position.set(0, 0.17, 2.1);
+  benchBase.castShadow = true;
+  benchBase.receiveShadow = true;
+  const benchCushion = new THREE.Mesh(
+    new THREE.TorusGeometry(0.95, 0.24, 12, 28),
+    makeMat({ color: '#1b4965', roughness: 0.84 })
+  );
+  benchCushion.rotation.x = Math.PI / 2;
+  benchCushion.scale.set(1, 1, 0.45);
+  benchCushion.position.set(0, 0.39, 2.1);
+  const benchRingBrass = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.025, 8, 28), brassMat);
+  benchRingBrass.rotation.x = Math.PI / 2;
+  benchRingBrass.position.set(0, 0.04, 2.1);
+  root.add(benchBase, benchCushion, benchRingBrass);
+
+  const centerTree = buildIndoorPlant(1.42, '#13294b', true);
+  centerTree.position.set(0, 0.38, 2.1);
   root.add(centerTree);
-  addCollider(0, 2.1, 2.35, 2.35);
+  addCollider(0, 2.1, 2.4, 2.4);
 
-  // Welcome Kiosk Desk on South-West of Atrium
-  const welcomeDesk = buildDesk(2.0, 0.78, 0.88, walnutMat, brassMat);
-  welcomeDesk.position.set(-2.5, 0, 5.4);
+  // Architectural Reception Desk with marble countertop & slatted wood apron
+  const welcomeDesk = new THREE.Group();
+  welcomeDesk.position.set(-2.45, 0, 5.4);
   welcomeDesk.rotation.y = 0.28;
+  const deskBody = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.84, 0.78), walnutMat);
+  deskBody.position.y = 0.42;
+  deskBody.castShadow = true;
+  deskBody.receiveShadow = true;
+  const deskCounter = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.08, 0.88), marbleMat);
+  deskCounter.position.y = 0.86;
+  deskCounter.castShadow = true;
+  welcomeDesk.add(deskBody, deskCounter);
+  // Decorative vertical brass slats across reception front
+  for (let s = -4; s <= 4; s++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.74, 0.03), brassMat);
+    slat.position.set(s * 0.21, 0.42, 0.4);
+    welcomeDesk.add(slat);
+  }
   root.add(welcomeDesk);
-  addCollider(-2.5, 5.4, 2.1, 0.95);
+  addCollider(-2.45, 5.4, 2.15, 0.98);
 
   const welcomePlaque = new THREE.Mesh(
-    new THREE.BoxGeometry(1.65, 0.45, 0.06),
+    new THREE.BoxGeometry(1.68, 0.45, 0.06),
     makeMat({
       map: createPlaqueTexture(renderer, {
         bg: '#13294b',
@@ -927,22 +1541,26 @@ export function buildKnigogradWorld(
         width: 440,
         height: 120,
       }),
-      roughness: 0.35,
+      roughness: 0.32,
     })
   );
-  welcomePlaque.position.set(-2.42, 0.56, 5.76);
+  welcomePlaque.position.set(-2.36, 0.56, 5.82);
   welcomePlaque.rotation.y = 0.28;
   root.add(welcomePlaque);
 
-  // Friendly Atrium Mentor NPC waving near welcome desk
+  // Friendly Atrium Mentor NPC waving warmly near welcome desk
   const mentorAtrium = buildCharacter({
     jacketHex: '#135c75',
     pantsHex: '#1e293b',
-    hairHex: '#4a2f1d',
+    hairHex: '#4a2c18',
     accentHex: '#ffd66b',
-    scale: 1.04,
+    hairStyle: 'bob',
+    glasses: true,
+    scarf: true,
+    smile: 'happy',
+    scale: 1.03,
   });
-  mentorAtrium.root.position.set(-2.2, 0, 4.45);
+  mentorAtrium.root.position.set(-2.15, 0, 4.42);
   mentorAtrium.root.rotation.y = 0.52;
   root.add(mentorAtrium.root);
   npcs.push({
@@ -952,25 +1570,33 @@ export function buildKnigogradWorld(
     phase: 0,
   });
 
-  // Cozy Seating & Plants flanking Atrium
-  const atriumPlantR = buildIndoorPlant(1.05, '#c41e2e');
-  atriumPlantR.position.set(3.2, 0, 5.5);
-  root.add(atriumPlantR);
-  addCollider(3.2, 5.5, 0.9, 0.9);
-
-  const atriumChair = buildCozyArmchair('#135c75', oakMat);
-  atriumChair.position.set(2.3, 0, 5.2);
-  atriumChair.rotation.y = -0.65;
+  // Cozy Atrium Reading Corner (sculpted armchair + marble side table + potted Ficus)
+  const atriumChair = buildCozyArmchair('#1b6d8a', oakMat);
+  atriumChair.position.set(2.2, 0, 5.25);
+  atriumChair.rotation.y = -0.68;
   root.add(atriumChair);
-  addCollider(2.3, 5.2, 1.0, 1.0);
+  addCollider(2.2, 5.25, 1.0, 1.0);
 
-  // Hanging warm pendant lamps across Atrium & Wings
+  const sideTable = new THREE.Group();
+  sideTable.position.set(2.95, 0, 4.15);
+  const stTop = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.05, 18), marbleMat);
+  stTop.position.y = 0.52;
+  const stLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.5, 10), brassMat);
+  stLeg.position.y = 0.25;
+  const stBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.03, 14), brassMat);
+  stBase.position.y = 0.015;
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.038, 0.09, 10), crimsonMat);
+  cup.position.set(0.1, 0.59, 0.05);
+  sideTable.add(stTop, stLeg, stBase, cup);
+  root.add(sideTable);
+
+  // Hanging warm pendant chandelier lamps across Atrium & Wings
   [
-    [0, 3.9, 2.2, '#13294b'],
-    [-9.5, 3.9, -1.5, '#135c75'],
-    [-9.5, 3.9, 3.0, '#135c75'],
-    [0, 3.9, -5.6, '#c41e2e'],
-    [9.6, 3.9, 2.5, '#d97706'],
+    [0, 3.95, 2.2, '#13294b'],
+    [-9.5, 3.95, -1.5, '#135c75'],
+    [-9.5, 3.95, 3.0, '#135c75'],
+    [0, 3.95, -5.6, '#c41e2e'],
+    [9.6, 3.95, 2.5, '#d97706'],
   ].forEach(([lx, ly, lz, col]) => {
     const p = buildPendantLamp(brassMat, col as string);
     p.position.set(lx as number, ly as number, lz as number);
@@ -994,35 +1620,34 @@ export function buildKnigogradWorld(
     const accentHex =
       opts.workshop === 1 ? '#135c75' : opts.workshop === 2 ? '#c41e2e' : '#d97706';
 
-    // Glowing interactive floor ring at standPos
     const ringMat = makeMat({
       color: accentHex,
       emissive: accentHex,
-      emissiveIntensity: 0.65,
-      roughness: 0.3,
-      metalness: 0.2,
+      emissiveIntensity: 0.45,
+      roughness: 0.35,
+      metalness: 0.15,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.44,
     });
     const ringMesh = new THREE.Mesh(
-      new THREE.RingGeometry((opts.ringRadius ?? 0.72) - 0.12, opts.ringRadius ?? 0.72, 32),
+      new THREE.RingGeometry((opts.ringRadius ?? 0.62) - 0.075, opts.ringRadius ?? 0.62, 32),
       ringMat
     );
     ringMesh.rotation.x = -Math.PI / 2;
     ringMesh.position.set(opts.standPos.x, 0.045, opts.standPos.z);
     root.add(ringMesh);
 
-    // Floating crystal beacon
     const beaconGroup = new THREE.Group();
     beaconGroup.position.set(opts.pos.x, opts.labelY - 0.55, opts.pos.z);
+    beaconGroup.visible = false;
     const beaconMat = makeMat({
       color: accentHex,
       emissive: accentHex,
-      emissiveIntensity: 0.75,
-      roughness: 0.2,
+      emissiveIntensity: 0.55,
+      roughness: 0.25,
       metalness: 0.3,
     });
-    const beaconCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), beaconMat);
+    const beaconCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), beaconMat);
     beaconGroup.add(beaconCore);
     root.add(beaconGroup);
 
@@ -1037,9 +1662,9 @@ export function buildKnigogradWorld(
       done
     );
     labelSprite.position.set(opts.pos.x, opts.labelY + 0.15, opts.pos.z);
+    labelSprite.visible = false;
     root.add(labelSprite);
 
-    // Invisible simplified click hit box
     const hitMesh = new THREE.Mesh(
       new THREE.BoxGeometry(opts.hitSize[0], opts.hitSize[1], opts.hitSize[2]),
       new THREE.MeshBasicMaterial({ visible: false })
@@ -1075,59 +1700,82 @@ export function buildKnigogradWorld(
   /* =========================================================================
    * ZONE 1 (WEST WING): БИБЛИОТЕКА И ИНФОРМАЦИОННЫЙ ЦЕНТР
    * ========================================================================= */
-  // Rich perimeter bookcases along west wall so the library feels warm & full!
-  const libWallCase1 = buildFullBookcase(2.8, 2.9, walnutMat, 11);
+  const libWallCase1 = buildFullBookcase(2.8, 2.95, walnutMat, brassMat, 11, true);
   libWallCase1.position.set(-14.4, 0, -4.4);
   libWallCase1.rotation.y = Math.PI / 2;
   root.add(libWallCase1);
-  addCollider(-14.4, -4.4, 0.7, 2.9);
+  addCollider(-14.4, -4.4, 0.72, 2.9);
 
-  const libWallCase2 = buildFullBookcase(2.8, 2.9, walnutMat, 23);
+  const libWallCase2 = buildFullBookcase(2.8, 2.95, walnutMat, brassMat, 23, false);
   libWallCase2.position.set(-14.4, 0, -1.2);
   libWallCase2.rotation.y = Math.PI / 2;
   root.add(libWallCase2);
-  addCollider(-14.4, -1.2, 0.7, 2.9);
+  addCollider(-14.4, -1.2, 0.72, 2.9);
 
-  // Cozy reading corner in South-West (2 armchairs + coffee table + potted plant + framed art)
+  // Woven geometric Library reading rug
+  const libRugTex = createRugTexture(renderer, '#195d75', '#d4a345', '#7dd3fc');
   const libRug = new THREE.Mesh(
     new THREE.BoxGeometry(6.8, 0.025, 4.4),
-    makeMat({ color: '#1b6d8a', roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -1 })
+    makeMat({ map: libRugTex, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -1 })
   );
   libRug.position.set(-9.8, 0.025, 0.8);
   libRug.receiveShadow = true;
   root.add(libRug);
   floorClickables.push(libRug);
 
-  const libChair1 = buildCozyArmchair('#d97706', oakMat);
-  libChair1.position.set(-13.4, 0, 4.5);
-  libChair1.rotation.y = 0.75;
+  // Cozy reading lounge in South-West corner (armchair + floor lamp + coffee table)
+  const libChair1 = buildCozyArmchair('#c9722c', oakMat);
+  libChair1.position.set(-13.35, 0, 4.55);
+  libChair1.rotation.y = 0.72;
   root.add(libChair1);
-  addCollider(-13.4, 4.5, 1.0, 1.0);
+  addCollider(-13.35, 4.55, 1.0, 1.0);
 
-  const libPlant = buildIndoorPlant(1.15, '#135c75');
-  libPlant.position.set(-5.7, 0, -5.8);
+  const libLamp = buildFloorLamp(brassMat, '#135c75');
+  libLamp.position.set(-14.0, 0, 3.6);
+  libLamp.rotation.y = 0.9;
+  root.add(libLamp);
+
+  const libCoffeeTbl = new THREE.Group();
+  libCoffeeTbl.position.set(-12.2, 0, 4.75);
+  const lcTop = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.05, 20), marbleMat);
+  lcTop.position.y = 0.44;
+  lcTop.castShadow = true;
+  const lcLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.42, 12), walnutMat);
+  lcLeg.position.y = 0.21;
+  const lcBook = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.34), crimsonMat);
+  lcBook.position.set(-0.08, 0.485, 0.04);
+  lcBook.rotation.y = 0.3;
+  libCoffeeTbl.add(lcTop, lcLeg, lcBook);
+  root.add(libCoffeeTbl);
+  addCollider(-12.2, 4.75, 0.95, 0.95);
+
+  const libPlant = buildIndoorPlant(1.18, '#135c75', true);
+  libPlant.position.set(-5.65, 0, -5.85);
   root.add(libPlant);
-  addCollider(-5.7, -5.8, 0.9, 0.9);
+  addCollider(-5.65, -5.85, 0.9, 0.9);
 
-  // Real Knigograd illustration framed on back wall of Library
+  // Framed architectural artwork on back wall of Library
   const libArt = buildFramedArtwork(
     texLoader,
     renderer,
     MEDIA.sceneLibraryDesk,
     2.2,
-    1.55,
+    1.52,
     walnutMat,
     '#135c75'
   );
-  libArt.position.set(-9.7, 2.45, -6.68);
+  libArt.position.set(-9.7, 2.48, -6.68);
   root.add(libArt);
 
-  // Library Mentor NPC
+  // Library Mentor NPC (stylish bun + glasses + warm teal cardigan)
   const npcLib = buildCharacter({
     jacketHex: '#0f766e',
     pantsHex: '#334155',
-    hairHex: '#854d0e',
+    hairHex: '#7c4418',
     accentHex: '#7dd3fc',
+    hairStyle: 'bun',
+    glasses: true,
+    smile: 'gentle',
   });
   npcLib.root.position.set(-6.3, 0, -0.3);
   npcLib.root.rotation.y = -Math.PI / 2;
@@ -1137,15 +1785,21 @@ export function buildKnigogradWorld(
   // Station W1-0: Electronic Catalog Terminal
   const w1Desk0 = new THREE.Group();
   w1Desk0.position.set(-8.0, 0, 3.8);
-  w1Desk0.add(buildDesk(2.1, 1.05, 0.82, oakMat, darkMetalMat));
+  w1Desk0.add(buildDesk(2.15, 1.05, 0.82, oakMat, darkMetalMat, brassMat));
   const w1Mon = buildMonitor(createScreenCanvasTexture(renderer, 'catalog'), darkMetalMat);
-  w1Mon.position.set(-0.2, 0.82, -0.18);
+  w1Mon.position.set(-0.22, 0.82, -0.18);
   w1Desk0.add(w1Mon);
-  const w1Stack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.42), tealMat);
-  w1Stack.position.set(0.65, 0.9, 0.05);
-  w1Desk0.add(w1Stack);
+  const w1Stack1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.07, 0.42), tealMat);
+  w1Stack1.position.set(0.65, 0.855, 0.05);
+  const w1Stack2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.38), crimsonMat);
+  w1Stack2.position.set(0.66, 0.92, 0.04);
+  w1Stack2.rotation.y = 0.18;
+  const w1Chair = buildStudioChair('#135c75', darkMetalMat);
+  w1Chair.position.set(-0.15, 0, 0.72);
+  w1Chair.rotation.y = Math.PI;
+  w1Desk0.add(w1Stack1, w1Stack2, w1Chair);
   root.add(w1Desk0);
-  addCollider(-8.0, 3.8, 2.2, 1.15);
+  addCollider(-8.0, 3.8, 2.25, 1.25);
 
   registerStation({
     workshop: 1,
@@ -1156,11 +1810,11 @@ export function buildKnigogradWorld(
     labelY: 2.35,
   });
 
-  // Station W1-1: Systematic BBK Bookshelf Aisle
-  const bbkShelf = buildFullBookcase(2.8, 2.65, walnutMat, 42);
+  // Station W1-1: Systematic BBK Bookshelf Aisle with rolling brass ladder
+  const bbkShelf = buildFullBookcase(2.85, 2.7, walnutMat, brassMat, 42, true);
   bbkShelf.position.set(-12.2, 0, -5.65);
   const bbkHeader = new THREE.Mesh(
-    new THREE.BoxGeometry(1.75, 0.34, 0.08),
+    new THREE.BoxGeometry(1.78, 0.35, 0.08),
     makeMat({
       map: createPlaqueTexture(renderer, {
         bg: '#13294b',
@@ -1169,46 +1823,54 @@ export function buildKnigogradWorld(
         width: 400,
         height: 84,
       }),
-      roughness: 0.35,
+      roughness: 0.32,
     })
   );
-  bbkHeader.position.set(0, 2.86, 0.2);
+  bbkHeader.position.set(0, 2.94, 0.2);
   bbkShelf.add(bbkHeader);
   root.add(bbkShelf);
-  addCollider(-12.2, -5.65, 2.9, 0.8);
+  addCollider(-12.2, -5.65, 2.95, 0.85);
 
   registerStation({
     workshop: 1,
     taskIdx: 1,
     pos: new THREE.Vector3(-12.2, 0, -5.65),
     standPos: new THREE.Vector3(-12.2, 0, -4.15),
-    hitSize: [3.0, 2.9, 1.1],
+    hitSize: [3.0, 2.95, 1.15],
     labelY: 3.45,
   });
 
-  // Station W1-2: Cataloger Verification Desk
+  // Station W1-2: Cataloger Verification Desk (banker green lamp + wooden card drawers + open folio)
   const w1CatDesk = new THREE.Group();
   w1CatDesk.position.set(-12.2, 0, 1.3);
   w1CatDesk.rotation.y = Math.PI / 2;
-  w1CatDesk.add(buildDesk(2.0, 1.0, 0.82, oakMat, walnutMat));
-  const openLeft = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.44), paperMat);
+  w1CatDesk.add(buildDesk(2.05, 1.0, 0.82, oakMat, walnutMat, brassMat));
+  const openLeft = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.032, 0.44), paperMat);
   openLeft.position.set(-0.18, 0.85, 0.06);
   openLeft.rotation.z = 0.08;
-  const openRight = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.44), paperMat);
+  const openRight = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.032, 0.44), paperMat);
   openRight.position.set(0.16, 0.85, 0.06);
   openRight.rotation.z = -0.08;
-  const cardCab = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.34), walnutMat);
-  cardCab.position.set(0.62, 0.96, -0.08);
+  const cardCab = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.34), walnutMat);
+  cardCab.position.set(0.64, 0.98, -0.08);
+  // Brass card drawer handles
+  [-0.1, 0.1].forEach((dx) => {
+    [-0.07, 0.07].forEach((dy) => {
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.025, 0.02), brassMat);
+      handle.position.set(0.64 + dx, 0.98 + dy, 0.1);
+      w1CatDesk.add(handle);
+    });
+  });
   const lampShade = new THREE.Mesh(
-    new THREE.ConeGeometry(0.18, 0.16, 14),
-    makeMat({ color: '#157a4f', emissive: '#157a4f', emissiveIntensity: 0.35, roughness: 0.25 })
+    new THREE.ConeGeometry(0.19, 0.16, 16),
+    makeMat({ color: '#157a4f', emissive: '#157a4f', emissiveIntensity: 0.45, roughness: 0.22 })
   );
-  lampShade.position.set(-0.62, 1.22, -0.2);
-  const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.4, 8), brassMat);
-  lampStem.position.set(-0.62, 1.02, -0.2);
+  lampShade.position.set(-0.62, 1.24, -0.2);
+  const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.42, 8), brassMat);
+  lampStem.position.set(-0.62, 1.03, -0.2);
   w1CatDesk.add(openLeft, openRight, cardCab, lampStem, lampShade);
   root.add(w1CatDesk);
-  addCollider(-12.2, 1.3, 1.2, 2.1);
+  addCollider(-12.2, 1.3, 1.25, 2.15);
 
   registerStation({
     workshop: 1,
@@ -1219,13 +1881,16 @@ export function buildKnigogradWorld(
     labelY: 2.35,
   });
 
-  // Station W1-3: Illuminated Ocean Virtual Exhibition Pavilion
+  // Station W1-3: Illuminated Ocean Virtual Exhibition Pavilion (glass display plinth + mini bathyscaphe!)
   const w1Exh = new THREE.Group();
   w1Exh.position.set(-7.6, 0, -5.2);
-  const exhPed = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.88, 1.05), navyMat);
+  const exhPed = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.88, 1.1), navyMat);
   exhPed.position.y = 0.44;
   exhPed.castShadow = true;
-  w1Exh.add(exhPed);
+  const exhTrim = new THREE.Mesh(new THREE.BoxGeometry(2.92, 0.06, 1.16), brassMat);
+  exhTrim.position.y = 0.88;
+  w1Exh.add(exhPed, exhTrim);
+
   const exhPanel = buildFramedArtwork(
     texLoader,
     renderer,
@@ -1235,14 +1900,34 @@ export function buildKnigogradWorld(
     brassMat,
     '#0e3a59'
   );
-  exhPanel.position.set(0, 1.62, -0.18);
-  exhPanel.rotation.x = -0.1;
+  exhPanel.position.set(0, 1.66, -0.24);
+  exhPanel.rotation.x = -0.08;
   w1Exh.add(exhPanel);
-  const w1ExhLight = new THREE.PointLight('#38bdf8', 0.85, 5.5, 2);
-  w1ExhLight.position.set(0, 2.4, 0.85);
+
+  // Miniature museum bathyscaphe sculpture inside glowing glass dome on exhibition counter
+  const subHull = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.11, 0.22, 8, 12),
+    makeMat({ color: '#eab308', roughness: 0.3, metalness: 0.35 })
+  );
+  subHull.rotation.z = Math.PI / 2;
+  subHull.position.set(-0.75, 1.08, 0.22);
+  const subPort = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 10, 10),
+    makeMat({ color: '#38bdf8', emissive: '#38bdf8', emissiveIntensity: 0.8, roughness: 0.15 })
+  );
+  subPort.position.set(-0.75, 1.09, 0.31);
+  const glassDome = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.28, 0.38, 18),
+    makeMat({ color: '#bae6fd', transparent: true, opacity: 0.24, roughness: 0.1, depthWrite: false })
+  );
+  glassDome.position.set(-0.75, 1.1, 0.22);
+  w1Exh.add(subHull, subPort, glassDome);
+
+  const w1ExhLight = new THREE.PointLight('#38bdf8', 0.95, 6.0, 2);
+  w1ExhLight.position.set(0, 2.45, 0.85);
   w1Exh.add(w1ExhLight);
   root.add(w1Exh);
-  addCollider(-7.6, -5.2, 2.9, 1.2);
+  addCollider(-7.6, -5.2, 2.95, 1.25);
 
   registerStation({
     workshop: 1,
@@ -1256,52 +1941,82 @@ export function buildKnigogradWorld(
   /* =========================================================================
    * ZONE 2 (NORTH WING): ИЗДАТЕЛЬСТВО И РЕДАКЦИЯ ЖУРНАЛА «КУЛЬТУРА»
    * ========================================================================= */
-  // Editorial Wall Moodboard with real magazine illustrations
+  // Editorial Pin-Up Moodboard with oak slats + magazine spread artwork
+  const slatPanel = new THREE.Group();
+  slatPanel.position.set(0, 1.85, -9.6);
+  for (let i = -7; i <= 7; i++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.4, 0.04), oakMat);
+    slat.position.set(i * 0.16, 0, 0);
+    slatPanel.add(slat);
+  }
+  root.add(slatPanel);
+
   const editArt1 = buildFramedArtwork(
     texLoader,
     renderer,
     MEDIA.studioPrint,
-    1.9,
-    1.35,
+    1.85,
+    1.28,
     crimsonMat,
     '#c41e2e'
   );
-  editArt1.position.set(0, 2.5, -9.58);
+  editArt1.position.set(0, 1.98, -9.53);
   root.add(editArt1);
 
-  const editPlant = buildIndoorPlant(1.1, '#c41e2e');
+  // Editorial woven runner rug in warm cream & crimson
+  const editRugTex = createRugTexture(renderer, '#e8dfd1', '#c41e2e', '#13294b');
+  const editRug = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.024, 5.4),
+    makeMat({ map: editRugTex, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1 })
+  );
+  editRug.position.set(0, 0.028, -5.3);
+  editRug.receiveShadow = true;
+  root.add(editRug);
+  floorClickables.push(editRug);
+
+  const editPlant = buildIndoorPlant(1.12, '#c41e2e', true);
   editPlant.position.set(-3.9, 0, -9.0);
   root.add(editPlant);
   addCollider(-3.9, -9.0, 0.9, 0.9);
 
-  const editPlant2 = buildIndoorPlant(1.0, '#13294b');
+  const editPlant2 = buildIndoorPlant(1.04, '#13294b', false);
   editPlant2.position.set(3.9, 0, -9.0);
   root.add(editPlant2);
   addCollider(3.9, -9.0, 0.9, 0.9);
 
-  // Editorial Mentor NPC
+  // Editorial Chief Mentor NPC (stylish burgundy blazer, wavy hair, glasses)
   const npcEdit = buildCharacter({
-    jacketHex: '#c41e2e',
+    jacketHex: '#b91c2c',
     pantsHex: '#1e293b',
-    hairHex: '#1f2937',
+    hairHex: '#27201c',
     accentHex: '#ffd66b',
+    hairStyle: 'wavy',
+    glasses: true,
+    scarf: true,
+    smile: 'happy',
   });
   npcEdit.root.position.set(0, 0, -8.35);
   root.add(npcEdit.root);
   npcs.push({ root: npcEdit.root, rightArm: npcEdit.rightArm, head: npcEdit.headGroup, phase: 2.9 });
 
-  // Station W2-0: Editorial Planning Conference Table
+  // Station W2-0: Editorial Pitch & Planning Conference Table
   const w2Plan = new THREE.Group();
   w2Plan.position.set(-2.9, 0, -3.7);
-  w2Plan.add(buildDesk(2.05, 1.15, 0.82, whiteStudioMat, darkMetalMat));
+  w2Plan.add(buildDesk(2.1, 1.18, 0.82, whiteStudioMat, darkMetalMat, brassMat));
   ['#c41e2e', '#135c75', '#d97706', '#475569'].forEach((col, i) => {
-    const folder = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.42), makeMat({ color: col, roughness: 0.6 }));
+    const folder = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.032, 0.42), makeMat({ color: col, roughness: 0.55 }));
     folder.position.set(-0.56 + i * 0.36, 0.84, 0.05);
     folder.rotation.y = (i - 1.5) * 0.14;
     w2Plan.add(folder);
   });
+  // Coffee mug + studio notebook on planning table
+  const planMug = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.095, 10), navyMat);
+  planMug.position.set(0.75, 0.87, -0.32);
+  const planChair = buildStudioChair('#c41e2e', darkMetalMat);
+  planChair.position.set(-0.5, 0, -0.82);
+  w2Plan.add(planMug, planChair);
   root.add(w2Plan);
-  addCollider(-2.9, -3.7, 2.2, 1.25);
+  addCollider(-2.9, -3.7, 2.25, 1.3);
 
   registerStation({
     workshop: 2,
@@ -1312,19 +2027,40 @@ export function buildKnigogradWorld(
     labelY: 2.2,
   });
 
-  // Station W2-1: Editor Proofreading & Dictaphone Desk
+  // Station W2-1: Modular Grid Page Layout Light Table (UPDATED TO MATCH NEW TASK 2!)
   const w2Edit = new THREE.Group();
   w2Edit.position.set(-2.8, 0, -6.9);
-  w2Edit.add(buildDesk(2.05, 1.05, 0.82, whiteStudioMat, darkMetalMat));
-  const msPaper = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.54), paperMat);
-  msPaper.position.set(-0.25, 0.86, 0.05);
-  const micStand = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.35, 8), brassMat);
-  micStand.position.set(0.45, 1.0, -0.08);
-  const micHead = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.1, 6, 10), darkMetalMat);
-  micHead.position.set(0.45, 1.22, -0.08);
-  w2Edit.add(msPaper, micStand, micHead);
+  w2Edit.add(buildDesk(2.1, 1.08, 0.82, whiteStudioMat, darkMetalMat, brassMat));
+  // Illuminated architectural slanted light-table displaying 4x5 modular grid layout!
+  const lightBoxFrame = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.07, 0.78), darkMetalMat);
+  lightBoxFrame.position.set(-0.18, 0.88, 0.02);
+  lightBoxFrame.rotation.x = 0.14;
+  const gridTex = createScreenCanvasTexture(renderer, 'layout');
+  const lightBoxScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.08, 0.68),
+    makeMat({
+      map: gridTex,
+      emissiveMap: gridTex,
+      emissive: new THREE.Color('#ffffff'),
+      emissiveIntensity: 0.45,
+      roughness: 0.2,
+    })
+  );
+  lightBoxScreen.position.set(-0.18, 0.922, 0.026);
+  lightBoxScreen.rotation.x = -Math.PI / 2 + 0.14;
+  // Brass T-square ruler + color Pantone blocks next to light table
+  const ruler = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.015, 0.62), brassMat);
+  ruler.position.set(0.62, 0.835, 0.04);
+  ruler.rotation.y = 0.12;
+  const swatch1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.04, 0.26), crimsonMat);
+  swatch1.position.set(0.76, 0.84, -0.24);
+  swatch1.rotation.y = -0.25;
+  const swatch2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.04, 0.26), tealMat);
+  swatch2.position.set(0.78, 0.88, -0.22);
+  swatch2.rotation.y = 0.1;
+  w2Edit.add(lightBoxFrame, lightBoxScreen, ruler, swatch1, swatch2);
   root.add(w2Edit);
-  addCollider(-2.8, -6.9, 2.2, 1.15);
+  addCollider(-2.8, -6.9, 2.25, 1.2);
 
   registerStation({
     workshop: 2,
@@ -1335,16 +2071,19 @@ export function buildKnigogradWorld(
     labelY: 2.35,
   });
 
-  // Station W2-2: Layout Design Station (Wide Display)
+  // Station W2-2: Cover Design Studio Desk (Wide Display + Graphics Tablet)
   const w2Layout = new THREE.Group();
   w2Layout.position.set(2.8, 0, -6.9);
-  w2Layout.add(buildDesk(2.1, 1.08, 0.82, whiteStudioMat, darkMetalMat));
-  const layoutMon = buildMonitor(createScreenCanvasTexture(renderer, 'layout'), darkMetalMat);
-  layoutMon.position.set(0, 0.82, -0.15);
-  layoutMon.rotation.y = -0.35;
-  w2Layout.add(layoutMon);
+  w2Layout.add(buildDesk(2.15, 1.08, 0.82, whiteStudioMat, darkMetalMat, brassMat));
+  const layoutMon = buildMonitor(createScreenCanvasTexture(renderer, 'magazine', save.magazineHeadline), darkMetalMat);
+  layoutMon.position.set(-0.1, 0.82, -0.15);
+  layoutMon.rotation.y = -0.28;
+  const drawTab = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.022, 0.28), darkMetalMat);
+  drawTab.position.set(0.56, 0.835, 0.16);
+  drawTab.rotation.y = -0.2;
+  w2Layout.add(layoutMon, drawTab);
   root.add(w2Layout);
-  addCollider(2.8, -6.9, 2.2, 1.2);
+  addCollider(2.8, -6.9, 2.25, 1.2);
 
   registerStation({
     workshop: 2,
@@ -1355,21 +2094,23 @@ export function buildKnigogradWorld(
     labelY: 2.45,
   });
 
-  // Station W2-3: Pre-Print Proofing & Animated Live Magazine Printing Press
+  // Station W2-3: Pre-Print Proofing & Animated Offset Magazine Printing Press
   const w2Press = new THREE.Group();
   w2Press.position.set(2.9, 0, -3.7);
-  w2Press.add(buildDesk(2.2, 1.16, 0.82, oakMat, darkMetalMat));
-  const pressBody = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.48, 0.72), darkMetalMat);
-  pressBody.position.set(0.45, 1.06, -0.06);
+  w2Press.add(buildDesk(2.25, 1.18, 0.82, oakMat, darkMetalMat, brassMat));
+  const pressBody = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.5, 0.74), darkMetalMat);
+  pressBody.position.set(0.45, 1.07, -0.06);
   pressBody.castShadow = true;
-  const pressHood = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.56), crimsonMat);
-  pressHood.position.set(0.45, 1.36, -0.08);
-  const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.7, 16), brassMat);
+  const pressHood = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.18, 0.58), crimsonMat);
+  pressHood.position.set(0.45, 1.38, -0.08);
+  const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.72, 18), brassMat);
   roller.rotation.z = Math.PI / 2;
-  roller.position.set(0.45, 1.24, 0.16);
+  roller.position.set(0.45, 1.24, 0.17);
+  const roller2 = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.72, 14), brassMat);
+  roller2.rotation.z = Math.PI / 2;
+  roller2.position.set(0.05, 1.06, 0.17);
 
-  // Conveyor belt & blinking green status LED on printing press
-  const conveyorTray = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.04, 0.64), walnutMat);
+  const conveyorTray = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.04, 0.66), walnutMat);
   conveyorTray.position.set(-0.22, 0.84, 0.06);
   const w2PressLedMat = makeMat({
     color: '#4ade80',
@@ -1377,14 +2118,13 @@ export function buildKnigogradWorld(
     emissiveIntensity: 1.4,
     roughness: 0.2,
   });
-  const pressLed = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), w2PressLedMat);
-  pressLed.position.set(0.82, 1.38, 0.22);
-  w2Press.add(pressBody, pressHood, roller, conveyorTray, pressLed);
+  const pressLed = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 12), w2PressLedMat);
+  pressLed.position.set(0.84, 1.4, 0.22);
+  w2Press.add(pressBody, pressHood, roller, roller2, conveyorTray, pressLed);
 
   const magTex = createScreenCanvasTexture(renderer, 'magazine', save.magazineHeadline);
-  const magCoverMat = makeMat({ map: magTex, roughness: 0.35 });
+  const magCoverMat = makeMat({ map: magTex, roughness: 0.34 });
 
-  // Animated freshly printed magazine sheets sliding out of the press rollers!
   const w2PrintingSheets: THREE.Mesh[] = [];
   for (let s = 0; s < 2; s++) {
     const sheet = new THREE.Mesh(
@@ -1413,19 +2153,21 @@ export function buildKnigogradWorld(
   }
   w2Press.add(w2MagStack);
   root.add(w2Press);
-  addCollider(2.9, -3.7, 2.25, 1.25);
+  addCollider(2.9, -3.7, 2.3, 1.25);
 
-  // Active co-workers working across the 3 halls (Publishing, Library, Media Studio)
-  // 1) Layout Designer working at the W2-2 Wide Monitor in Editorial
+  // Active charming co-workers across the 3 halls (each with distinct hairstyle & accessories!)
   const workerLayout = buildCharacter({
     jacketHex: '#1e3a5f',
     pantsHex: '#334155',
     hairHex: '#5c3a21',
     accentHex: '#ffd66b',
+    hairStyle: 'ponytail',
+    glasses: true,
+    smile: 'focused',
     scale: 0.98,
   });
-  workerLayout.root.position.set(2.85, 0, -7.75);
-  workerLayout.root.rotation.y = 0; // Facing the layout monitor desk
+  workerLayout.root.position.set(2.85, 0, -7.78);
+  workerLayout.root.rotation.y = 0;
   root.add(workerLayout.root);
   npcs.push({
     root: workerLayout.root,
@@ -1436,16 +2178,17 @@ export function buildKnigogradWorld(
     mode: 'work',
   });
 
-  // 2) Print Technician operating the Magazine Press at W2-3
   const workerPress = buildCharacter({
     jacketHex: '#991b1b',
     pantsHex: '#1e293b',
     hairHex: '#27272a',
     accentHex: '#ffd66b',
+    hairStyle: 'quiff',
+    smile: 'focused',
     scale: 0.98,
   });
   workerPress.root.position.set(3.4, 0, -4.65);
-  workerPress.root.rotation.y = -0.25; // Facing the printing press
+  workerPress.root.rotation.y = -0.25;
   root.add(workerPress.root);
   npcs.push({
     root: workerPress.root,
@@ -1456,16 +2199,18 @@ export function buildKnigogradWorld(
     mode: 'work',
   });
 
-  // 3) Bibliographer-Cataloger working at the Library Verification Desk W1-2
   const workerCatalog = buildCharacter({
     jacketHex: '#135c75',
     pantsHex: '#1e293b',
     hairHex: '#3b2416',
     accentHex: '#38bdf8',
+    hairStyle: 'bob',
+    glasses: true,
+    smile: 'gentle',
     scale: 0.98,
   });
   workerCatalog.root.position.set(-13.1, 0, 1.3);
-  workerCatalog.root.rotation.y = Math.PI / 2; // Facing the catalog desk
+  workerCatalog.root.rotation.y = Math.PI / 2;
   root.add(workerCatalog.root);
   npcs.push({
     root: workerCatalog.root,
@@ -1476,16 +2221,18 @@ export function buildKnigogradWorld(
     mode: 'work',
   });
 
-  // 4) SMM Producer working at the Media & Ring-Light Studio Desk W3-2
   const workerSmm = buildCharacter({
     jacketHex: '#4f46e5',
     pantsHex: '#1e293b',
-    hairHex: '#713f12',
+    hairHex: '#8a5022',
     accentHex: '#f43f5e',
+    hairStyle: 'ponytail',
+    headphones: true,
+    smile: 'happy',
     scale: 0.98,
   });
-  workerSmm.root.position.set(8.2, 0, 5.0);
-  workerSmm.root.rotation.y = Math.PI; // Facing the SMM monitor and ring light
+  workerSmm.root.position.set(8.2, 0, 5.02);
+  workerSmm.root.rotation.y = Math.PI;
   root.add(workerSmm.root);
   npcs.push({
     root: workerSmm.root,
@@ -1508,34 +2255,44 @@ export function buildKnigogradWorld(
   /* =========================================================================
    * ZONE 3 (EAST WING): ЗАЛ «БИБЛИОНОЧИ» И КРЕАТИВНЫЙ МЕНЕДЖМЕНТ
    * ========================================================================= */
-  // Draped overhead fairy string lights across the Hall!
+  // Rich woven festival loft carpet in deep crimson & gold
+  const hallRugTex = createRugTexture(renderer, '#3b1d36', '#ffd66b', '#f43f5e');
+  const hallRug = new THREE.Mesh(
+    new THREE.BoxGeometry(6.4, 0.024, 4.6),
+    makeMat({ map: hallRugTex, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -1 })
+  );
+  hallRug.position.set(10.8, 0.025, 0.6);
+  hallRug.receiveShadow = true;
+  root.add(hallRug);
+  floorClickables.push(hallRug);
+
+  // Draped overhead Edison festoon string lights (3 graceful catenary lines!)
   const w3FairyMats: THREE.MeshStandardMaterial[] = [];
-  for (let row = 0; row < 2; row++) {
-    const zLine = row === 0 ? -2.2 : 2.0;
+  [-3.2, -0.3, 2.5].forEach((zLine, row) => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(5.2, 3.85, zLine),
-      new THREE.Vector3(9.8, 3.32, zLine),
-      new THREE.Vector3(14.4, 3.85, zLine),
+      new THREE.Vector3(5.2, 3.92, zLine),
+      new THREE.Vector3(9.8, 3.36, zLine),
+      new THREE.Vector3(14.4, 3.92, zLine),
     ]);
-    const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.018, 6, false), darkMetalMat);
+    const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.016, 6, false), darkMetalMat);
     root.add(cable);
     for (let i = 1; i <= 7; i++) {
       const pt = curve.getPoint(i / 8);
       const bMat = makeMat({
         color: '#fff6d6',
-        emissive: i % 2 === 0 ? '#ffd66b' : '#f43f5e',
-        emissiveIntensity: 1.0,
-        roughness: 0.2,
+        emissive: (i + row) % 2 === 0 ? '#ffd66b' : '#f43f5e',
+        emissiveIntensity: 1.05,
+        roughness: 0.18,
       });
       w3FairyMats.push(bMat);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), bMat);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 10), bMat);
       bulb.position.copy(pt);
       bulb.position.y -= 0.09;
       root.add(bulb);
     }
-  }
+  });
 
-  // Photozone Arch & Bookcrossing shelf on East wall
+  // Glowing Illuminated Neon Photozone Arch + Bookcrossing Kiosk on East wall
   const photoArch = new THREE.Group();
   photoArch.position.set(14.1, 0, 1.4);
   photoArch.rotation.y = -Math.PI / 2;
@@ -1544,13 +2301,21 @@ export function buildKnigogradWorld(
     crimsonMat
   );
   archTop.position.y = 1.15;
+  const neonTube = new THREE.Mesh(
+    new THREE.TorusGeometry(0.84, 0.028, 10, 24, Math.PI),
+    makeMat({ color: '#fffbeb', emissive: '#ffd66b', emissiveIntensity: 1.45, roughness: 0.15 })
+  );
+  neonTube.position.set(0, 1.15, 0.04);
   [-0.95, 0.95].forEach((px) => {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.15, 10), crimsonMat);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 1.15, 12), crimsonMat);
     leg.position.set(px, 0.575, 0);
-    photoArch.add(leg);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.08, 12), brassMat);
+    foot.position.set(px, 0.04, 0);
+    photoArch.add(leg, foot);
   });
+  photoArch.add(archTop, neonTube);
   root.add(photoArch);
-  addCollider(14.1, 1.4, 0.7, 2.1);
+  addCollider(14.1, 1.4, 0.75, 2.15);
 
   const hallArt = buildFramedArtwork(
     texLoader,
@@ -1561,16 +2326,19 @@ export function buildKnigogradWorld(
     brassMat,
     '#13294b'
   );
-  hallArt.position.set(14.68, 2.35, -2.5);
+  hallArt.position.set(14.68, 2.38, -2.5);
   hallArt.rotation.y = -Math.PI / 2;
   root.add(hallArt);
 
-  // Creative Manager Mentor NPC
+  // Creative Manager Mentor NPC (stylish mustard blazer, headphones, warm smile)
   const npcFest = buildCharacter({
     jacketHex: '#d97706',
     pantsHex: '#13294b',
     hairHex: '#27272a',
     accentHex: '#f43f5e',
+    hairStyle: 'quiff',
+    headphones: true,
+    smile: 'happy',
   });
   npcFest.root.position.set(6.5, 0, -0.4);
   npcFest.root.rotation.y = Math.PI / 2;
@@ -1580,21 +2348,23 @@ export function buildKnigogradWorld(
   // Station W3-0: Festival Poster Lightbox & Concept Board
   const w3Poster = new THREE.Group();
   w3Poster.position.set(7.2, 0, -5.3);
-  const pBase = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.35, 0.75), navyMat);
-  pBase.position.y = 0.175;
+  const pBase = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.36, 0.78), navyMat);
+  pBase.position.y = 0.18;
+  const pTrim = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.05, 0.84), brassMat);
+  pTrim.position.y = 0.36;
   const pFrame = buildFramedArtwork(
     texLoader,
     renderer,
     MEDIA.sceneFestivalStage,
-    1.55,
-    1.95,
+    1.58,
+    1.98,
     brassMat,
     '#13294b'
   );
-  pFrame.position.set(0, 1.45, 0);
-  w3Poster.add(pBase, pFrame);
+  pFrame.position.set(0, 1.48, 0);
+  w3Poster.add(pBase, pTrim, pFrame);
   root.add(w3Poster);
-  addCollider(7.2, -5.3, 1.85, 0.9);
+  addCollider(7.2, -5.3, 1.9, 0.92);
 
   registerStation({
     workshop: 3,
@@ -1605,14 +2375,30 @@ export function buildKnigogradWorld(
     labelY: 3.1,
   });
 
-  // Station W3-1: Main Biblionight Stage (Back-Right of East Wing)
+  // Station W3-1: Main Biblionight Stage (Stepped deck + velvet drapes + truss + mic stand + speakers)
   const w3Stage = new THREE.Group();
   w3Stage.position.set(11.6, 0, -4.9);
-  const sDeck = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.42, 2.3), walnutMat);
+  const sDeck = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.42, 2.35), walnutMat);
   sDeck.position.y = 0.21;
   sDeck.castShadow = true;
   sDeck.receiveShadow = true;
-  w3Stage.add(sDeck);
+  const sStep = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.2, 0.36), oakMat);
+  sStep.position.set(0, 0.1, 1.32);
+  const sEdgeLight = new THREE.Mesh(
+    new THREE.BoxGeometry(4.32, 0.04, 0.04),
+    makeMat({ color: '#ffd66b', emissive: '#ffd66b', emissiveIntensity: 1.2 })
+  );
+  sEdgeLight.position.set(0, 0.41, 1.18);
+  w3Stage.add(sDeck, sStep, sEdgeLight);
+
+  // Velvet burgundy side curtains framing the stage LED screen
+  const curtainMat = makeMat({ color: '#881337', roughness: 0.86 });
+  [-1.95, 1.95].forEach((cx) => {
+    const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 2.25, 12), curtainMat);
+    drape.position.set(cx, 1.54, -0.92);
+    w3Stage.add(drape);
+  });
+
   const sBannerTex = createScreenCanvasTexture(renderer, 'festival', save.festivalName);
   const sBanner = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.65, 0.12), [
     brassMat,
@@ -1623,27 +2409,39 @@ export function buildKnigogradWorld(
       map: sBannerTex,
       emissiveMap: sBannerTex,
       emissive: new THREE.Color('#ffffff'),
-      emissiveIntensity: 0.4,
-      roughness: 0.3,
+      emissiveIntensity: 0.44,
+      roughness: 0.28,
     }),
     navyMat,
   ]);
-  sBanner.position.set(0, 1.4, -0.95);
+  sBanner.position.set(0, 1.44, -0.96);
   w3Stage.add(sBanner);
-  const podium = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.95, 0.44), navyMat);
-  podium.position.set(-0.35, 0.88, 0.25);
+
+  const podium = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.96, 0.44), navyMat);
+  podium.position.set(-0.35, 0.9, 0.25);
   podium.castShadow = true;
-  w3Stage.add(podium);
-  [-1.7, 1.7].forEach((sx) => {
-    const spk = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.85, 0.42), darkMetalMat);
-    spk.position.set(sx, 0.84, -0.45);
-    w3Stage.add(spk);
+  const micPole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.26, 8), brassMat);
+  micPole.position.set(-0.35, 1.48, 0.32);
+  const micCap = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), darkMetalMat);
+  micCap.position.set(-0.35, 1.62, 0.34);
+  w3Stage.add(podium, micPole, micCap);
+
+  [-1.72, 1.72].forEach((sx) => {
+    const spk = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.88, 0.42), darkMetalMat);
+    spk.position.set(sx, 0.86, -0.42);
+    const woofer = new THREE.Mesh(
+      new THREE.TorusGeometry(0.12, 0.02, 8, 16),
+      brassMat
+    );
+    woofer.position.set(sx, 0.72, -0.2);
+    w3Stage.add(spk, woofer);
   });
-  const w3StageLight = new THREE.PointLight('#ffd66b', 1.1, 7.5, 2);
-  w3StageLight.position.set(0, 2.6, 0.7);
+
+  const w3StageLight = new THREE.PointLight('#ffd66b', 1.2, 8.0, 2);
+  w3StageLight.position.set(0, 2.65, 0.75);
   w3Stage.add(w3StageLight);
   root.add(w3Stage);
-  addCollider(11.6, -4.9, 4.3, 2.4);
+  addCollider(11.6, -4.9, 4.35, 2.5);
 
   registerStation({
     workshop: 3,
@@ -1654,22 +2452,28 @@ export function buildKnigogradWorld(
     labelY: 3.15,
   });
 
-  // Station W3-2: SMM Studio Desk + Glowing Ring Light
+  // Station W3-2: SMM Media Studio Desk + Glowing Ring Light + Softbox + Clapperboard
   const w3Smm = new THREE.Group();
   w3Smm.position.set(8.2, 0, 4.1);
-  w3Smm.add(buildDesk(1.9, 1.0, 0.82, whiteStudioMat, darkMetalMat));
+  w3Smm.add(buildDesk(1.95, 1.0, 0.82, whiteStudioMat, darkMetalMat, brassMat));
   const smmMon = buildMonitor(createScreenCanvasTexture(renderer, 'smm'), darkMetalMat);
-  smmMon.position.set(-0.2, 0.82, -0.14);
-  const tripod = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.035, 1.55, 8), darkMetalMat);
-  tripod.position.set(0.85, 0.78, 0.12);
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.26, 0.032, 10, 24),
-    makeMat({ color: '#ffffff', emissive: '#fff4cc', emissiveIntensity: 1.0, roughness: 0.2 })
-  );
-  ring.position.set(0.85, 1.72, 0.12);
-  w3Smm.add(smmMon, tripod, ring);
+  smmMon.position.set(-0.22, 0.82, -0.14);
+  const clapper = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.03), darkMetalMat);
+  clapper.position.set(0.55, 0.93, 0.16);
+  clapper.rotation.y = -0.35;
+  const tripod = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.034, 1.55, 8), darkMetalMat);
+  tripod.position.set(0.88, 0.78, 0.12);
+  const smmRingMat = makeMat({
+    color: '#ffffff',
+    emissive: '#ffd66b',
+    emissiveIntensity: 0.6,
+    roughness: 0.18,
+  });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.034, 12, 26), smmRingMat);
+  ring.position.set(0.88, 1.72, 0.12);
+  w3Smm.add(smmMon, clapper, tripod, ring);
   root.add(w3Smm);
-  addCollider(8.2, 4.1, 2.2, 1.15);
+  addCollider(8.2, 4.1, 2.25, 1.2);
 
   registerStation({
     workshop: 3,
@@ -1680,31 +2484,41 @@ export function buildKnigogradWorld(
     labelY: 2.55,
   });
 
-  // Station W3-3: Community Quiz Lounge Table
+  // Station W3-3: Community Quiz Lounge Table + Cozy Velvet Armchair + Colorful Pouf
   const w3Lounge = new THREE.Group();
   w3Lounge.position.set(12.3, 0, 3.6);
-  const rTop = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.07, 24), oakMat);
+  const rTop = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.075, 26), oakMat);
   rTop.position.y = 0.76;
   rTop.castShadow = true;
-  const rLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.74, 12), darkMetalMat);
+  const rTrim = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.02, 8, 26), brassMat);
+  rTrim.rotation.x = Math.PI / 2;
+  rTrim.position.y = 0.76;
+  const rLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.12, 0.74, 14), darkMetalMat);
   rLeg.position.y = 0.37;
-  const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.04), darkMetalMat);
+  const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.28, 0.04), darkMetalMat);
   tablet.position.set(0, 0.94, 0);
   tablet.rotation.x = -0.25;
   const tScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.36, 0.22),
-    makeMat({ color: '#38bdf8', emissive: '#38bdf8', emissiveIntensity: 0.65, roughness: 0.2 })
+    new THREE.PlaneGeometry(0.38, 0.22),
+    makeMat({ color: '#38bdf8', emissive: '#38bdf8', emissiveIntensity: 0.7, roughness: 0.18 })
   );
   tScreen.position.set(0, 0.94, 0.025);
   tScreen.rotation.x = -0.25;
-  w3Lounge.add(rTop, rLeg, tablet, tScreen);
+  // Soft round velvet floor pouf on opposite side of quiz table
+  const pouf = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.34, 0.36, 0.36, 18),
+    makeMat({ color: '#c41e2e', roughness: 0.88 })
+  );
+  pouf.position.set(-0.2, 0.18, 1.12);
+  pouf.castShadow = true;
+  w3Lounge.add(rTop, rTrim, rLeg, tablet, tScreen, pouf);
 
   const lChair = buildCozyArmchair('#d97706', oakMat);
-  lChair.position.set(1.18, 0, 0.2);
+  lChair.position.set(1.2, 0, 0.2);
   lChair.rotation.y = -Math.PI / 2;
   w3Lounge.add(lChair);
   root.add(w3Lounge);
-  addCollider(12.3, 3.6, 2.3, 1.9);
+  addCollider(12.3, 3.6, 2.35, 1.95);
 
   registerStation({
     workshop: 3,
@@ -1715,7 +2529,7 @@ export function buildKnigogradWorld(
     labelY: 2.25,
   });
 
-  /* ---- 5. GLOWING GOLDEN GUIDE DOTS ON FLOOR (LEADING PLAYER TO NEXT MISSION) ---- */
+  /* ---- 5. GLOWING GOLDEN GUIDE DOTS ON FLOOR ---- */
   const guideDots: THREE.Mesh[] = [];
   const dotGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.03, 16);
   const dotMat = makeMat({
@@ -1734,23 +2548,248 @@ export function buildKnigogradWorld(
     guideDots.push(dot);
   }
 
-  /* ---- 6. PLAYABLE 3D STUDENT AVATAR ---- */
+  /* ---- 6. PLAYABLE 3D STUDENT AVATAR (Stylish varsity jacket + red backpack + expressive face!) ---- */
   const player = buildCharacter({
-    jacketHex: '#13294b',
+    jacketHex: '#173766',
     pantsHex: '#334155',
-    hairHex: '#3b2416',
+    hairHex: '#432818',
     accentHex: '#c41e2e',
+    hairStyle: 'quiff',
     hasBackpack: true,
+    smile: 'happy',
     scale: 1.0,
   });
   player.root.position.set(0, 0, 5.4);
-  player.root.rotation.y = Math.PI; // Facing North into the Grand Hall
+  player.root.rotation.y = Math.PI;
   root.add(player.root);
+
+  /* ---- 7. LIVE DIORAMA EVENT 3D PROPS, ACTORS & CELEBRATION PARTICLES ---- */
+  const eventClickables: THREE.Object3D[] = [];
+  const eventRings = {} as Record<DioramaEventId, THREE.MeshStandardMaterial>;
+
+  // 7A. Lost Reader NPC + Flying Book near BBK Shelf
+  const readerNpc = buildCharacter({
+    jacketHex: '#0284c7',
+    pantsHex: '#1e293b',
+    hairHex: '#6b4226',
+    accentHex: '#ffd66b',
+    hairStyle: 'ponytail',
+    hasBackpack: true,
+    smile: 'gentle',
+    scale: 0.96,
+  });
+  readerNpc.root.position.set(-11.15, 0, -4.35);
+  readerNpc.root.rotation.y = Math.PI * 0.88;
+  root.add(readerNpc.root);
+
+  const flyingBook = new THREE.Group();
+  const flyCover = new THREE.Mesh(
+    new THREE.BoxGeometry(0.26, 0.34, 0.07),
+    makeMat({ color: '#c41e2e', emissive: '#c41e2e', emissiveIntensity: 0.4, roughness: 0.42 })
+  );
+  const flySpine = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 0.076), brassMat);
+  flySpine.position.x = -0.11;
+  const flyPages = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.31, 0.058), paperMat);
+  flyPages.position.x = 0.025;
+  flyingBook.add(flyCover, flySpine, flyPages);
+  flyingBook.position.set(-11.75, 1.65, -5.28);
+  root.add(flyingBook);
+
+  // 7B. Rare 1898 Antique Folio + Acid-Free Archival Case on Reception Desk
+  const rarePedestalGroup = new THREE.Group();
+  rarePedestalGroup.position.set(-2.35, 0.9, 5.4);
+  rarePedestalGroup.rotation.y = 0.28;
+
+  const archivalMat = makeMat({ color: '#e6decb', roughness: 0.78, metalness: 0.02 });
+  const archivalBase = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.07, 0.56), archivalMat);
+  archivalBase.position.set(0.32, 0.035, 0);
+  archivalBase.castShadow = true;
+
+  const rareArchivalBoxLid = new THREE.Group();
+  rareArchivalBoxLid.position.set(0.32, 0.07, -0.28);
+  const lidPlate = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.035, 0.56), archivalMat);
+  lidPlate.position.set(0, 0.018, 0.28);
+  const lidLabel = new THREE.Mesh(
+    new THREE.BoxGeometry(0.34, 0.01, 0.14),
+    makeMat({
+      map: createPlaqueTexture(renderer, {
+        bg: '#13294b',
+        border: '#ffd66b',
+        title: 'ФОНД РЕДКИХ КНИГ',
+        width: 360,
+        height: 96,
+      }),
+      roughness: 0.4,
+    })
+  );
+  lidLabel.position.set(0, 0.04, 0.28);
+  rareArchivalBoxLid.add(lidPlate, lidLabel);
+  rareArchivalBoxLid.rotation.x = -1.95;
+
+  const rareFolioMesh = new THREE.Group();
+  const rareBookBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.34, 0.075, 0.44),
+    makeMat({ color: '#5c2c16', roughness: 0.58, metalness: 0.08 })
+  );
+  const rareClasp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.03, 0.06), brassMat);
+  rareClasp.position.set(0, 0.01, 0.02);
+  rareFolioMesh.add(rareBookBody, rareClasp);
+  rareFolioMesh.position.set(-0.34, 0.04, 0.04);
+  rareFolioMesh.rotation.y = 0.16;
+
+  const rareSpotLight = new THREE.PointLight('#ffd66b', 0.35, 4.2, 2);
+  rareSpotLight.position.set(0.25, 0.95, 0.25);
+
+  rarePedestalGroup.add(archivalBase, rareArchivalBoxLid, rareFolioMesh, rareSpotLight);
+  root.add(rarePedestalGroup);
+
+  // 7C. Crooked Jammed Magazine Sheet on Printing Press
+  const pressJammedSheet = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.02, 0.58),
+    makeMat({ color: '#fff7ed', emissive: '#ef4444', emissiveIntensity: 0.35, roughness: 0.5 })
+  );
+  pressJammedSheet.position.set(3.22, 1.34, -3.54);
+  pressJammedSheet.rotation.set(0.35, 0.22, -0.38);
+  root.add(pressJammedSheet);
+
+  // 7D. Biblionight Overhead Stage Spotlight Rig + Light Beam + 3 Charming Festival Guests
+  const stageRig = new THREE.Group();
+  stageRig.position.set(11.6, 3.4, -3.85);
+  const rigBar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.3, 10), darkMetalMat);
+  rigBar.rotation.z = Math.PI / 2;
+  stageRig.add(rigBar);
+  const stageLampMat = makeMat({
+    color: '#ffd66b',
+    emissive: '#ef4444',
+    emissiveIntensity: 0.45,
+    roughness: 0.2,
+  });
+  [-0.95, 0, 0.95].forEach((lx) => {
+    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.28, 12), darkMetalMat);
+    can.position.set(lx, -0.14, 0);
+    can.rotation.x = 0.32;
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.11, 12), stageLampMat);
+    lens.position.set(lx, -0.27, 0.06);
+    lens.rotation.x = Math.PI / 2 + 0.32;
+    stageRig.add(can, lens);
+  });
+  const stageBeamMat = new THREE.MeshBasicMaterial({
+    color: '#ffd66b',
+    transparent: true,
+    opacity: 0.04,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const stageBeam = new THREE.Mesh(new THREE.ConeGeometry(1.75, 3.1, 20, 1, true), stageBeamMat);
+  stageBeam.position.set(0, -1.65, -0.55);
+  stageBeam.rotation.x = -0.22;
+  stageBeam.renderOrder = 3;
+  stageRig.add(stageBeam);
+  root.add(stageRig);
+
+  const stageGuests: PlayerAvatarHandle[] = [];
+  const guestSpecs: { x: number; z: number; jacket: string; hair: string; style: HairStyle; rotY: number }[] = [
+    { x: 10.35, z: -2.15, jacket: '#e11d48', hair: '#27272a', style: 'bob', rotY: Math.PI * 0.92 },
+    { x: 11.65, z: -1.85, jacket: '#0284c7', hair: '#713f12', style: 'quiff', rotY: Math.PI },
+    { x: 12.85, z: -2.25, jacket: '#7c3aed', hair: '#3b2416', style: 'bun', rotY: -Math.PI * 0.92 },
+  ];
+  guestSpecs.forEach((gs) => {
+    const g = buildCharacter({
+      jacketHex: gs.jacket,
+      pantsHex: '#1e293b',
+      hairHex: gs.hair,
+      accentHex: '#ffd66b',
+      hairStyle: gs.style,
+      smile: 'happy',
+      scale: 0.92,
+    });
+    g.root.position.set(gs.x, 0, gs.z);
+    g.root.rotation.y = gs.rotY;
+    root.add(g.root);
+    stageGuests.push(g);
+  });
+
+  // 7E. Floating SMM Reaction Stars above SMM Desk
+  const smmStars: THREE.Mesh[] = [];
+  const starGeo = new THREE.OctahedronGeometry(0.11, 0);
+  const starColors = ['#f43f5e', '#ffd66b', '#38bdf8', '#a855f7', '#fb7185', '#4ade80'];
+  for (let i = 0; i < 6; i++) {
+    const sm = new THREE.Mesh(
+      starGeo,
+      makeMat({
+        color: starColors[i],
+        emissive: starColors[i],
+        emissiveIntensity: 0.9,
+        roughness: 0.25,
+      })
+    );
+    sm.position.set(8.2 + (i - 2.5) * 0.26, 1.5, 4.1);
+    sm.visible = false;
+    root.add(sm);
+    smmStars.push(sm);
+  }
+
+  // 7F. Floating Glowing Ocean Bubbles above Exhibition Pavilion
+  const oceanBubbles: THREE.Mesh[] = [];
+  const bubbleGeo = new THREE.SphereGeometry(0.08, 12, 12);
+  const bubbleMat = makeMat({
+    color: '#7dd3fc',
+    emissive: '#38bdf8',
+    emissiveIntensity: 0.95,
+    transparent: true,
+    opacity: 0.72,
+    roughness: 0.15,
+  });
+  for (let i = 0; i < 8; i++) {
+    const b = new THREE.Mesh(bubbleGeo, bubbleMat);
+    b.position.set(-7.6 + (i - 3.5) * 0.3, 1.1, -5.0);
+    b.visible = false;
+    root.add(b);
+    oceanBubbles.push(b);
+  }
+
+  // 7G. Event rings handles (kept hidden in unified 12-station diorama)
+  const eventRingGeo = new THREE.RingGeometry(0.46, 0.62, 28);
+  for (const ev of DIORAMA_EVENTS) {
+    const rMat = makeMat({
+      color: ev.accentHex,
+      emissive: ev.accentHex,
+      emissiveIntensity: 0.85,
+      side: THREE.DoubleSide,
+      roughness: 0.35,
+    });
+    const rMesh = new THREE.Mesh(eventRingGeo, rMat);
+    rMesh.rotation.x = -Math.PI / 2;
+    rMesh.position.set(ev.effectPos[0], 0.055, ev.effectPos[2]);
+    rMesh.visible = false;
+    root.add(rMesh);
+    eventRings[ev.id] = rMat;
+  }
+
+  // 7H. Reusable Celebration Burst Particle Pool
+  const burstParticles: THREE.Mesh[] = [];
+  const burstGeo = new THREE.OctahedronGeometry(0.095, 0);
+  const burstColors = ['#ffd66b', '#38bdf8', '#4ade80', '#f43f5e'];
+  for (let i = 0; i < 24; i++) {
+    const pm = new THREE.Mesh(
+      burstGeo,
+      makeMat({
+        color: burstColors[i % burstColors.length],
+        emissive: burstColors[i % burstColors.length],
+        emissiveIntensity: 1.0,
+        roughness: 0.25,
+      })
+    );
+    pm.visible = false;
+    root.add(pm);
+    burstParticles.push(pm);
+  }
 
   return {
     root,
     floorClickables,
     stationClickables,
+    eventClickables,
     stations,
     colliders,
     player,
@@ -1771,6 +2810,22 @@ export function buildKnigogradWorld(
       w2PressLedMat,
       w3StageLight,
       w3FairyMats,
+    },
+    liveEvents: {
+      readerNpc,
+      flyingBook,
+      rareArchivalBoxLid,
+      rareFolioMesh,
+      rareSpotLight,
+      pressJammedSheet,
+      stageBeamMat,
+      stageLampMat,
+      stageGuests,
+      smmRingMat,
+      smmStars,
+      oceanBubbles,
+      burstParticles,
+      eventRings,
     },
   };
 }

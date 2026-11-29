@@ -1737,29 +1737,31 @@ export const Workshop2View: React.FC<Workshop2ViewProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            {taskIdx < 3 && (
+            {taskIdx < 3 ? (
               <button
                 type="button"
                 onClick={() => onSelectTask(taskIdx + 1)}
-                className={`min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  isDarkStage
-                    ? 'bg-white/10 hover:bg-white/15 text-white'
-                    : 'bg-stone-100 hover:bg-stone-200 text-[#13294b]'
-                }`}
+                className="min-h-[42px] px-5 sm:px-6 rounded-xl font-display font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#c41e2e] hover:bg-[#a21725] text-white shadow-md transition-all active:scale-95 cursor-pointer"
               >
-                <span>Следующий шаг</span>
+                <span>
+                  {taskIdx === 0
+                    ? 'Вёрстка полосы (шаг 2)'
+                    : taskIdx === 1
+                      ? 'Оформление обложки (шаг 3)'
+                      : 'Проверка перед печатью (шаг 4)'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onNextWorkshop}
+                className="min-h-[42px] px-6 rounded-xl font-display font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#135c75] hover:bg-[#0f485c] text-white shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                <span>Дальше: Трек 03 · Креативный менеджмент</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={onNextWorkshop}
-              className="min-h-[40px] px-5 rounded-xl font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#135c75] hover:bg-[#0f485c] text-white shadow transition-all active:scale-95 cursor-pointer"
-            >
-              <span>Дальше: Трек 03 · Креативный менеджмент и медиа</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
           </div>
         </div>
       </div>

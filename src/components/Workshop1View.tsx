@@ -648,33 +648,33 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
           {taskIdx === 0 && (
             <>
               <MissionBanner
-                image={MEDIA.sceneLibraryDesk}
-                imageAlt="Читатель в библиотеке у стойки выдачи книг"
+                image={MEDIA.readerFemale}
+                imageAlt="Читательница в библиотеке у стойки выдачи книг"
                 stepLabel="Проф-трек 01 · Инфоресурсы БИД · Шаг 1 из 4"
                 title="Запрос читателя: найди книгу в электронном каталоге фонда"
                 goal="В библиотеку обратилась читательница. Она ищет книгу, но не помнит её название. Изучи запрос слева, найди нужное издание в электронном каталоге АБИС «OPAC-Global» и подтверди свой выбор."
                 steps={[
                   {
-                    text: 'Изучи заполненный листок читательского требования слева',
+                    text: 'Изучи запрос читательницы',
                     done:
                       themeChip !== 'Все' ||
                       yearChip !== 'Все' ||
                       searchQuery.trim().length > 0,
                   },
                   {
-                    text: 'Найди книгу Марины Мироновой 2023 года в каталоге фонда',
+                    text: 'Найди книгу Марины Мироновой 2023 года в электронном каталоге',
                     done: Boolean(openedBook) || progress[0].completed,
                   },
                   {
-                    text: 'Открой карточку «Язык формы» и нажми «Выбрать книгу»',
+                    text: 'Открой карточку подходящего издания и подтверди выбор',
                     done: progress[0].completed,
                   },
                 ]}
                 resultPreview="Нужная книга найдена в электронном каталоге. Теперь осталось получить её с полки и выдать читательнице."
                 accentColor="#135c75"
                 proTip={{
-                  term: 'Листок требования и электронный каталог',
-                  text: 'Запрос читателя — первичный документ заказа книги в библиотеке. Библиотекарь находит издание в каталоге АБИС «OPAC-Global» по шифру, автору или заглавию.',
+                  term: 'Электронный каталог',
+                  text: 'Электронный каталог помогает находить книги по автору, названию, году издания и теме. Для поиска и учёта документов в библиотеках используются автоматизированные библиотечно-информационные системы, в том числе АБИС «OPAC-Global».',
                 }}
                 onHint={handleHintClick}
               />
@@ -715,16 +715,16 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                     {/* Authentic Form Fields */}
                     <div className="space-y-2 text-xs bg-stone-50/70 p-3 rounded-xl border border-stone-200">
                       <div className="border-b border-dashed border-stone-300 pb-1.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                        <span className="text-stone-500 font-semibold">1. Автор книги:</span>
-                        <span className="font-bold text-stone-900 font-serif text-sm">Миронова Марина</span>
+                        <span className="text-stone-500 font-semibold">Автор книги:</span>
+                        <span className="font-bold text-stone-900 font-serif text-sm">Марина Миронова</span>
                       </div>
                       <div className="border-b border-dashed border-stone-300 pb-1.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                        <span className="text-stone-500 font-semibold">2. Год издания:</span>
-                        <span className="font-mono-tabular font-bold text-stone-900">2023 г.</span>
+                        <span className="text-stone-500 font-semibold">Год издания:</span>
+                        <span className="font-mono-tabular font-bold text-stone-900">2023</span>
                       </div>
                       <div className="border-b border-dashed border-stone-300 pb-1.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                        <span className="text-stone-500 font-semibold">3. Тема / Рубрика:</span>
-                        <span className="font-bold text-[#135c75]">Дизайн · Шрифты и плакаты</span>
+                        <span className="text-stone-500 font-semibold">Тема:</span>
+                        <span className="font-bold text-[#135c75]">Шрифты и плакаты</span>
                       </div>
                       <div className="pt-1 space-y-1">
                         <span className="text-stone-500 font-semibold text-[11px]">Комментарий читателя:</span>
@@ -1177,8 +1177,8 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
                   }`}
                 >
                   <img
-                    src={MEDIA.sceneLibraryDesk}
-                    alt="Стойка выдачи читателям"
+                    src={MEDIA.readerFemale}
+                    alt="Читательница у стойки выдачи книг"
                     referrerPolicy="no-referrer"
                     className="w-full aspect-[4/3] object-cover rounded-2xl shadow-sm"
                   />
@@ -1752,25 +1752,31 @@ export const Workshop1View: React.FC<Workshop1ViewProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            {taskIdx < 3 && (
+            {taskIdx < 3 ? (
               <button
                 type="button"
                 onClick={() => onSelectTask(taskIdx + 1)}
-                className="min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer bg-stone-100 hover:bg-stone-200 text-[#13294b]"
+                className="min-h-[42px] px-5 sm:px-6 rounded-xl font-display font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#135c75] hover:bg-[#0f495d] text-white shadow-md transition-all active:scale-95 cursor-pointer"
               >
-                <span>Следующий шаг</span>
+                <span>
+                  {taskIdx === 0
+                    ? 'Найти книгу на полке (шаг 2)'
+                    : taskIdx === 1
+                      ? 'Сверка записи (шаг 3)'
+                      : 'Виртуальная выставка (шаг 4)'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onNextWorkshop}
+                className="min-h-[42px] px-6 rounded-xl font-display font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#c41e2e] hover:bg-[#a21725] text-white shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                <span>Дальше: Трек 02 · Редактор-издатель</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={onNextWorkshop}
-              className="min-h-[40px] px-5 rounded-xl font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#c41e2e] hover:bg-[#a21725] text-white shadow transition-all active:scale-95 cursor-pointer"
-            >
-              <span>Дальше: Трек 02 · Редактор-издатель</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
           </div>
         </div>
       </div>

@@ -1899,25 +1899,32 @@ export const Workshop3View: React.FC<Workshop3ViewProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            {taskIdx < 3 && (
+            {taskIdx < 3 ? (
               <button
                 type="button"
                 onClick={() => onSelectTask(taskIdx + 1)}
-                className="min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer bg-white/10 hover:bg-white/15 text-white"
+                className="min-h-[42px] px-5 sm:px-6 rounded-xl font-display font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#38bdf8] hover:bg-[#7dd3fc] text-[#13294b] shadow-md transition-all active:scale-95 cursor-pointer"
               >
-                <span>Следующий шаг</span>
+                <span>
+                  {taskIdx === 0
+                    ? 'Смета события (шаг 2)'
+                    : taskIdx === 1
+                      ? 'SMM-анонс (шаг 3)'
+                      : 'Обсуждение акции (шаг 4)'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenResults}
+                className="min-h-[42px] px-6 rounded-xl font-display font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#ffd66b] text-[#13294b] hover:bg-[#ffdf85] shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                <Award className="w-4 h-4" />
+                <span>Завершить игру: Твой профиль</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={onOpenResults}
-              className="min-h-[40px] px-5 rounded-xl font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 bg-[#ffd66b] text-[#13294b] hover:bg-[#ffdf85] shadow transition-all active:scale-95 cursor-pointer"
-            >
-              <Award className="w-4 h-4" />
-              <span>Завершить игру: На главную</span>
-            </button>
           </div>
         </div>
       </div>

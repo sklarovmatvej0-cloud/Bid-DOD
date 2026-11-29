@@ -175,40 +175,43 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <div className="pt-2 flex flex-wrap items-center justify-end gap-2.5">
               {isSuccess ? (
                 <>
-                  {onBackToWorld && (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="min-h-[42px] px-4 rounded-xl border border-[#13294b]/15 hover:bg-[#f3f6fc] text-sm font-semibold text-[#13294b] transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    Остаться здесь
+                  </button>
+
+                  {feedback.onNext === 'showcase' && onBackToWorld && (
                     <button
                       type="button"
                       onClick={onBackToWorld}
-                      className="min-h-[42px] px-4 rounded-xl bg-[#f0f7ff] hover:bg-[#e0f2fe] text-sm font-extrabold text-[#13294b] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                      className="min-h-[42px] px-4 rounded-xl bg-[#f0f7ff] hover:bg-[#e0f2fe] text-sm font-extrabold text-[#13294b] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       {backToWorldLabel}
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="min-h-[42px] px-4 rounded-xl border border-[#13294b]/15 hover:bg-[#f3f6fc] text-sm font-semibold text-[#13294b] transition-colors whitespace-nowrap"
-                  >
-                    Остаться здесь
-                  </button>
-                  {onNextTrack && (
+
+                  {feedback.onNext === 'showcase' && onNextTrack && (
                     <button
                       type="button"
                       onClick={onNextTrack}
-                      className="min-h-[42px] px-4 rounded-xl bg-[#135c75] hover:bg-[#0f485c] text-sm font-extrabold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shadow-sm cursor-pointer"
+                      className="min-h-[42px] px-5 rounded-xl bg-[#c41e2e] hover:bg-[#a21725] text-sm font-extrabold text-white inline-flex items-center gap-2 transition-all whitespace-nowrap shadow-md cursor-pointer active:scale-95"
                     >
                       <span>{nextTrackLabel}</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   )}
+
                   <button
                     type="button"
                     onClick={onAction}
-                    className="min-h-[42px] px-5 rounded-xl bg-[#13294b] hover:bg-[#1e3d6e] text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shadow-sm"
+                    className="min-h-[42px] px-6 rounded-xl bg-[#13294b] hover:bg-[#1e3d6e] text-white text-sm font-extrabold inline-flex items-center gap-2 transition-all whitespace-nowrap shadow-md cursor-pointer active:scale-95"
                   >
                     <span>{feedback.nextActionLabel ?? 'Дальше'}</span>
-                    <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono-tabular bg-white/15 rounded">
+                    <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono-tabular bg-white/20 rounded">
                       Enter
                     </kbd>
                     <ArrowRight className="w-4 h-4" />

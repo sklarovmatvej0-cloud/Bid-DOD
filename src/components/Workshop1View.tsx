@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Check,
   GripVertical,
+  FileText,
   Hand,
   Paperclip,
   ScanBarcode,

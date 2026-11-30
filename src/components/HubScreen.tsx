@@ -2,6 +2,13 @@ import React, { useState } from 'react';
 import {
   ArrowRight,
   Award,
+  CalendarDays,
+  Edit3,
+  Gamepad2,
+  Gift,
+  Layers3,
+  LibraryBig,
+  UsersRound,
   BookOpen,
   Box,
   Briefcase,
@@ -61,24 +68,24 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   };
 
   return (
-    <div className="h-full overflow-y-auto desk-scroll bg-[#0b1236] text-white px-3 sm:px-6 lg:px-8 py-5 sm:py-8" style={{ backgroundImage: 'radial-gradient(ellipse at 2% 12%, rgba(84,63,230,.38), transparent 38%), radial-gradient(ellipse at 98% 20%, rgba(0,200,255,.24), transparent 36%), radial-gradient(ellipse at 53% 77%, rgba(157,50,235,.18), transparent 42%)' }}>
-      <div className="max-w-6xl mx-auto space-y-8 sm:space-y-10 animate-card-in">
+    <div className="h-full overflow-y-auto desk-scroll bg-[#0a133f] text-white px-3 sm:px-6 lg:px-8 py-5 sm:py-7" style={{ backgroundImage: 'radial-gradient(ellipse at -5% 13%, rgba(79,35,221,.5), transparent 34%), radial-gradient(ellipse at 105% 15%, rgba(0,214,254,.35), transparent 38%), radial-gradient(ellipse at 53% 75%, rgba(149,42,235,.22), transparent 37%), linear-gradient(155deg,#111744 0%,#09143d 40%,#101540 80%,#09163f 100%)' }}>
+      <div className="max-w-6xl mx-auto space-y-10 sm:space-y-12 animate-card-in">
         {/* Main hero: approved mascot-left, text-right composition */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-5 lg:gap-9 min-h-[410px]">
-          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[270px] sm:min-h-[400px]">
-            <div className="absolute inset-8 rounded-full bg-[#8b5cf6]/25 blur-3xl pointer-events-none" />
-            <div className="absolute bottom-7 w-[75%] h-10 rounded-[100%] border-2 border-[#66e5ff]/65 shadow-[0_0_30px_rgba(80,194,255,.7)]" />
-            <span className="absolute top-6 left-3 text-3xl p-3 rounded-2xl bg-sky-500/25 border border-sky-300/60" aria-hidden="true">📚</span>
-            <span className="absolute top-10 right-3 text-3xl p-3 rounded-2xl bg-fuchsia-500/25 border border-fuchsia-300/60" aria-hidden="true">✏️</span>
-            <span className="absolute bottom-14 left-2 text-3xl p-3 rounded-2xl bg-teal-500/25 border border-teal-300/60" aria-hidden="true">👥</span>
-            <span className="absolute bottom-14 right-3 text-3xl p-3 rounded-2xl bg-rose-500/25 border border-rose-300/60" aria-hidden="true">📅</span>
-            <img src={import.meta.env.BASE_URL + 'mascot_bid_bgiik.png'} alt="Персонаж Инфополиса БИД" className="relative z-10 w-[65%] max-w-[340px] max-h-[405px] object-contain drop-shadow-[0_20px_40px_rgba(45,180,255,.35)] animate-hero-float" />
+        <section className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-6 min-h-[435px] py-2">
+          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[295px] sm:min-h-[450px]">
+            <div className="absolute inset-0 rounded-full bg-[#7647fd]/25 blur-[70px] pointer-events-none" />
+            <div className="absolute bottom-4 w-[77%] h-11 rounded-[100%] border-[3px] border-[#7be7ff]/85 shadow-[0_0_32px_rgba(80,194,255,.85),0_0_65px_rgba(155,57,255,.55)]" />
+            <div className="absolute top-5 left-2 sm:left-4 w-16 h-16 rounded-2xl bg-sky-500/30 border border-cyan-300/80 shadow-[0_0_25px_rgba(6,182,212,.7)] -rotate-12 flex items-center justify-center" aria-hidden="true"><LibraryBig className="w-9 h-9 text-white" /></div>
+            <div className="absolute top-8 right-1 w-16 h-16 rounded-2xl bg-fuchsia-500/30 border border-fuchsia-300/80 shadow-[0_0_25px_rgba(217,70,239,.7)] rotate-12 flex items-center justify-center" aria-hidden="true"><Edit3 className="w-9 h-9 text-white" /></div>
+            <div className="absolute bottom-16 left-0 w-14 h-14 rounded-2xl bg-teal-500/30 border border-teal-300/70 shadow-[0_0_25px_rgba(45,212,191,.5)] -rotate-12 flex items-center justify-center" aria-hidden="true"><UsersRound className="w-8 h-8 text-white" /></div>
+            <div className="absolute bottom-16 right-1 w-14 h-14 rounded-2xl bg-pink-500/30 border border-pink-300/80 shadow-[0_0_25px_rgba(244,114,182,.6)] rotate-12 flex items-center justify-center" aria-hidden="true"><CalendarDays className="w-8 h-8 text-white" /></div>
+            <img src={import.meta.env.BASE_URL + 'mascot_bid_bgiik.png'} alt="Персонаж Инфополиса БИД" className="relative z-10 w-[77%] max-w-[410px] max-h-[440px] object-contain drop-shadow-[0_20px_40px_rgba(45,180,255,.45)] animate-hero-float" />
           </div>
           <div className="lg:col-span-7 space-y-4">
-            <div className="rounded-[30px] border border-[#77d6ff]/65 bg-[#162350]/80 backdrop-blur-md shadow-[0_0_35px_rgba(46,189,255,.22)] p-5 sm:p-8 space-y-4">
+            <div className="rounded-[30px] border border-[#68d8ff]/80 bg-gradient-to-br from-[#1b2b65]/95 via-[#172b59]/95 to-[#0d537e]/85 backdrop-blur-md shadow-[0_0_32px_rgba(15,199,254,.35),inset_0_0_24px_rgba(90,168,255,.1)] p-5 sm:p-7 space-y-4">
               <div className="flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-wider uppercase text-[#b6eaff]"><Sparkles className="w-4 h-4 shrink-0" /> Кафедра библиотечно-информационной деятельности</div>
               <h1 className="font-display font-extrabold text-3xl sm:text-4xl xl:text-5xl leading-tight">Инфополис <span className="text-[#82d6ff]">БИД</span></h1>
-              <p className="inline-block max-w-full rounded-xl px-3 py-2 bg-gradient-to-r from-[#df3e89] to-[#a82a87] text-white font-display font-bold text-sm sm:text-base">Информация управляет миром. А кто управляет информацией?</p>
+              <p className="inline-block max-w-full rounded-xl px-3 py-2 bg-gradient-to-r from-[#e44693] via-[#d72e77] to-[#a52a99] shadow-[0_0_20px_rgba(224,51,127,.3)] text-white font-display font-bold text-sm sm:text-base">Информация управляет миром. А кто управляет информацией?</p>
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">Добро пожаловать в «Инфополис БИД»! Здесь тебя ждёт знакомство с тремя направлениями подготовки кафедры: библиотечно-информационной деятельностью, издательским делом и креативным менеджментом. Попробуй себя в разных профессиональных ролях и узнай, что скрывается за каждой из них!</p>
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <button type="button" onClick={() => onNavigate({ view: 'workshop', workshop: 1, task: getNextTaskIdx(1) })} className="min-h-[52px] flex-1 rounded-2xl px-5 bg-gradient-to-r from-[#ef5094] to-[#cf215b] text-white font-display font-extrabold text-sm sm:text-base shadow-lg hover:brightness-110 transition-all inline-flex items-center justify-center gap-2"><ArrowRight className="w-5 h-5" /> Начать игру</button>
@@ -111,20 +118,20 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         </section>
 
         <section className="space-y-5">
-          <h2 className="font-display text-center font-extrabold text-2xl sm:text-3xl">Как играть?</h2>
+          <h2 className="font-display flex items-center justify-center gap-3 text-center font-extrabold text-2xl sm:text-3xl"><Gamepad2 className="w-8 h-8 text-[#ff91e6] drop-shadow-[0_0_10px_rgba(255,87,217,.65)]" /> Как играть?</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="rounded-3xl border border-[#ae75ff]/65 bg-gradient-to-br from-[#322365] to-[#173967] p-5 sm:p-6">
-              <Compass className="w-8 h-8 text-[#d3b1ff] mb-3" />
+            <div className="rounded-3xl border border-[#ae75ff]/75 bg-gradient-to-br from-[#352466] to-[#173967] p-5 sm:p-6 shadow-[0_0_20px_rgba(184,75,255,.22)]">
+              <Compass className="w-9 h-9 text-[#d3b1ff] mb-3 drop-shadow-[0_0_9px_rgba(210,176,255,.85)]" />
               <h3 className="font-display font-bold text-base mb-2">1. Пройди три проф-трека</h3>
               <p className="text-sm text-white/85 leading-relaxed">Выполни все задания каждого проф-трека и пройди игру до конца.</p>
             </div>
-            <div className="rounded-3xl border border-[#8da4ff]/65 bg-gradient-to-br from-[#36255e] to-[#18376a] p-5 sm:p-6">
-              <Award className="w-8 h-8 text-[#ffa7cd] mb-3" />
+            <div className="rounded-3xl border border-[#8da4ff]/75 bg-gradient-to-br from-[#36255e] to-[#18376a] p-5 sm:p-6 shadow-[0_0_20px_rgba(112,114,255,.22)]">
+              <Award className="w-9 h-9 text-[#ffa7cd] mb-3 drop-shadow-[0_0_9px_rgba(255,166,205,.85)]" />
               <h3 className="font-display font-bold text-base mb-2">2. Зарабатывай библики</h3>
               <p className="text-sm text-white/85 leading-relaxed">За выполнение заданий получай игровую валюту — библики. Чем меньше ошибок и подсказок, тем больше библиков!</p>
             </div>
-            <div className="rounded-3xl border border-[#bca3ff]/65 bg-gradient-to-br from-[#39275b] to-[#183761] p-5 sm:p-6">
-              <Sparkles className="w-8 h-8 text-[#f9a5c5] mb-3" />
+            <div className="rounded-3xl border border-[#bca3ff]/75 bg-gradient-to-br from-[#39275b] to-[#183761] p-5 sm:p-6 shadow-[0_0_20px_rgba(185,112,255,.22)]">
+              <Gift className="w-9 h-9 text-[#f9a5c5] mb-3 drop-shadow-[0_0_9px_rgba(249,165,197,.85)]" />
               <h3 className="font-display font-bold text-base mb-2">3. Обменивай библики на призы</h3>
               <p className="text-sm text-white/85 leading-relaxed">После прохождения всех заданий обменяй заработанные библики на призы на площадке кафедры БИД.</p>
             </div>
@@ -133,7 +140,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
         <section className="space-y-4">
           <div className="text-center space-y-2">
-            <h2 className="font-display font-extrabold text-xl sm:text-3xl">Три проф-трека Инфополиса БИД</h2>
+            <h2 className="font-display font-extrabold flex items-center justify-center gap-3 text-xl sm:text-3xl"><Layers3 className="w-7 h-7 text-[#dbb9ff]" /> Три проф-трека Инфополиса БИД</h2>
             <p className="text-white/75 text-sm">Проходи их в любом порядке. Для получения призов выполни все 12 заданий.</p>
           </div>
           {completedTasks > 0 && <button type="button" onClick={() => onNavigate({ view: 'results' })} className="text-[#b2e9ff] font-bold text-sm inline-flex items-center gap-2 hover:underline"><BiblikCoin size="sm" /> Посмотреть итоги ({completedTasks} из 12 · {totalBibliks} Б) <ArrowRight className="w-4 h-4" /></button>}
@@ -147,7 +154,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               const theme = ws.id === 1 ? { border: '#56c9ff', bg: '#0a3268', btn: '#269be8' } : ws.id === 2 ? { border: '#f37aff', bg: '#45215d', btn: '#d34f9f' } : { border: '#69eeb3', bg: '#124c4e', btn: '#24bd79' };
               return (
                 <article key={ws.id} className="rounded-[28px] overflow-hidden border flex flex-col shadow-[0_10px_35px_rgba(0,0,0,.3)] transition-transform hover:-translate-y-1" style={{ borderColor: theme.border, backgroundColor: theme.bg }}>
-                  <div className="relative h-40 sm:h-48 overflow-hidden">
+                  <div className="relative h-48 sm:h-52 overflow-hidden">
                     <img src={card.img} alt={ws.title} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#10183d] via-[#10183d]/30 to-transparent" />
                     <span className="absolute top-3 left-3 bg-[#214080]/85 border border-white/30 rounded-full px-3 py-1 text-xs font-bold">Проф-трек 0{ws.id}</span>
@@ -158,7 +165,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     <p className="text-sm text-white/90 leading-relaxed">{card.summary}</p>
                   </div>
                   <div className="px-4 sm:px-5 pb-5 flex flex-col gap-2">
-                    <button type="button" onClick={() => onNavigate({ view: 'workshop', workshop: ws.id, task: nextTaskIdx })} className="min-h-[45px] rounded-2xl px-3 inline-flex items-center justify-center gap-2 font-display font-bold text-xs sm:text-sm text-white hover:brightness-110 transition-all" style={{ backgroundColor: theme.btn }}>{doneCount === 0 ? 'Начать проф-трек' : doneCount === 4 ? 'Пройти ещё раз' : 'Продолжить проф-трек'} <ArrowRight className="w-4 h-4" /></button>
+                    <button type="button" onClick={() => onNavigate({ view: 'workshop', workshop: ws.id, task: nextTaskIdx })} className="min-h-[48px] rounded-2xl px-3 inline-flex items-center justify-center gap-2 font-display font-bold text-xs sm:text-sm text-white hover:brightness-110 transition-all shadow-[0_8px_18px_rgba(0,0,0,.25)]" style={{ backgroundColor: theme.btn }}>{doneCount === 0 ? 'Начать проф-трек' : doneCount === 4 ? 'Пройти ещё раз' : 'Продолжить проф-трек'} <ArrowRight className="w-4 h-4" /></button>
                     {doneCount === 4 && <button type="button" onClick={() => onNavigate({ view: 'showcase', workshop: ws.id })} className="text-white/90 text-xs inline-flex items-center justify-center gap-1"><CheckCircle2 className="w-4 h-4" /> Посмотреть итог</button>}
                   </div>
                 </article>

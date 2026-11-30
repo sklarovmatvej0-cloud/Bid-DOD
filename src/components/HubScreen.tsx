@@ -82,9 +82,23 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">Добро пожаловать в «Инфополис БИД»! Здесь тебя ждёт знакомство с тремя направлениями подготовки кафедры: библиотечно-информационной деятельностью, издательским делом и креативным менеджментом. Попробуй себя в разных профессиональных ролях и узнай, что скрывается за каждой из них!</p>
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <button type="button" onClick={() => onNavigate({ view: 'workshop', workshop: 1, task: getNextTaskIdx(1) })} className="min-h-[52px] flex-1 rounded-2xl px-5 bg-gradient-to-r from-[#ef5094] to-[#cf215b] text-white font-display font-extrabold text-sm sm:text-base shadow-lg hover:brightness-110 transition-all inline-flex items-center justify-center gap-2"><ArrowRight className="w-5 h-5" /> Начать игру</button>
-                {onSwitchTo3D && <button type="button" onClick={onSwitchTo3D} className="min-h-[52px] flex-1 rounded-2xl border border-[#abb5ff]/75 bg-white/5 hover:bg-white/15 text-white font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all"><Box className="w-5 h-5" /> Открыть 3D-тур</button>}
+                
               </div>
             </div>
+            {onSwitchTo3D && (
+              <button type="button" onClick={onSwitchTo3D} className="group relative w-full overflow-hidden rounded-2xl border border-[#87d9ff]/55 bg-[#182c58] text-left shadow-lg transition-transform hover:-translate-y-0.5">
+                <img src={MEDIA.studioRoom} alt="Залы виртуального 3D-мира «Инфополис БИД»" referrerPolicy="no-referrer" className="w-full h-40 sm:h-44 object-cover opacity-80 transition-transform group-hover:scale-105" />
+                <span className="absolute inset-0 bg-gradient-to-t from-[#101b43] via-[#101b43]/40 to-transparent" aria-hidden="true" />
+                <span className="absolute top-3 left-3 rounded-xl bg-[#db377f] px-3 py-1 text-[10px] font-bold uppercase tracking-wider">Интерактивный 3D-режим</span>
+                <span className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-3">
+                  <span className="space-y-1">
+                    <span className="block font-display text-sm sm:text-base font-extrabold text-white">Исследуй 3D-мир «Инфополиса БИД»</span>
+                    <span className="block text-xs text-white/85">Холл · Библиотека · Редакция и типография · Зал «Библионочи»</span>
+                  </span>
+                  <span className="shrink-0 rounded-xl bg-[#2389d5] px-3 py-2 text-sm font-bold text-white">Открыть 3D-тур →</span>
+                </span>
+              </button>
+            )}
             <div className="grid grid-cols-3 gap-2.5">
               {[['3', 'проф-трека'], ['12', 'заданий'], ['36', 'макс. библиков']].map(([value, label]) => (
                 <div key={label} className="rounded-2xl border border-[#a5beff]/25 bg-[#273968]/75 backdrop-blur-sm py-3 px-1 text-center shadow-lg">
@@ -152,17 +166,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             })}
           </div>
         </section>
-
-        {onSwitchTo3D && <section className="rounded-[28px] bg-gradient-to-r from-[#25539d] via-[#272969] to-[#573ba0] border border-[#9ecaff]/60 shadow-lg p-4 sm:p-5 flex flex-col md:flex-row md:items-center gap-5">
-          <button type="button" onClick={onSwitchTo3D} className="group overflow-hidden rounded-2xl md:w-[35%] shrink-0 border border-white/30" aria-label="Открыть интерактивный 3D-тур">
-            <img src={MEDIA.studioRoom} alt="Залы Инфополиса БИД" referrerPolicy="no-referrer" className="w-full h-40 object-cover group-hover:scale-105 transition-transform" />
-          </button>
-          <div className="flex-1 space-y-2">
-            <h2 className="font-display font-extrabold text-xl sm:text-2xl">Исследуй 3D-мир «Инфополиса БИД»</h2>
-            <p className="text-sm text-white/85">Холл · Библиотека · Редакция и типография · Зал «Библионочи»</p>
-          </div>
-          <button type="button" onClick={onSwitchTo3D} className="min-h-[46px] rounded-2xl px-5 border border-white/70 bg-white/10 hover:bg-white/20 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shrink-0">Открыть 3D-тур <ArrowRight className="w-4 h-4" /></button>
-        </section>}
 
         {/* 4. Interactive Educational Programs Navigator + Full-Width Research & Practice Base */}
         <section className="bg-white rounded-3xl p-5 sm:p-7 border border-[#13294b]/12 shadow-md space-y-5">

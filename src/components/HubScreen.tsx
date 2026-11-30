@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { MEDIA } from '../game/assets';
 import { mascot3D } from '../assets/mascot3D';
+import { trackTriptych3D } from '../assets/trackTriptych3D';
 import {
   DEPARTMENT_PROGRAMS,
   DEPARTMENT_RESEARCH_HIGHLIGHTS,
@@ -156,7 +157,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               return (
                 <article key={ws.id} className="rounded-[28px] overflow-hidden border flex flex-col shadow-[0_10px_35px_rgba(0,0,0,.3)] transition-transform hover:-translate-y-1" style={{ borderColor: theme.border, backgroundColor: theme.bg }}>
                   <div className="relative h-48 sm:h-52 overflow-hidden">
-                    <img src={card.img} alt={ws.title} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                    <div role="img" aria-label={ws.title} className="absolute inset-0 w-full h-full" style={{ backgroundImage: `url("${trackTriptych3D}")`, backgroundSize: '300% 100%', backgroundPosition: ws.id === 1 ? '0% 50%' : ws.id === 2 ? '50% 50%' : '100% 50%', backgroundRepeat: 'no-repeat' }} />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#10183d] via-[#10183d]/30 to-transparent" />
                     <span className="absolute top-3 left-3 bg-[#214080]/85 border border-white/30 rounded-full px-3 py-1 text-xs font-bold">Проф-трек 0{ws.id}</span>
                     <span className="absolute bottom-3 right-3 text-xs font-bold text-white/90">{doneCount} из 4 · {wsBibliks} Б</span>

@@ -18,8 +18,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { MEDIA } from '../game/assets';
-import { mascot3D } from '../assets/mascot3D';
-import { iconSprite3D } from '../assets/iconSprite3D';
 import {
   DEPARTMENT_PROGRAMS,
   DEPARTMENT_RESEARCH_HIGHLIGHTS,
@@ -79,9 +77,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               { pos: '66.667% 50%', placement: 'bottom-12 left-0 -rotate-12' },
               { pos: '100% 50%', placement: 'bottom-12 right-1 rotate-12' },
             ].map((item, index) => (
-              <div key={index} aria-hidden="true" className={`absolute z-20 w-20 h-20 sm:w-24 sm:h-24 rounded-[20px] shadow-[0_0_26px_rgba(114,95,255,.5)] ${item.placement}`} style={{ backgroundImage: `url("${iconSprite3D}")`, backgroundSize: '400% 100%', backgroundPosition: item.pos, backgroundRepeat: 'no-repeat' }} />
+              <div key={index} aria-hidden="true" className={`absolute z-20 w-20 h-20 sm:w-24 sm:h-24 rounded-[20px] shadow-[0_0_26px_rgba(114,95,255,.5)] ${item.placement}`} style={{ backgroundImage: `url("${import.meta.env.BASE_URL}assets/approved_icons.webp")`, backgroundSize: '400% 100%', backgroundPosition: item.pos, backgroundRepeat: 'no-repeat' }} />
             ))}
-            <img src={mascot3D} alt="Персонаж Инфополиса БИД" className="relative z-10 w-[90%] max-w-[435px] max-h-[445px] object-contain drop-shadow-[0_23px_36px_rgba(49,117,255,.5)] animate-hero-float" />
+            <img src={import.meta.env.BASE_URL + "assets/approved_mascot.webp"} alt="Персонаж Инфополиса БИД" className="relative z-10 w-[90%] max-w-[425px] max-h-[425px] object-contain drop-shadow-[0_23px_36px_rgba(49,117,255,.45)] animate-hero-float" />
           </div>
           <div className="lg:col-span-7 space-y-3">
             <div className="rounded-[30px] border border-[#68d8ff]/80 bg-gradient-to-br from-[#1b2b65]/95 via-[#172b59]/95 to-[#0d537e]/85 backdrop-blur-md shadow-[0_0_32px_rgba(15,199,254,.35),inset_0_0_24px_rgba(90,168,255,.1)] p-5 sm:p-6 space-y-3">
@@ -143,7 +141,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               return (
                 <article key={ws.id} className="rounded-[28px] overflow-hidden border-2 flex flex-col shadow-[0_0_24px_rgba(0,0,0,.32)] transition-transform hover:-translate-y-1 hover:brightness-[1.07]" style={{ borderColor: theme.border, backgroundColor: theme.bg }}>
                   <div className="relative h-48 sm:h-52 overflow-hidden bg-[#12184b]">
-                    <img src={import.meta.env.BASE_URL + (ws.id === 1 ? 'assets/track_library_3d.svg' : ws.id === 2 ? 'assets/track_publishing_3d.svg' : 'assets/track_events_3d.svg')} alt={ws.title} className="absolute inset-0 h-full w-full object-cover" />
+                    <div role="img" aria-label={ws.title} className="absolute inset-0 h-full w-full" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}assets/approved_tracks.webp")`, backgroundSize: '300% 100%', backgroundPosition: ws.id === 1 ? '0% 50%' : ws.id === 2 ? '50% 50%' : '100% 50%', backgroundRepeat: 'no-repeat' }} />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#10183d]/75 via-transparent to-transparent" />
                     <span className="absolute top-3 left-3 bg-[#214080]/85 border border-white/30 rounded-full px-3 py-1 text-xs font-bold">Проф-трек 0{ws.id}</span>
                     <span className="absolute bottom-3 right-3 text-xs font-bold text-white/90">{doneCount} из 4 · {wsBibliks} Б</span>

@@ -66,7 +66,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   };
 
   return (
-    <div className="h-full overflow-y-auto desk-scroll bg-[#0a133f] text-white px-3 sm:px-6 lg:px-8 py-5 sm:py-7" style={{ backgroundImage: 'radial-gradient(ellipse at -5% 13%, rgba(79,35,221,.5), transparent 34%), radial-gradient(ellipse at 105% 15%, rgba(0,214,254,.35), transparent 38%), radial-gradient(ellipse at 53% 75%, rgba(149,42,235,.22), transparent 37%), linear-gradient(155deg,#111744 0%,#09143d 40%,#101540 80%,#09163f 100%)' }}>
+    <div id="hub-top" className="h-full overflow-y-auto desk-scroll bg-[#0a133f] text-white px-3 sm:px-6 lg:px-8 py-5 sm:py-7" style={{ backgroundImage: 'radial-gradient(ellipse at -5% 13%, rgba(79,35,221,.5), transparent 34%), radial-gradient(ellipse at 105% 15%, rgba(0,214,254,.35), transparent 38%), radial-gradient(ellipse at 53% 75%, rgba(149,42,235,.22), transparent 37%), linear-gradient(155deg,#111744 0%,#09143d 40%,#101540 80%,#09163f 100%)' }}>
       <div className="max-w-[1080px] mx-auto space-y-6 sm:space-y-7 animate-card-in">
         {/* Main hero: approved mascot-left, text-right composition */}
         <section className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-2 lg:gap-4 py-1">
@@ -90,7 +90,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               <p className="inline-block max-w-full rounded-xl px-3 py-2 bg-gradient-to-r from-[#e44693] via-[#d72e77] to-[#a52a99] shadow-[0_0_20px_rgba(224,51,127,.3)] text-white font-display font-bold text-sm sm:text-base">Информация управляет миром. А кто управляет информацией?</p>
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">Добро пожаловать в «Инфополис БИД»! Здесь тебя ждёт знакомство с тремя направлениями подготовки кафедры: библиотечно-информационной деятельностью, издательским делом и креативным менеджментом. Попробуй себя в разных профессиональных ролях и узнай, что скрывается за каждой из них!</p>
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                <button type="button" onClick={onSwitchTo3D ?? (() => onNavigate({ view: 'workshop', workshop: 1, task: getNextTaskIdx(1) }))} className="min-h-[52px] flex-1 rounded-2xl px-5 bg-gradient-to-r from-[#ef5094] to-[#cf215b] text-white font-display font-extrabold text-sm sm:text-base shadow-lg hover:brightness-110 transition-all inline-flex items-center justify-center gap-2"><ArrowRight className="w-5 h-5" /> Начать игру</button>
+                <button type="button" onClick={onSwitchTo3D ?? (() => onNavigate({ view: 'workshop', workshop: 1, task: getNextTaskIdx(1) }))} className="min-h-[52px] w-full sm:max-w-[360px] rounded-full px-5 bg-gradient-to-r from-[#ff5eac] via-[#f03f84] to-[#d52b9a] text-white font-display font-extrabold text-base shadow-[0_0_22px_rgba(241,51,149,.4)] hover:brightness-110 transition-all inline-flex items-center justify-center gap-2"><ArrowRight className="w-5 h-5" /> Начать игру</button>
                 
               </div>
             </div>
@@ -126,7 +126,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           </div>
         </section>
 
-        <section className="space-y-4">
+        <section id="hub-tracks" className="space-y-4 scroll-mt-20">
           <div className="text-center space-y-2">
             <h2 className="font-display font-extrabold flex items-center justify-center gap-3 text-xl sm:text-3xl"><Layers3 className="w-7 h-7 text-[#dbb9ff]" /> Три проф-трека Инфополиса БИД</h2>
             <p className="text-white/75 text-sm">Проходи их в любом порядке. Для получения призов выполни все 12 заданий.</p>
@@ -141,10 +141,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               const card = WORKSHOP_CARDS[ws.id];
               const theme = ws.id === 1 ? { border: '#56c9ff', bg: '#0a3268', btn: '#269be8' } : ws.id === 2 ? { border: '#f37aff', bg: '#45215d', btn: '#d34f9f' } : { border: '#69eeb3', bg: '#124c4e', btn: '#24bd79' };
               return (
-                <article key={ws.id} className="rounded-[28px] overflow-hidden border flex flex-col shadow-[0_10px_35px_rgba(0,0,0,.3)] transition-transform hover:-translate-y-1" style={{ borderColor: theme.border, backgroundColor: theme.bg }}>
-                  <div className="relative h-48 sm:h-52 overflow-hidden">
+                <article key={ws.id} className="rounded-[28px] overflow-hidden border-2 flex flex-col shadow-[0_0_24px_rgba(0,0,0,.32)] transition-transform hover:-translate-y-1 hover:brightness-[1.07]" style={{ borderColor: theme.border, backgroundColor: theme.bg }}>
+                  <div className="relative h-48 sm:h-52 overflow-hidden bg-[#12184b]">
                     <img src={import.meta.env.BASE_URL + (ws.id === 1 ? 'assets/track_library_3d.svg' : ws.id === 2 ? 'assets/track_publishing_3d.svg' : 'assets/track_events_3d.svg')} alt={ws.title} className="absolute inset-0 h-full w-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#10183d] via-[#10183d]/30 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#10183d]/75 via-transparent to-transparent" />
                     <span className="absolute top-3 left-3 bg-[#214080]/85 border border-white/30 rounded-full px-3 py-1 text-xs font-bold">Проф-трек 0{ws.id}</span>
                     <span className="absolute bottom-3 right-3 text-xs font-bold text-white/90">{doneCount} из 4 · {wsBibliks} Б</span>
                   </div>
@@ -163,7 +163,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         </section>
 
         {/* 4. Interactive Educational Programs Navigator + Full-Width Research & Practice Base */}
-        <section className="bg-white rounded-3xl p-5 sm:p-7 border border-[#13294b]/12 shadow-md space-y-5">
+        <section id="hub-programs" className="bg-[#f4f6ff] rounded-3xl p-5 sm:p-7 border-2 border-[#bca3ff]/70 shadow-[0_0_30px_rgba(115,82,239,.22)] space-y-5 scroll-mt-20">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#13294b]/10 pb-4">
             <div>
               <div className="text-xs font-extrabold uppercase tracking-wider text-[#c41e2e] inline-flex items-center gap-1.5">

@@ -64,7 +64,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   };
 
   return (
-    <div id="hub-top" className="h-full overflow-y-auto desk-scroll bg-[#0a133f] text-white px-3 sm:px-6 lg:px-8 py-5 sm:py-7" style={{ backgroundImage: 'radial-gradient(ellipse at -5% 13%, rgba(79,35,221,.5), transparent 34%), radial-gradient(ellipse at 105% 15%, rgba(0,214,254,.35), transparent 38%), radial-gradient(ellipse at 53% 75%, rgba(149,42,235,.22), transparent 37%), linear-gradient(155deg,#111744 0%,#09143d 40%,#101540 80%,#09163f 100%)' }}>
+    <div id="hub-top" className="h-full overflow-y-auto desk-scroll bg-[#0a133f] text-white px-3 sm:px-6 lg:px-8 py-5 sm:py-7" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}assets/approved_neon_background.webp")`, backgroundSize: '100% auto', backgroundRepeat: 'repeat-y', backgroundPosition: 'center top' }}>
       <div className="max-w-[1080px] mx-auto space-y-6 sm:space-y-7 animate-card-in">
         {/* Main hero: approved mascot-left, text-right composition */}
         <section className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-2 lg:gap-4 py-1">

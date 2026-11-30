@@ -88,7 +88,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               <p className="inline-block max-w-full rounded-xl px-3 py-2 bg-gradient-to-r from-[#e44693] via-[#d72e77] to-[#a52a99] shadow-[0_0_20px_rgba(224,51,127,.3)] text-white font-display font-bold text-sm sm:text-base">Информация управляет миром. А кто управляет информацией?</p>
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">Добро пожаловать в «Инфополис БИД»! Здесь тебя ждёт знакомство с тремя направлениями подготовки кафедры: библиотечно-информационной деятельностью, издательским делом и креативным менеджментом. Попробуй себя в разных профессиональных ролях и узнай, что скрывается за каждой из них!</p>
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                <button type="button" onClick={() => onNavigate({ view: 'workshop', workshop: 1, task: getNextTaskIdx(1) })} className="min-h-[52px] flex-1 rounded-2xl px-5 bg-gradient-to-r from-[#ef5094] to-[#cf215b] text-white font-display font-extrabold text-sm sm:text-base shadow-lg hover:brightness-110 transition-all inline-flex items-center justify-center gap-2"><ArrowRight className="w-5 h-5" /> Начать игру</button>
+                <button type="button" onClick={onSwitchTo3D ?? (() => onNavigate({ view: 'workshop', workshop: 1, task: getNextTaskIdx(1) }))} className="min-h-[52px] flex-1 rounded-2xl px-5 bg-gradient-to-r from-[#ef5094] to-[#cf215b] text-white font-display font-extrabold text-sm sm:text-base shadow-lg hover:brightness-110 transition-all inline-flex items-center justify-center gap-2"><ArrowRight className="w-5 h-5" /> Начать игру</button>
                 
               </div>
             </div>

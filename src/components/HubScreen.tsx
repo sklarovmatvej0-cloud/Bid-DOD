@@ -22,6 +22,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { MEDIA } from '../game/assets';
+import { mascot3D } from '../assets/mascot3D';
 import {
   DEPARTMENT_PROGRAMS,
   DEPARTMENT_RESEARCH_HIGHLIGHTS,
@@ -69,17 +70,17 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
   return (
     <div className="h-full overflow-y-auto desk-scroll bg-[#0a133f] text-white px-3 sm:px-6 lg:px-8 py-5 sm:py-7" style={{ backgroundImage: 'radial-gradient(ellipse at -5% 13%, rgba(79,35,221,.5), transparent 34%), radial-gradient(ellipse at 105% 15%, rgba(0,214,254,.35), transparent 38%), radial-gradient(ellipse at 53% 75%, rgba(149,42,235,.22), transparent 37%), linear-gradient(155deg,#111744 0%,#09143d 40%,#101540 80%,#09163f 100%)' }}>
-      <div className="max-w-6xl mx-auto space-y-10 sm:space-y-12 animate-card-in">
+      <div className="max-w-[1080px] mx-auto space-y-7 sm:space-y-9 animate-card-in">
         {/* Main hero: approved mascot-left, text-right composition */}
-        <section className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-6 min-h-[435px] py-2">
-          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[295px] sm:min-h-[450px]">
+        <section className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-2 lg:gap-4 min-h-[400px] py-1">
+          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[295px] sm:min-h-[390px]">
             <div className="absolute inset-0 rounded-full bg-[#7647fd]/25 blur-[70px] pointer-events-none" />
             <div className="absolute bottom-4 w-[77%] h-11 rounded-[100%] border-[3px] border-[#7be7ff]/85 shadow-[0_0_32px_rgba(80,194,255,.85),0_0_65px_rgba(155,57,255,.55)]" />
             <div className="absolute top-5 left-2 sm:left-4 w-16 h-16 rounded-2xl bg-sky-500/30 border border-cyan-300/80 shadow-[0_0_25px_rgba(6,182,212,.7)] -rotate-12 flex items-center justify-center" aria-hidden="true"><LibraryBig className="w-9 h-9 text-white" /></div>
             <div className="absolute top-8 right-1 w-16 h-16 rounded-2xl bg-fuchsia-500/30 border border-fuchsia-300/80 shadow-[0_0_25px_rgba(217,70,239,.7)] rotate-12 flex items-center justify-center" aria-hidden="true"><Edit3 className="w-9 h-9 text-white" /></div>
             <div className="absolute bottom-16 left-0 w-14 h-14 rounded-2xl bg-teal-500/30 border border-teal-300/70 shadow-[0_0_25px_rgba(45,212,191,.5)] -rotate-12 flex items-center justify-center" aria-hidden="true"><UsersRound className="w-8 h-8 text-white" /></div>
             <div className="absolute bottom-16 right-1 w-14 h-14 rounded-2xl bg-pink-500/30 border border-pink-300/80 shadow-[0_0_25px_rgba(244,114,182,.6)] rotate-12 flex items-center justify-center" aria-hidden="true"><CalendarDays className="w-8 h-8 text-white" /></div>
-            <img src={import.meta.env.BASE_URL + 'mascot_bid_bgiik.png'} alt="Персонаж Инфополиса БИД" className="relative z-10 w-[77%] max-w-[410px] max-h-[440px] object-contain drop-shadow-[0_20px_40px_rgba(45,180,255,.45)] animate-hero-float" />
+            <img src={mascot3D} alt="Персонаж Инфополиса БИД" className="relative z-10 w-[90%] max-w-[435px] max-h-[445px] object-contain drop-shadow-[0_23px_36px_rgba(49,117,255,.5)] animate-hero-float" />
           </div>
           <div className="lg:col-span-7 space-y-4">
             <div className="rounded-[30px] border border-[#68d8ff]/80 bg-gradient-to-br from-[#1b2b65]/95 via-[#172b59]/95 to-[#0d537e]/85 backdrop-blur-md shadow-[0_0_32px_rgba(15,199,254,.35),inset_0_0_24px_rgba(90,168,255,.1)] p-5 sm:p-7 space-y-4">
@@ -144,7 +145,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             <p className="text-white/75 text-sm">Проходи их в любом порядке. Для получения призов выполни все 12 заданий.</p>
           </div>
           {completedTasks > 0 && <button type="button" onClick={() => onNavigate({ view: 'results' })} className="text-[#b2e9ff] font-bold text-sm inline-flex items-center gap-2 hover:underline"><BiblikCoin size="sm" /> Посмотреть итоги ({completedTasks} из 12 · {totalBibliks} Б) <ArrowRight className="w-4 h-4" /></button>}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {WORKSHOPS.map((ws) => {
               const prog = getTasksProgress(ws.id);
               const doneCount = prog.filter((t) => t.completed).length;

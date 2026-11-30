@@ -2,13 +2,9 @@ import React, { useState } from 'react';
 import {
   ArrowRight,
   Award,
-  CalendarDays,
-  Edit3,
   Gamepad2,
   Gift,
   Layers3,
-  LibraryBig,
-  UsersRound,
   BookOpen,
   Box,
   Briefcase,
@@ -24,6 +20,7 @@ import {
 import { MEDIA } from '../game/assets';
 import { mascot3D } from '../assets/mascot3D';
 import { trackTriptych3D } from '../assets/trackTriptych3D';
+import { iconSprite3D } from '../assets/iconSprite3D';
 import {
   DEPARTMENT_PROGRAMS,
   DEPARTMENT_RESEARCH_HIGHLIGHTS,
@@ -77,10 +74,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           <div className="lg:col-span-5 relative flex items-center justify-center min-h-[295px] sm:min-h-[390px]">
             <div className="absolute inset-0 rounded-full bg-[#7647fd]/25 blur-[70px] pointer-events-none" />
             <div className="absolute bottom-4 w-[77%] h-11 rounded-[100%] border-[3px] border-[#7be7ff]/85 shadow-[0_0_32px_rgba(80,194,255,.85),0_0_65px_rgba(155,57,255,.55)]" />
-            <div className="absolute top-5 left-2 sm:left-4 w-16 h-16 rounded-2xl bg-sky-500/30 border border-cyan-300/80 shadow-[0_0_25px_rgba(6,182,212,.7)] -rotate-12 flex items-center justify-center" aria-hidden="true"><LibraryBig className="w-9 h-9 text-white" /></div>
-            <div className="absolute top-8 right-1 w-16 h-16 rounded-2xl bg-fuchsia-500/30 border border-fuchsia-300/80 shadow-[0_0_25px_rgba(217,70,239,.7)] rotate-12 flex items-center justify-center" aria-hidden="true"><Edit3 className="w-9 h-9 text-white" /></div>
-            <div className="absolute bottom-16 left-0 w-14 h-14 rounded-2xl bg-teal-500/30 border border-teal-300/70 shadow-[0_0_25px_rgba(45,212,191,.5)] -rotate-12 flex items-center justify-center" aria-hidden="true"><UsersRound className="w-8 h-8 text-white" /></div>
-            <div className="absolute bottom-16 right-1 w-14 h-14 rounded-2xl bg-pink-500/30 border border-pink-300/80 shadow-[0_0_25px_rgba(244,114,182,.6)] rotate-12 flex items-center justify-center" aria-hidden="true"><CalendarDays className="w-8 h-8 text-white" /></div>
+            {[
+              { pos: '0% 50%', placement: 'top-4 left-1 sm:left-4 -rotate-12' },
+              { pos: '33.333% 50%', placement: 'top-7 right-1 rotate-12' },
+              { pos: '66.667% 50%', placement: 'bottom-12 left-0 -rotate-12' },
+              { pos: '100% 50%', placement: 'bottom-12 right-1 rotate-12' },
+            ].map((item, index) => (
+              <div key={index} aria-hidden="true" className={`absolute z-20 w-20 h-20 sm:w-24 sm:h-24 rounded-[20px] shadow-[0_0_26px_rgba(114,95,255,.5)] ${item.placement}`} style={{ backgroundImage: `url("${iconSprite3D}")`, backgroundSize: '400% 100%', backgroundPosition: item.pos, backgroundRepeat: 'no-repeat' }} />
+            ))}
             <img src={mascot3D} alt="Персонаж Инфополиса БИД" className="relative z-10 w-[90%] max-w-[435px] max-h-[445px] object-contain drop-shadow-[0_23px_36px_rgba(49,117,255,.5)] animate-hero-float" />
           </div>
           <div className="lg:col-span-7 space-y-4">

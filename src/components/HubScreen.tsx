@@ -67,10 +67,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
   return (
     <div className="h-full overflow-y-auto desk-scroll bg-[#0a133f] text-white px-3 sm:px-6 lg:px-8 py-5 sm:py-7" style={{ backgroundImage: 'radial-gradient(ellipse at -5% 13%, rgba(79,35,221,.5), transparent 34%), radial-gradient(ellipse at 105% 15%, rgba(0,214,254,.35), transparent 38%), radial-gradient(ellipse at 53% 75%, rgba(149,42,235,.22), transparent 37%), linear-gradient(155deg,#111744 0%,#09143d 40%,#101540 80%,#09163f 100%)' }}>
-      <div className="max-w-[1080px] mx-auto space-y-7 sm:space-y-9 animate-card-in">
+      <div className="max-w-[1080px] mx-auto space-y-6 sm:space-y-7 animate-card-in">
         {/* Main hero: approved mascot-left, text-right composition */}
-        <section className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-2 lg:gap-4 min-h-[400px] py-1">
-          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[295px] sm:min-h-[390px]">
+        <section className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-2 lg:gap-4 py-1">
+          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[280px] sm:min-h-[340px]">
             <div className="absolute inset-0 rounded-full bg-[#7647fd]/25 blur-[70px] pointer-events-none" />
             <div className="absolute bottom-4 w-[77%] h-11 rounded-[100%] border-[3px] border-[#7be7ff]/85 shadow-[0_0_32px_rgba(80,194,255,.85),0_0_65px_rgba(155,57,255,.55)]" />
             {[
@@ -83,8 +83,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             ))}
             <img src={mascot3D} alt="Персонаж Инфополиса БИД" className="relative z-10 w-[90%] max-w-[435px] max-h-[445px] object-contain drop-shadow-[0_23px_36px_rgba(49,117,255,.5)] animate-hero-float" />
           </div>
-          <div className="lg:col-span-7 space-y-4">
-            <div className="rounded-[30px] border border-[#68d8ff]/80 bg-gradient-to-br from-[#1b2b65]/95 via-[#172b59]/95 to-[#0d537e]/85 backdrop-blur-md shadow-[0_0_32px_rgba(15,199,254,.35),inset_0_0_24px_rgba(90,168,255,.1)] p-5 sm:p-7 space-y-4">
+          <div className="lg:col-span-7 space-y-3">
+            <div className="rounded-[30px] border border-[#68d8ff]/80 bg-gradient-to-br from-[#1b2b65]/95 via-[#172b59]/95 to-[#0d537e]/85 backdrop-blur-md shadow-[0_0_32px_rgba(15,199,254,.35),inset_0_0_24px_rgba(90,168,255,.1)] p-5 sm:p-6 space-y-3">
               <div className="flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-wider uppercase text-[#b6eaff]"><Sparkles className="w-4 h-4 shrink-0" /> Кафедра библиотечно-информационной деятельности</div>
               <h1 className="font-display font-extrabold text-3xl sm:text-4xl xl:text-5xl leading-tight">Инфополис <span className="text-[#82d6ff]">БИД</span></h1>
               <p className="inline-block max-w-full rounded-xl px-3 py-2 bg-gradient-to-r from-[#e44693] via-[#d72e77] to-[#a52a99] shadow-[0_0_20px_rgba(224,51,127,.3)] text-white font-display font-bold text-sm sm:text-base">Информация управляет миром. А кто управляет информацией?</p>
@@ -94,20 +94,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 
               </div>
             </div>
-            {onSwitchTo3D && (
-              <button type="button" onClick={onSwitchTo3D} className="group relative w-full overflow-hidden rounded-2xl border border-[#87d9ff]/55 bg-[#182c58] text-left shadow-lg transition-transform hover:-translate-y-0.5">
-                <img src={MEDIA.studioRoom} alt="Залы виртуального 3D-мира «Инфополис БИД»" referrerPolicy="no-referrer" className="w-full h-40 sm:h-44 object-cover opacity-80 transition-transform group-hover:scale-105" />
-                <span className="absolute inset-0 bg-gradient-to-t from-[#101b43] via-[#101b43]/40 to-transparent" aria-hidden="true" />
-                <span className="absolute top-3 left-3 rounded-xl bg-[#db377f] px-3 py-1 text-[10px] font-bold uppercase tracking-wider">Интерактивный 3D-режим</span>
-                <span className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-3">
-                  <span className="space-y-1">
-                    <span className="block font-display text-sm sm:text-base font-extrabold text-white">Исследуй 3D-мир «Инфополиса БИД»</span>
-                    <span className="block text-xs text-white/85">Холл · Библиотека · Редакция и типография · Зал «Библионочи»</span>
-                  </span>
-                  <span className="shrink-0 rounded-xl bg-[#2389d5] px-3 py-2 text-sm font-bold text-white">Открыть 3D-тур →</span>
-                </span>
-              </button>
-            )}
             <div className="grid grid-cols-3 gap-2.5">
               {[['3', 'проф-трека'], ['12', 'заданий'], ['36', 'макс. библиков']].map(([value, label]) => (
                 <div key={label} className="rounded-2xl border border-[#a5beff]/25 bg-[#273968]/75 backdrop-blur-sm py-3 px-1 text-center shadow-lg">

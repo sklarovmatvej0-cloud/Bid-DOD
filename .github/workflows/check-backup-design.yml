@@ -1,0 +1,19 @@
+name: Check Backup Design
+on:
+  push:
+    branches:
+      - backup-main-2026-12-01
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: TypeScript validation
+        continue-on-error: true
+        run: bun run lint
+      - name: Production build check (no deployment)
+        run: bun run build

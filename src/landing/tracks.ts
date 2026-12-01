@@ -1,3 +1,8 @@
+import mascotImage from './images/hero_mascot_right_1796074981257.jpg';
+import libraryImage from './images/track_library_tech_1796073566683.jpg';
+import publishingImage from './images/track_publishing_clean_1796074981632.jpg';
+import creativeImage from './images/track_creative_mgmt_1796073569130.jpg';
+
 export type TrackId = 'library' | 'publishing' | 'management';
 
 export interface CustomTaskContent {
@@ -27,7 +32,7 @@ export interface PrizeTier {
   accent: 'blue' | 'magenta' | 'emerald';
 }
 
-export const MASCOT_IMAGE = 'https://raw.githubusercontent.com/sklarovmatvej0-cloud/index-bid/main/src/assets/images/hero_mascot_right_1796074981257.jpg';
+export const MASCOT_IMAGE = mascotImage;
 
 export const TRACKS: TrackDefinition[] = [
   {
@@ -37,7 +42,7 @@ export const TRACKS: TrackDefinition[] = [
     shortTitle: 'Библиотечные технологии',
     description:
       'Попробуй себя в роли библиотечного специалиста: поработай с книжным фондом, электронным каталогом и создай виртуальную книжную выставку.',
-    image: 'https://raw.githubusercontent.com/sklarovmatvej0-cloud/index-bid/main/src/assets/images/track_library_tech_1796073566683.jpg',
+    image: libraryImage,
     theme: 'blue',
     maxPoints: 12,
     tasks: [
@@ -54,7 +59,7 @@ export const TRACKS: TrackDefinition[] = [
     shortTitle: 'Издательское дело',
     description:
       'Загляни за кулисы издательского дела! Почувствуй себя частью редакционной команды и узнай, что стоит за созданием книг, журналов и других изданий.',
-    image: 'https://raw.githubusercontent.com/sklarovmatvej0-cloud/index-bid/main/src/assets/images/track_publishing_clean_1796074981632.jpg',
+    image: publishingImage,
     theme: 'magenta',
     maxPoints: 12,
     tasks: [
@@ -71,7 +76,7 @@ export const TRACKS: TrackDefinition[] = [
     shortTitle: 'Креативный менеджмент',
     description:
       'Креативные идеи и необычные форматы! Узнай, как устроена творческая и организационная работа в современной библиотеке, и попробуй себя в роли креативного менеджера.',
-    image: 'https://raw.githubusercontent.com/sklarovmatvej0-cloud/index-bid/main/src/assets/images/track_creative_mgmt_1796073569130.jpg',
+    image: creativeImage,
     theme: 'emerald',
     maxPoints: 12,
     tasks: [

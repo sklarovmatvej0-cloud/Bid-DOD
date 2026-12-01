@@ -310,6 +310,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
   }, [allStationsMeta, save.w1, save.w2, save.w3]);
 
   const [selectedStationId, setSelectedStationId] = useState<string>(() => nextObjective.id);
+  const [bidikOpen, setBidikOpen] = useState(false);
 
   const selectedStation = useMemo(
     () => allStationsMeta.find((s) => s.id === selectedStationId) ?? nextObjective,
@@ -732,6 +733,18 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       _mouseNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(_mouseNdc, camera);
 
+      const guideHover = raycaster.intersectObjects(world.guideClickables, false);
+      if (guideHover.length > 0) {
+        if (hoveredStationId !== null) {
+          hoveredStationId = null;
+          syncStationVisuals();
+        }
+        setHoveredLabel('Гид БИДик · Нажми, чтобы спросить');
+        renderer.domElement.style.cursor = 'pointer';
+        hoverRing.visible = false;
+        return;
+      }
+
       const stationHover = raycaster.intersectObjects(world.stationClickables, false);
       if (stationHover.length > 0) {
         const stId = (stationHover[0].object.userData?.stationId as string | undefined) ?? null;
@@ -788,6 +801,17 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       _mouseNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       _mouseNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(_mouseNdc, camera);
+
+      // 0. Click БИДик guide → walk near him & open guide greeting!
+      const guideHits = raycaster.intersectObjects(world.guideClickables, false);
+      if (guideHits.length > 0) {
+        soundEngine.playSelectTick();
+        const p = world.player.root.position;
+        walkQueue = buildWalkPath(p.x, p.z, 1.85, 4.35);
+        faceTargetOnArrive = new THREE.Vector3(2.35, 0, 5.15);
+        setBidikOpen(true);
+        return;
+      }
 
       // 1. Click a station → walk student straight there!
       const stationHits = raycaster.intersectObjects(world.stationClickables, false);
@@ -1076,13 +1100,15 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       );
       for (let i = 0; i < le.oceanBubbles.length; i++) {
         const b = le.oceanBubbles[i];
-        if (w1T3) {
+        const showIdle = !w1T3 && i < 4;
+        if (w1T3 || showIdle) {
           b.visible = true;
-          const cyc = (elapsed * 0.34 + i * 0.13) % 1;
+          const speed = w1T3 ? 0.34 : 0.18;
+          const cyc = (elapsed * speed + i * 0.13) % 1;
           b.position.x = -7.6 + Math.sin(elapsed * 1.4 + i * 0.9) * 1.05;
           b.position.y = 0.95 + cyc * 1.85;
           b.position.z = -4.95 + Math.cos(elapsed * 1.2 + i) * 0.38;
-          b.scale.setScalar(0.6 + Math.sin(cyc * Math.PI) * 0.7);
+          b.scale.setScalar((w1T3 ? 0.6 : 0.38) + Math.sin(cyc * Math.PI) * (w1T3 ? 0.7 : 0.4));
         } else {
           b.visible = false;
         }
@@ -1142,9 +1168,10 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
           6,
           dt
         );
-        le.stageLampMat.emissive.set('#64748b');
-        le.stageLampMat.emissiveIntensity = 0.28;
-        le.stageBeamMat.opacity = 0.025;
+        le.stageLampMat.emissive.set('#7dd3fc');
+        le.stageLampMat.emissiveIntensity = 0.55 + Math.sin(elapsed * 2.5) * 0.15;
+        le.stageBeamMat.color.set('#38bdf8');
+        le.stageBeamMat.opacity = 0.065 + Math.sin(elapsed * 2.0) * 0.02;
       }
 
       // W3-2: SMM studio ring light shines crisp white + floating 3D reaction stars
@@ -1180,6 +1207,22 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
           guest.rightArm.rotation.x = -1.6 + Math.sin(elapsed * 6.0 + gIdx) * 0.35;
           guest.leftArm.rotation.x = -1.4 + Math.cos(elapsed * 5.6 + gIdx) * 0.3;
         }
+      }
+
+      // Ambient Neon Enhancements: Holo book, БИДик guide pulse, archway neon, floating dust & live screens
+      const ae = world.ambientEnhancements;
+      ae.holoBookGroup.rotation.y = elapsed * 0.72;
+      ae.holoBookGroup.position.y = 2.85 + Math.sin(elapsed * 2.1) * 0.09;
+      ae.holoRingMat.emissiveIntensity = 1.15 + Math.sin(elapsed * 3.0) * 0.3;
+      ae.bidikGuideGroup.position.y = Math.sin(elapsed * 2.3) * 0.035;
+      ae.bidikRingMat.emissiveIntensity = 1.2 + Math.sin(elapsed * 3.5) * 0.4;
+      ae.ambientDust.rotation.y = Math.sin(elapsed * 0.08) * 0.04;
+      ae.ambientDust.position.y = Math.sin(elapsed * 0.7) * 0.12;
+      for (let aIdx = 0; aIdx < ae.archNeonMats.length; aIdx++) {
+        ae.archNeonMats[aIdx].emissiveIntensity = 1.15 + Math.sin(elapsed * 2.4 + aIdx * 1.1) * 0.28;
+      }
+      if (Math.floor(elapsed * 5) !== Math.floor((elapsed - dt) * 5)) {
+        ae.updateLiveScreens(elapsed);
       }
 
       // Camera Tracking: Smoothly follow walking character OR frame selected Hall/Overview
@@ -1493,6 +1536,62 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
             Клик по полу или WASD — ходить · Мышь — вращать · Колёсико — масштаб
           </div>
         </div>
+
+        {/* Interactive БИДик 3D Guide Dialog */}
+        {bidikOpen && (
+          <div className="absolute bottom-16 left-3.5 right-3.5 sm:left-auto sm:right-4 sm:w-[340px] z-30 rounded-2xl border border-cyan-300/45 bg-[#0e1542]/94 text-white p-4 shadow-[0_0_32px_rgba(56,189,248,0.35)] backdrop-blur-md space-y-3 animate-card-in">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 font-display text-xs font-black text-white">
+                  Б
+                </span>
+                <div>
+                  <div className="font-display text-xs font-extrabold text-cyan-300">
+                    Гид БИДик · Инфополис
+                  </div>
+                  <div className="text-[11px] text-indigo-200/80">
+                    Выполнено {completedTasks} из 12 · {totalBibliks} библиков
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBidikOpen(false)}
+                className="text-xs text-white/60 hover:text-white px-1.5 py-0.5 rounded"
+                aria-label="Закрыть подсказку гида"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="text-xs leading-relaxed text-indigo-100/95">
+              {completedTasks >= 12
+                ? 'Поздравляю! Все 12 заданий Инфополиса пройдены! Можешь обменять библики на призы на площадке кафедры БИД.'
+                : `Привет! Я БИДик. Следующая свободная станция: «${nextObjective.title}» (${nextObjective.roomName}). Отвести тебя туда?`}
+            </p>
+            <div className="flex items-center gap-2">
+              {completedTasks < 12 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    controllerRef.current?.walkToStation(nextObjective.id);
+                    setBidikOpen(false);
+                  }}
+                  className="flex-1 min-h-[36px] px-3 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:brightness-110 text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5 shadow-sm"
+                >
+                  <span>Отвести к заданию</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setBidikOpen(false)}
+                className="min-h-[36px] px-3 rounded-xl bg-white/10 hover:bg-white/18 text-xs font-bold text-white/85"
+              >
+                Понятно
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ============ RIGHT: PERSISTENT EDITORIAL ARCHITECTURAL INSPECTOR PANEL ============ */}

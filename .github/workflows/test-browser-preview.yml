@@ -16,7 +16,7 @@ jobs:
       - run: bun run build
       - name: Install browser testing runtime
         run: |
-          npm install --no-save playwright
+          npm install --legacy-peer-deps --no-save playwright
           npx playwright install chromium
       - name: Run real browser smoke test on built site
         shell: bash
@@ -40,8 +40,9 @@ jobs:
           console.log('ROOT CONTENT', (await page.locator('#root').innerText()).slice(0,2000));
           console.log('PROBLEMS', JSON.stringify(problems));
           await page.screenshot({path:'browser-preview.png',fullPage:true});
+          const rootMounted = (await page.locator('header').count()) > 0;
           await browser.close();
-          if(problems.length||!(await page.locator('#root').count()))process.exitCode=1;
+          if(problems.length || !rootMounted) process.exitCode=1;
           JS
       - uses: actions/upload-artifact@v4
         if: always()

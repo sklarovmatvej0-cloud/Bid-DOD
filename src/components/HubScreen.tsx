@@ -21,6 +21,7 @@ import {
   GraduationCap,
   MapPin,
   Sparkles,
+  Users,
 } from 'lucide-react';
 import { MEDIA } from '../game/assets';
 import {

@@ -36,6 +36,16 @@ jobs:
           await page.waitForTimeout(3000);
           console.log('TITLE',await page.title());
           console.log('HEADER',await page.locator('header').count());
+          const heroImage=page.locator('img[alt*="Маскот игры Инфополис БИД"]');
+          const preload=page.locator('link[rel="preload"][as="image"]');
+          if(await preload.count()!==1)problems.push('Above-the-fold mascot preload missing');
+          if(!(await heroImage.evaluate(img=>img.complete && img.naturalWidth>0)))problems.push('Hero mascot image not decoded/loaded');
+          if(await preload.count()){
+            const urls=await Promise.all([preload.evaluate(el=>el.href),heroImage.evaluate(el=>el.currentSrc)]);
+            console.log('MASCOT PRELOAD MATCHES DISPLAYED IMAGE',urls[0]===urls[1]);
+            if(urls[0]!==urls[1])problems.push('Preload URL does not match displayed mascot image');
+          }
+
           console.log('NEW SECTION',await page.getByText('Выбери своё направление',{exact:true}).count());
           console.log('ROOT CONTENT', (await page.locator('#root').innerText()).slice(0,2000));
           const sections=page.locator('.bid-education-level');

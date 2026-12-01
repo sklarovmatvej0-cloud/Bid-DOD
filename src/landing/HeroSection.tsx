@@ -78,6 +78,9 @@ export function HeroSection({ onStartGame, onOpenPrizes }: HeroSectionProps) {
             >
               <img
                 src={MASCOT_IMAGE}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 alt="Маскот игры Инфополис БИД — весёлый персонаж в наушниках с буквой Б, красном худи БИД и с книгой в руках"
                 referrerPolicy="no-referrer"
                 className="mascot-blend h-full w-full object-contain drop-shadow-[0_14px_38px_rgba(34,211,238,0.32)] select-none"

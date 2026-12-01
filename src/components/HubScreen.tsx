@@ -81,220 +81,143 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           />
         </div>
 
-        {/* 4. Interactive Educational Programs Navigator + Full-Width Research & Practice Base */}
-        <section id="hub-programs" className="mx-auto max-w-[1180px] bg-[#f4f6ff] rounded-3xl p-5 sm:p-7 border-2 border-[#bca3ff]/70 shadow-[0_0_30px_rgba(115,82,239,.22)] space-y-5 scroll-mt-20">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#13294b]/10 pb-4">
-            <div>
-              <div className="text-xs font-extrabold uppercase tracking-wider text-[#c41e2e] inline-flex items-center gap-1.5">
-                <GraduationCap className="w-4 h-4" />
-                <span>Образовательные программы кафедры БИД</span>
-              </div>
-              <h2 className="font-display font-extrabold text-lg sm:text-2xl text-[#13294b] mt-0.5">
-                Направления подготовки кафедры библиотечно-информационной деятельности
-              </h2>
+        {/* Educational program navigator: visual continuation of the neon Infopolis experience. */}
+        <section id="hub-programs" className="bid-programs relative z-10 mx-auto w-full max-w-[1220px] px-4 pt-9 pb-14 sm:px-6 lg:px-8 scroll-mt-20">
+          <div className="bid-programs-heading text-center">
+            <div className="bid-kicker inline-flex items-center gap-2">
+              <GraduationCap className="h-5 w-5 shrink-0" />
+              <span>КАФЕДРА БИБЛИОТЕЧНО-ИНФОРМАЦИОННОЙ ДЕЯТЕЛЬНОСТИ</span>
             </div>
+            <h2 className="bid-programs-title mt-3 font-display font-extrabold">
+              Выбери своё направление
+            </h2>
+            <p className="bid-programs-subtitle mt-3">
+              От среднего профессионального образования до аспирантуры. Выбирай программу и знакомься с обучением, практикой и будущей профессией.
+            </p>
           </div>
 
-          {/* 6 Program Tabs (СПО БИД, Базовое ВО БИД, Профиль Креативный менеджмент в БИД, Издательское дело, Магистратура, Аспирантура) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5">
+          {/* Six readable selector cards replace the small white administrative tabs. */}
+          <div className="bid-program-grid mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {DEPARTMENT_PROGRAMS.map((prog) => {
               const active = prog.id === activeProgram.id;
               return (
                 <button
                   key={prog.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setSelectedProgramId(prog.id)}
-                  className={`p-3 rounded-2xl text-left border-2 transition-all flex flex-col justify-between gap-1.5 ${
-                    active
-                      ? 'bg-[#13294b] text-white border-[#13294b] shadow-sm'
-                      : 'bg-[#f6f8fc] hover:bg-[#e9effa] text-[#13294b] border-transparent'
-                  }`}
+                  className={`bid-program-choice group relative overflow-hidden rounded-[22px] p-5 text-left transition-all duration-200 ${active ? 'is-selected' : ''}`}
+                  style={{ ['--program-accent' as string]: prog.accentHex }}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span
-                      className={`font-mono-tabular text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
-                        active ? 'bg-[#0284c7] text-white' : 'bg-white text-[#135c75]'
-                      }`}
-                    >
-                      {prog.code}
-                    </span>
-                    {prog.isNew ? (
-                      <span className="px-1.5 py-0.5 rounded bg-[#c41e2e] text-white font-mono-tabular text-[9px] font-extrabold uppercase">
-                        ПРОФИЛЬ NEW!
-                      </span>
-                    ) : (
-                      <span
-                        className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded ${
-                          active ? 'bg-white/15 text-[#7dd3fc]' : 'bg-[#13294b]/8 text-[#13294b]/70'
-                        }`}
-                      >
-                        {prog.id === 'spo-bid'
-                          ? 'СПО'
-                          : prog.id === 'bak-bid-base' || prog.id === 'bak-pub'
-                            ? 'Бакалавриат'
-                            : prog.id === 'mag-bid'
-                              ? 'Магистратура'
-                              : 'Аспирантура'}
-                      </span>
-                    )}
-                  </div>
-                  <div>
-                    <div className="text-xs font-extrabold leading-snug line-clamp-2">
-                      {prog.id === 'spo-bid' || prog.id === 'bak-bid-base'
-                        ? 'Библиотечно-информационная деятельность'
-                        : prog.id === 'bak-bid'
-                          ? 'Креативный менеджмент в библиотечно-информационной деятельности'
-                          : prog.id === 'bak-pub'
-                            ? 'Издательское дело'
-                            : prog.id === 'mag-bid'
-                              ? 'Управление БИД'
-                              : 'Библиотековедение и книговедение'}
-                    </div>
-                    <div
-                      className={`text-[10px] mt-0.5 truncate ${
-                        active ? 'text-white/75' : 'text-[#13294b]/65'
-                      }`}
-                    >
-                      {prog.duration}
-                    </div>
-                  </div>
+                  <span className="bid-program-choice-glow pointer-events-none absolute inset-x-0 top-0 h-[3px]" aria-hidden="true" />
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="bid-program-code font-mono-tabular text-[12px] font-bold">{prog.code}</span>
+                    <span className="bid-program-level text-[11px] font-bold">{prog.level}</span>
+                  </span>
+                  <span className="bid-program-name mt-4 block text-[16px] sm:text-[17px] font-display font-extrabold leading-snug">
+                    {prog.id === 'spo-bid' || prog.id === 'bak-bid-base'
+                      ? 'Библиотечно-информационная деятельность'
+                      : prog.id === 'bak-bid'
+                        ? 'Креативный менеджмент в библиотечно-информационной деятельности'
+                        : prog.id === 'bak-pub'
+                          ? 'Издательское дело'
+                          : prog.id === 'mag-bid'
+                            ? 'Управление библиотечно-информационной деятельностью'
+                            : 'Библиотековедение и книговедение'}
+                  </span>
+                  <span className="bid-program-duration mt-3 block text-[12px] leading-relaxed">
+                    {prog.duration}
+                  </span>
+                  {prog.isNew && <span className="bid-program-new absolute right-4 bottom-4 text-[10px] font-extrabold">НОВЫЙ ПРОФИЛЬ</span>}
                 </button>
               );
             })}
           </div>
 
-          {/* Selected Program Detailed Card */}
-          <div className="rounded-2xl bg-[#f6f8fc] border border-[#13294b]/10 p-5 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-1 max-w-3xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="px-2.5 py-0.5 rounded-lg text-white font-mono-tabular text-xs font-extrabold"
-                    style={{ backgroundColor: activeProgram.accentHex }}
-                  >
-                    {activeProgram.code}
-                  </span>
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#135c75]">
-                    {activeProgram.level}
-                  </span>
-                  {activeProgram.isNew && (
-                    <span className="px-2 py-0.5 rounded-lg bg-[#c41e2e] text-white text-[11px] font-extrabold">
-                      NEW! Профиль направления 51.03.06 БИД
-                    </span>
-                  )}
+          {/* The selected program expands into a luminous dark information panel. */}
+          <div className="bid-program-detail mt-6 rounded-[26px] p-5 sm:p-7 lg:p-8">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+              <div className="min-w-0 max-w-3xl">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="bid-detail-code font-mono-tabular">{activeProgram.code}</span>
+                  <span className="bid-detail-level">{activeProgram.level}</span>
+                  {activeProgram.isNew && <span className="bid-detail-new">НОВЫЙ ПРОФИЛЬ</span>}
                 </div>
-                <h3 className="font-display font-extrabold text-lg sm:text-xl text-[#13294b]">
-                  {activeProgram.title} — {activeProgram.profile}
+                <h3 className="bid-detail-title mt-4 font-display font-extrabold">
+                  {activeProgram.title} · {activeProgram.profile}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#13294b]/80 leading-relaxed">
-                  {activeProgram.summary}
-                </p>
+                <p className="bid-detail-summary mt-3 leading-relaxed">{activeProgram.summary}</p>
               </div>
-
               {activeProgram.linkedWorkshop && (
                 <button
                   type="button"
-                  onClick={() =>
-                    onNavigate({
-                      view: 'workshop',
-                      workshop: activeProgram.linkedWorkshop!,
-                      task: getNextTaskIdx(activeProgram.linkedWorkshop!),
-                    })
-                  }
-                  className="min-h-[42px] px-4 rounded-xl text-white font-display font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm shrink-0"
-                  style={{ backgroundColor: activeProgram.accentHex }}
+                  onClick={() => onNavigate({ view: 'workshop', workshop: activeProgram.linkedWorkshop!, task: getNextTaskIdx(activeProgram.linkedWorkshop!) })}
+                  className="bid-play-track inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-extrabold"
                 >
-                  <span>Попробовать в Проф-треке 0{activeProgram.linkedWorkshop}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  Попробовать проф-трек <ArrowRight className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="rounded-xl bg-white p-4 border border-[#13294b]/8 space-y-2">
-                <div className="text-xs font-extrabold uppercase tracking-wider text-[#135c75] inline-flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>Чему научат</span>
-                </div>
-                <ul className="space-y-1.5 text-xs text-[#13294b]">
+            <div className="bid-detail-grid mt-7 grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div className="bid-detail-card rounded-[20px] p-5">
+                <h4 className="bid-detail-card-heading flex items-center gap-2.5 font-display font-bold">
+                  <BookOpen className="w-5 h-5 shrink-0" /> Чему научат
+                </h4>
+                <ul className="mt-4 space-y-3">
                   {activeProgram.whatYouLearn.map((item) => (
-                    <li key={item} className="flex items-start gap-1.5">
-                      <Check className="w-3.5 h-3.5 text-[#157a4f] shrink-0 mt-0.5" />
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 shrink-0 mt-1 text-cyan-300" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-
-              <div className="rounded-xl bg-white p-4 border border-[#13294b]/8 space-y-2">
-                <div className="text-xs font-extrabold uppercase tracking-wider text-[#c41e2e] inline-flex items-center gap-1.5">
-                  <Briefcase className="w-3.5 h-3.5" />
-                  <span>Кем и где можно работать</span>
-                </div>
-                <ul className="space-y-1.5 text-xs text-[#13294b]">
+              <div className="bid-detail-card rounded-[20px] p-5">
+                <h4 className="bid-detail-card-heading flex items-center gap-2.5 font-display font-bold">
+                  <Briefcase className="w-5 h-5 shrink-0" /> Кем и где можно работать
+                </h4>
+                <ul className="mt-4 space-y-3">
                   {activeProgram.careers.map((item) => (
-                    <li key={item} className="flex items-start gap-1.5 font-bold">
-                      <ArrowRight className="w-3.5 h-3.5 text-[#c41e2e] shrink-0 mt-0.5" />
+                    <li key={item} className="flex items-start gap-2.5">
+                      <ArrowRight className="w-4 h-4 shrink-0 mt-1 text-fuchsia-300" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="pt-2 border-t border-[#13294b]/10 text-[11px] text-[#13294b]/75 space-y-1">
+                <div className="bid-detail-sublist mt-4 pt-4 space-y-2.5">
                   {activeProgram.whereToWork.map((place) => (
-                    <div key={place} className="flex items-start gap-1">
-                      <MapPin className="w-3 h-3 text-[#135c75] shrink-0 mt-0.5" />
+                    <div key={place} className="flex items-start gap-2.5">
+                      <MapPin className="w-4 h-4 shrink-0 mt-1 text-fuchsia-300" />
                       <span>{place}</span>
                     </div>
                   ))}
                 </div>
               </div>
-
-              <div className="rounded-xl bg-white p-4 border border-[#13294b]/8 space-y-2.5 text-xs text-[#13294b]">
-                <div className="text-xs font-extrabold uppercase tracking-wider text-[#13294b] inline-flex items-center gap-1.5">
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  <span>Поступление и практика</span>
-                </div>
-                <div>
-                  <div className="text-[11px] font-bold text-[#13294b]/60">
-                    Вступительные испытания:
-                  </div>
-                  <div className="font-bold mt-0.5">{activeProgram.exams}</div>
-                </div>
-                <div>
-                  <div className="text-[11px] font-bold text-[#13294b]/60">
-                    Форма и срок обучения:
-                  </div>
-                  <div className="font-bold mt-0.5 inline-flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-[#135c75]" />
-                    <span>{activeProgram.duration}</span>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] font-bold text-[#13294b]/60">
-                    Где проходит практика:
-                  </div>
-                  <div className="font-semibold mt-0.5">{activeProgram.practice}</div>
-                </div>
+              <div className="bid-detail-card rounded-[20px] p-5">
+                <h4 className="bid-detail-card-heading flex items-center gap-2.5 font-display font-bold">
+                  <GraduationCap className="w-5 h-5 shrink-0" /> Поступление и практика
+                </h4>
+                <dl className="mt-4 space-y-4">
+                  <div><dt>Вступительные испытания</dt><dd className="mt-1">{activeProgram.exams}</dd></div>
+                  <div><dt>Форма и срок обучения</dt><dd className="mt-1">{activeProgram.duration}</dd></div>
+                  <div><dt>Где проходит практика</dt><dd className="mt-1">{activeProgram.practice}</dd></div>
+                </dl>
               </div>
             </div>
           </div>
 
-          {/* Full-Width Styled Block: Научная и практическая база кафедры БИД */}
-          <div
-            className="rounded-2xl bg-[#13294b] text-white p-5 sm:p-6 space-y-4 border border-white/10 shadow-md"
-            style={{ background: 'linear-gradient(135deg, #0f223d 0%, #13294b 55%, #1b3a69 100%)' }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#7dd3fc]">
-                <FlaskConical className="w-4 h-4 shrink-0" />
-                <span>Научная и практическая база кафедры БИД БГИИК</span>
+          {/* Four generous science/practice cards without decorative 01–04 numbering. */}
+          <div className="bid-research mt-12">
+            <div className="text-center">
+              <div className="bid-kicker inline-flex items-center gap-2">
+                <FlaskConical className="w-5 h-5 shrink-0" />
+                НАУКА И ПРАКТИКА
               </div>
-              <span className="text-xs text-white/75 font-semibold">
-                Реальные площадки практики, исследований и всероссийских форумов
-              </span>
+              <h2 className="bid-programs-title mt-3 font-display font-extrabold">Научная и практическая база кафедры</h2>
+              <p className="bid-programs-subtitle mt-3">Лаборатория, научная школа и площадки профессионального общения.</p>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="bid-research-grid mt-7 grid grid-cols-1 md:grid-cols-2 gap-4">
               {DEPARTMENT_RESEARCH_HIGHLIGHTS.map((item, idx) => {
                 const badges = [
                   'Лаборатория и база практики',
@@ -302,20 +225,20 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   'Всероссийский форум',
                   'Конференция молодых учёных',
                 ];
+                const icons = [BookOpen, GraduationCap, Award, Users];
+                const Icon = icons[idx] ?? FlaskConical;
                 return (
-                  <div
-                    key={item}
-                    className="rounded-2xl bg-white/10 hover:bg-white/14 transition-colors border border-white/15 p-4 flex flex-col justify-start gap-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#38bdf8]/20 border border-[#7dd3fc]/40 text-[#7dd3fc] font-mono-tabular text-[10px] font-extrabold">
-                        {badges[idx] ?? 'Наука и практика'}
+                  <article key={item} className="bid-research-card rounded-[22px] p-5 sm:p-6">
+                    <div className="flex items-center gap-3">
+                      <span className="bid-research-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                        <Icon className="h-6 w-6" />
                       </span>
+                      <h3 className="bid-research-label font-display font-extrabold">
+                        {badges[idx] ?? 'Наука и практика'}
+                      </h3>
                     </div>
-                    <p className="text-xs sm:text-sm font-semibold text-white/95 leading-snug">
-                      {item}
-                    </p>
-                  </div>
+                    <p className="bid-research-description mt-4">{item}</p>
+                  </article>
                 );
               })}
             </div>

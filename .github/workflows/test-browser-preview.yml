@@ -1,0 +1,100 @@
+name: Browser smoke test of standalone preview
+on:
+  push:
+    branches:
+      - backup-main-2026-12-01
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Install browser testing runtime
+        run: |
+          npm install --legacy-peer-deps --no-save playwright
+          npx playwright install chromium
+      - name: Run real browser smoke test on built site
+        shell: bash
+        run: |
+          set -euo pipefail
+          (npx vite preview --host 127.0.0.1 --port 4173 > /tmp/preview.log 2>&1) &
+          sleep 5
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true,args:['--no-sandbox']});
+          const page = await browser.newPage({viewport:{width:1440,height:900}});
+          const problems=[];
+          page.on('pageerror', err => problems.push('PAGE_ERROR '+err.stack));
+          page.on('console', m => {if(m.type()==='error')problems.push('CONSOLE '+m.text())});
+          page.on('response', r=>{if(r.status()>=400) problems.push('HTTP '+r.status()+' '+r.url())});
+          await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+          await page.waitForTimeout(3000);
+          console.log('TITLE',await page.title());
+          console.log('HEADER',await page.locator('header').count());
+          const heroImage=page.locator('img[alt*="Маскот игры Инфополис БИД"]');
+          const preload=page.locator('link[rel="preload"][as="image"]');
+          if(await preload.count()!==1)problems.push('Above-the-fold mascot preload missing');
+          if(!(await heroImage.evaluate(img=>img.complete && img.naturalWidth>0)))problems.push('Hero mascot image not decoded/loaded');
+          if(await preload.count()){
+            const urls=await Promise.all([preload.evaluate(el=>el.href),heroImage.evaluate(el=>el.currentSrc)]);
+            console.log('MASCOT PRELOAD MATCHES DISPLAYED IMAGE',urls[0]===urls[1]);
+            if(urls[0]!==urls[1])problems.push('Preload URL does not match displayed mascot image');
+          }
+
+          console.log('NEW SECTION',await page.getByText('Выбери своё направление',{exact:true}).count());
+          console.log('ROOT CONTENT', (await page.locator('#root').innerText()).slice(0,2000));
+          const sections=page.locator('.bid-education-level');
+          console.log('EDUCATION LEVELS',await sections.count());
+          if(await sections.count()!==4)problems.push('All four educational levels must be visible');
+          console.log('PROGRAM ENTRIES',await page.locator('.bid-education-select').count());
+          if(await page.locator('.bid-education-program-code').count()!==6)problems.push('Each direction needs its code before title');
+          const firstOrder=await page.locator('.bid-education-program-copy').first().evaluate(el=>Array.from(el.children).map(x=>x.className));
+          if(!String(firstOrder[0]).includes('bid-education-program-code')||!String(firstOrder[1]).includes('bid-education-program-name'))problems.push('Direction code must precede its name');
+          if(await page.locator('.bid-education-program-meta').count())problems.push('Old right-side program code still present');
+          if(await page.locator('.bid-education-select').count()!==6)problems.push('All six programs must be visible');
+          if(await page.locator('.bid-education-reveal').count()!==0)problems.push('No details expected before click');
+          await page.locator('.bid-education-select').nth(3).click();
+          if(!await page.locator('.bid-education-reveal').isVisible())problems.push('Inline details missing');
+          const reveal=page.locator('.bid-education-reveal');
+          if(await reveal.locator('.bid-profile-info').count()!==3)problems.push('All three info panels must show');
+          if(!await reveal.getByText('Вступительные испытания').isVisible())problems.push('Admission details not visible');
+          if(!await reveal.getByText('Кем можно работать').isVisible())problems.push('Careers not visible');
+          await page.locator('.bid-education-select').nth(5).click();
+          if(await page.locator('.bid-education-reveal').count()!==1)problems.push('Only one selected program should remain open');
+          console.log('RESEARCH CARDS',await page.locator('.bid-academy-research-item').count());
+          if(await page.locator('.bid-academy-research-item').count()!==4)problems.push('Research cards missing');
+          const phone=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+          phone.on('pageerror',err=>problems.push('Mobile '+err.message));
+          await phone.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+          if(await phone.locator('.bid-education-select').count()!==6)problems.push('Mobile must list six programs');
+          await phone.locator('.bid-education-select').nth(2).click();
+          if(!await phone.locator('.bid-education-reveal').isVisible())problems.push('Mobile inline details missing');
+          await phone.close();
+          // Verify interactive 3D mission pins do not animate their projected positions.
+          await page.getByRole('button',{name:/Начать игру/}).first().click();
+          await page.waitForTimeout(3000);
+          const missionPins=page.locator('button[title*=" · "]').filter({has:page.locator('span.__none__')});
+          const allPins=page.locator('.pointer-events-none.absolute.inset-0.z-10.overflow-hidden > button');
+          console.log('3D PINS',await allPins.count());
+          if(await allPins.count()!==12)problems.push('3D must have 12 mission pins');
+          if(await allPins.count()===12){
+            const transition=await allPins.first().evaluate(el=>getComputedStyle(el).transitionProperty);
+            console.log('3D PIN TRANSITION',transition);
+            if(transition.includes('transform')||transition.includes('all'))problems.push('3D pin movement must not transition');
+          }
+          console.log('PROBLEMS', JSON.stringify(problems));
+          await page.screenshot({path:'browser-preview.png',fullPage:true});
+          const rootMounted = (await page.locator('header').count()) > 0;
+          await browser.close();
+          if(problems.length || !rootMounted) process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-browser-screenshot
+          path: browser-preview.png

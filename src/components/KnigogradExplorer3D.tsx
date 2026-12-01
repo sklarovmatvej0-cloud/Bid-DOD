@@ -1359,12 +1359,12 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                 onMouseLeave={() => setHoveredLabel(null)}
                 onClick={() => controllerRef.current?.walkToStation(st.id)}
                 style={{ opacity: 0, willChange: 'transform, opacity' }}
-                className={`absolute top-0 left-0 flex items-center justify-center rounded-full font-mono-tabular font-extrabold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[#ffd66b] ${
+                className={`absolute top-0 left-0 flex items-center justify-center rounded-full font-mono-tabular font-extrabold transition-[background-color,box-shadow,border-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-[#ffd66b] ${
                   isSelected
-                    ? 'w-8 h-8 text-xs z-30 bg-[#ffd66b] text-[#13294b] border-2 border-white shadow-[0_0_0_4px_rgba(255,214,107,0.32)] scale-110'
+                    ? 'w-8 h-8 text-xs z-30 bg-[#ffd66b] text-[#13294b] border-2 border-white shadow-[0_0_0_4px_rgba(255,214,107,0.32)]'
                     : done
-                      ? 'w-7 h-7 text-[11px] z-10 bg-[#15803d] text-white border-2 border-white/90 shadow-md hover:scale-110'
-                      : 'w-7 h-7 text-[11px] z-20 bg-[#13294b] text-white border-2 border-white/85 shadow-md hover:scale-110 hover:bg-[#c41e2e]'
+                      ? 'w-7 h-7 text-[11px] z-10 bg-[#15803d] text-white border-2 border-white/90 shadow-md'
+                      : 'w-7 h-7 text-[11px] z-20 bg-[#13294b] text-white border-2 border-white/85 shadow-md hover:bg-[#c41e2e]'
                 }`}
               >
                 {done ? <Check className="w-3.5 h-3.5" /> : st.globalStep}

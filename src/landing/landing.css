@@ -1,0 +1,523 @@
+
+
+
+
+
+
+/* Custom luminous neon visual styles faithful to the Инфополис БИД design */
+.neon-hero-card {
+  position: relative;
+  background: linear-gradient(145deg, rgba(20, 22, 74, 0.78) 0%, rgba(16, 14, 58, 0.88) 55%, rgba(28, 17, 74, 0.82) 100%);
+  box-shadow:
+    0 0 0 1.5px rgba(56, 189, 248, 0.55),
+    0 0 36px rgba(56, 189, 248, 0.22),
+    0 0 70px rgba(168, 85, 247, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.neon-step-card {
+  background: linear-gradient(155deg, rgba(44, 24, 98, 0.58) 0%, rgba(19, 22, 72, 0.72) 55%, rgba(18, 36, 98, 0.6) 100%);
+  box-shadow:
+    0 0 0 1px rgba(139, 92, 246, 0.48),
+    0 12px 32px -12px rgba(99, 102, 241, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.neon-stat-card {
+  background: linear-gradient(155deg, rgba(25, 26, 78, 0.72) 0%, rgba(15, 16, 54, 0.84) 100%);
+  box-shadow:
+    0 0 0 1px rgba(129, 140, 248, 0.38),
+    0 8px 24px -10px rgba(56, 189, 248, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.track-card-blue {
+  box-shadow:
+    0 0 0 1.5px rgba(56, 189, 248, 0.72),
+    0 0 34px rgba(37, 99, 235, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.track-card-magenta {
+  box-shadow:
+    0 0 0 1.5px rgba(232, 121, 249, 0.72),
+    0 0 34px rgba(192, 38, 211, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.track-card-emerald {
+  box-shadow:
+    0 0 0 1.5px rgba(52, 211, 153, 0.72),
+    0 0 34px rgba(16, 185, 129, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.mascot-blend {
+  -webkit-mask-image: radial-gradient(ellipse 76% 78% at 50% 50%, #000 58%, rgba(0, 0, 0, 0.65) 76%, transparent 98%);
+  mask-image: radial-gradient(ellipse 76% 78% at 50% 50%, #000 58%, rgba(0, 0, 0, 0.65) 76%, transparent 98%);
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--tile-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-7px) rotate(var(--tile-rot, 0deg));
+  }
+}
+
+.animate-float-tile {
+  animation: floatSlow 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-tile {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+
+
+/* Editorial light-mode education area: readable information without breaking the dark game identity. */
+.bid-academy { color:#172a4a; }
+.bid-academy-shell { background:#f6f9ff; border:1px solid #c9dff6; box-shadow:0 12px 40px rgba(0,0,0,.2); }
+.bid-academy-header { background:linear-gradient(125deg,#dff4ff,#eeeaff 65%,#fdf1fa); border-bottom:1px solid #d6dcf6; }
+.bid-academy-eyebrow {color:#3152a0;font-size:12px;font-weight:800;letter-spacing:.07em;}
+.bid-academy-title {font-size:clamp(24px,3vw,34px);line-height:1.26;color:#142957;}
+.bid-academy-intro {color:#465a76;font-size:15px;line-height:1.7;}
+.bid-academy-content {background:#f6f9ff;}
+.bid-academy-group-title {color:#37548e;font-size:12px;font-weight:900;letter-spacing:.14em;}
+.bid-academy-group-title i {flex:1;height:1px;background:#d6e5f4;}
+.bid-academy-program {background:#fff;border:1px solid #d2e0f0;box-shadow:0 6px 20px rgba(25,62,107,.07);transition:transform .18s,border .18s,box-shadow .18s; color:#15294a;}
+.bid-academy-program:hover {transform:translateY(-3px);box-shadow:0 10px 24px rgba(24,56,112,.15);}
+.bid-academy-program.is-selected {border:2px solid #4f74e8;box-shadow:0 0 0 3px rgba(98,130,243,.14),0 12px 24px rgba(25,62,107,.1);}
+.bid-academy-program-icon {background:#e4f2ff;color:#126aab;}
+.bid-academy-program--bachelor .bid-academy-program-icon {background:#eee5ff;color:#7040b8;}
+.bid-academy-program--master .bid-academy-program-icon {background:#dcf7ed;color:#0d8061;}
+.bid-academy-program--research .bid-academy-program-icon {background:#fff0dd;color:#a95a18;}
+.bid-academy-program-code {color:#365a91;}
+.bid-academy-program-name {color:#142957;}
+.bid-academy-program-level {color:#64748b;}
+.bid-academy-program-action {color:#345bd2;}
+.bid-academy-detail {background:#fff;border:1px solid #d8ddf5;box-shadow:0 12px 40px rgba(0,0,0,.18);}
+.bid-academy-detail-heading {background:linear-gradient(115deg,#f9f8ff,#eff6ff);border-bottom:1px solid #e0e7f2;color:#182a50;}
+.bid-academy-detail-code,.bid-academy-detail-level,.bid-academy-new {display:inline-flex;align-items:center;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;}
+.bid-academy-detail-code {background:#1e4fac;color:white;}
+.bid-academy-detail-level {color:#6340a1;background:#ede8fa;}
+.bid-academy-new {color:#a32265;background:#fce7f3;}
+.bid-academy-tabbar {background:#eef1fb;border-bottom:1px solid #dbe3ef;}
+.bid-academy-tab {display:inline-flex;align-items:center;gap:8px;border:1px solid #d3dded;background:#fff;color:#405372;border-radius:11px;padding:11px 15px;font-size:14px;font-weight:800;transition:background .15s,color .15s;}
+.bid-academy-tab.active {background:#293b98;color:#fff;border-color:#293b98;box-shadow:0 4px 14px rgba(65,79,161,.25);}
+.bid-academy-tabcontent {background:#fff;color:#243750;}
+.bid-academy-readable-list {font-size:15px;line-height:1.66;color:#263a54;}
+.bid-academy-field-label {font-size:14px;font-weight:900;color:#273d78;}
+.bid-academy-facts dt {font-size:13px;font-weight:900;color:#3b5790;margin-bottom:8px;}
+.bid-academy-facts dd {font-size:15px;line-height:1.6;color:#243750;}
+.bid-academy-detail-footer {background:#edf5ff;border-top:1px solid #dce8f6;color:#253f75;}
+.bid-academy-play {color:white;background:linear-gradient(100deg,#247dc0,#8054d0);box-shadow:0 5px 16px rgba(53,91,181,.25);}
+.bid-academy-research {background:#f5fbfb;border:1px solid #b5ddd9;box-shadow:0 12px 40px rgba(0,0,0,.18);}
+.bid-academy-research-heading {background:linear-gradient(115deg,#0f5166,#144466 65%,#233a7e);color:#fff;}
+.bid-academy-research-content {background:#f3fbfb;}
+.bid-academy-research-item {background:#fff;color:#183047;border:1px solid #d1e5e9;box-shadow:0 5px 12px rgba(25,80,89,.06);}
+.bid-academy-research-item h3 {color:#194768;}
+.bid-academy-research-item p {color:#33485e;}
+.bid-academy-research-icon {color:#0a827d;background:#daf7ef;}
+.bid-academy-research-item--1 {background:#faf6ff;border-color:#dfd3f0;}
+.bid-academy-research-item--1 .bid-academy-research-icon {background:#eee0fb;color:#7950aa;}
+.bid-academy-research-item--2 {background:#fff9ed;border-color:#f0dfc7;}
+.bid-academy-research-item--2 .bid-academy-research-icon {background:#ffedc9;color:#ae701e;}
+.bid-academy-research-item--3 {background:#eff7ff;border-color:#d3e2f2;}
+.bid-academy-research-item--3 .bid-academy-research-icon {background:#dcecff;color:#2e6aae;}
+@media(max-width:640px) {.bid-academy-tab {flex:1;justify-content:center;padding:11px 8px;font-size:12px;}.bid-academy-program {min-height:145px;}.bid-academy-eyebrow {font-size:10px;}}
+
+
+/* Side-by-side academic navigator: the selected program remains in view. */
+.bid-academy-title {max-width:980px;margin-inline:auto;font-size:clamp(22px,2.4vw,30px);}
+.bid-academy-layout {background:#f5f8fe;align-items:start;}
+.bid-academy-program-list {min-width:0;}
+.bid-academy-program-entry {min-width:0;}
+.bid-academy-program {min-height:0;box-shadow:none;border-left:4px solid #6aa9cd;background:white;}
+.bid-academy-program--bachelor {border-left-color:#a689da;}
+.bid-academy-program--master {border-left-color:#54b394;}
+.bid-academy-program--research {border-left-color:#d6a565;}
+.bid-academy-program:hover {background:#f8fbff;}
+.bid-academy-program.is-selected {background:#e8f2ff;border:1px solid #759ee1;border-left:5px solid #376bc0;box-shadow:0 4px 15px rgba(32,87,176,.12);}
+.bid-academy-program-code {background:#edf3fb;color:#40608f;}
+.bid-academy-program.is-selected .bid-academy-program-action {color:#214da6;}
+.bid-academy-program-action svg {transition:transform .2s;}
+.bid-academy-program.is-selected .bid-academy-program-action svg {transform:rotate(90deg);}
+.bid-academy-detail {box-shadow:0 7px 22px rgba(30,57,102,.1);border:1px solid #cbd9ed;}
+.bid-academy-detail-heading {padding-top:22px;padding-bottom:22px;}
+.bid-academy-detail-heading h3 {font-size:clamp(18px,2vw,23px);}
+.bid-academy-tabbar {padding-left:16px;padding-right:16px;}
+.bid-academy-tab {font-size:12px;padding:10px 11px;}
+.bid-academy-tabcontent {min-height:170px;}
+.bid-program-details-mobile {display:none;}
+@media(max-width:1023px) {
+  .bid-program-details-desktop {display:none;}
+  .bid-program-details-mobile {display:block;}
+  .bid-academy-layout {display:block;}
+  .bid-academy-program-list {gap:12px;}
+  .bid-academy-program {min-height:0;}
+  .bid-program-details-mobile .bid-academy-detail {border:1px solid #b6d2f5;box-shadow:0 6px 20px rgba(30,57,102,.1);}
+}
+@media(min-width:1024px) {
+  .bid-program-details-desktop {position:sticky;top:14px;}
+}
+@media(max-width:640px) {
+  .bid-academy-header {padding-left:16px;padding-right:16px;}
+  .bid-academy-title {font-size:21px;}
+  .bid-academy-detail-heading {padding:18px;}
+  .bid-academy-tab {font-size:11px;padding:9px 7px;}
+  .bid-academy-program-main {max-width:calc(100% - 85px);}
+}
+
+/* Compact program accordion: restrained hierarchy with distinct reading surfaces. */
+.bid-acc-shell{background:#f4f7fc;border:1px solid #c8d8ed;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.bid-acc-heading{background:linear-gradient(110deg,#142c58,#2e4688);color:#fff;border-bottom:3px solid #7dd3fc}
+.bid-acc-list-wrap{background:#f2f5fb}
+.bid-acc-group{font-weight:900;color:#4e6584;font-size:12px;padding:0 6px}
+.bid-acc-item{background:#fff;border:1px solid #dae4f1;border-left:5px solid #64a7cd;border-radius:12px;margin-bottom:8px;overflow:hidden}
+.bid-acc-item--bak{border-left-color:#9381cf}
+.bid-acc-item--master{border-left-color:#40a78a}
+.bid-acc-item--asp{border-left-color:#d6a165}
+.bid-acc-item.is-open{border-color:#a0bfed;border-left:5px solid #457bd5;box-shadow:0 6px 21px rgba(32,74,134,.13)}
+.bid-acc-trigger{background:#fff;color:#203a61;transition:background .16s}
+.bid-acc-trigger:hover,.bid-acc-item.is-open .bid-acc-trigger{background:#e9f2ff}
+.bid-acc-icon{background:#e4f3fc;color:#1971a2}
+.bid-acc-item--bak .bid-acc-icon{background:#eee9fb;color:#7950b5}
+.bid-acc-item--master .bid-acc-icon{background:#e0f6ee;color:#13856d}
+.bid-acc-item--asp .bid-acc-icon{background:#fff0dd;color:#a86a29}
+.bid-acc-arrow{color:#3667b0;background:#e8f0fc}
+.bid-acc-item.is-open .bid-acc-arrow{color:#fff;background:#376dc0}
+.bid-acc-item.is-open .bid-acc-arrow svg{transform:rotate(90deg)}
+.bid-acc-detail{background:#fff;color:#2a3c55;border:1px solid #d5e0ed}
+.bid-acc-summary{background:#f8fbff;border-bottom:1px solid #e0e9f4}
+.bid-acc-summary h3{color:#1b3b64}
+.bid-acc-code,.bid-acc-level,.bid-acc-new{font-size:11px;font-weight:800;border-radius:6px;padding:5px 9px}
+.bid-acc-code{background:#2c609c;color:#fff}
+.bid-acc-level{background:#ece8fb;color:#6446a5}
+.bid-acc-new{background:#fce7f3;color:#9e3365}
+.bid-acc-inner{background:#fff}
+.bid-acc-tabs{padding-bottom:10px;border-bottom:1px solid #dae5ef}
+.bid-acc-tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 12px;font-size:12px;font-weight:800;border-radius:9px;border:1px solid #d4dfeb;background:#f8fafc;color:#4e6280}
+.bid-acc-tab.active{color:#fff}
+.bid-acc-tab--study.active{background:#1e719e;border-color:#1e719e}
+.bid-acc-tab--career.active{background:#7353a7;border-color:#7353a7}
+.bid-acc-tab--admission.active{background:#197c63;border-color:#197c63}
+.bid-acc-panel{border:1px solid #c7dce9;color:#2c435b}
+.bid-acc-panel--study{background:#edf8fc}
+.bid-acc-panel--career{background:#f5f0ff;border-color:#e1d3f0}
+.bid-acc-panel--admission{background:#eaf8f1;border-color:#cfe8d9}
+.bid-acc-subhead{font-size:14px;font-weight:900;color:#244b78}
+.bid-acc-panel--career .bid-acc-subhead{color:#63448f}
+.bid-acc-panel--admission .bid-acc-subhead{color:#166747}
+.bid-acc-list{font-size:14px;line-height:1.6}
+.bid-acc-list svg{color:#2477a1}
+.bid-acc-panel--career .bid-acc-list svg{color:#7950a6}
+.bid-acc-facts dt{color:#166747;font-weight:900;font-size:12px;margin-bottom:8px}
+.bid-acc-facts dd{font-size:14px;line-height:1.6}
+@media(max-width:600px){.bid-acc-tab{flex:1;padding:9px 5px;font-size:11px;gap:4px}.bid-acc-tab svg{width:14px;height:14px}.bid-acc-heading h2{font-size:18px}}
+
+
+/* Unified bright professional navigator: one bar, optional program pills, one reading surface. */
+.bid-fused-shell {background:#f8fbff;border:1px solid #6f8ac3;box-shadow:0 12px 35px rgba(0,0,0,.2);color:#182a47}
+.bid-fused-header {background:linear-gradient(112deg,#162c68 0%,#26358f 50%,#44247f 100%);color:#fff;border-bottom:1px solid rgba(125,211,252,.45)}
+.bid-fused-levelbar {background:linear-gradient(90deg,#101d53,#182169 55%,#281b62)}
+.bid-fused-level {color:#dae6ff;background:rgba(255,255,255,.06);border:1px solid rgba(143,171,237,.25);transition:background .2s,border .2s,box-shadow .2s}
+.bid-fused-level:hover {background:rgba(255,255,255,.12);border-color:#9bb8ff}
+.bid-fused-level.is-active {color:#fff;background:linear-gradient(110deg,#177fca,#6451da);border-color:#7dd3fc;box-shadow:0 0 17px rgba(73,154,250,.35)}
+.bid-fused-level--asp.is-active {background:linear-gradient(110deg,#286db2,#7950bd)}
+.bid-fused-level--master.is-active {background:linear-gradient(110deg,#087d9a,#3863c1)}
+.bid-fused-level--spo.is-active {background:linear-gradient(110deg,#047eac,#2c5bd6)}
+.bid-fused-content {background:#f8fbff}
+.bid-fused-programnav {background:#e8effb;border-bottom:1px solid #cad7ec}
+.bid-fused-program {background:#fff;border:1px solid #c6d6ee;color:#2e4874}
+.bid-fused-program:hover {background:#f4f3ff}
+.bid-fused-program.is-active {color:#fff;background:#4b54ba;border-color:#4b54ba;box-shadow:0 4px 12px rgba(73,80,170,.2)}
+.bid-fused-detail .bid-acc-detail {box-shadow:none;border:0;border-radius:0;background:#fff}
+.bid-fused-detail .bid-acc-summary {background:#fff;padding:10px 12px 19px;border-bottom:2px solid #e3eaf7}
+.bid-fused-detail .bid-acc-summary h3 {font-size:clamp(17px,2vw,21px)}
+.bid-fused-detail .bid-acc-summary p {max-width:980px}
+.bid-fused-detail .bid-acc-inner {padding:18px 12px 8px}
+.bid-fused-detail .bid-acc-panel {border-radius:11px}
+.bid-fused-detail .bid-acc-tab {font-size:12px}
+@media(max-width:640px) {
+  .bid-fused-header h2 {font-size:18px}
+  .bid-fused-level {padding:10px 4px;gap:6px}
+  .bid-fused-level span {font-size:11px}
+  .bid-fused-program {flex:1}
+}
+
+/* Direct overview of all degrees: no tabs, numerical counters or nested cards. */
+.bid-education{color:white}
+.bid-education-title{font-size:clamp(20px,2.4vw,27px);font-weight:800;line-height:1.35;margin-bottom:22px;color:#f4f8ff;text-align:left;}
+.bid-education-sections{display:grid;gap:15px;}
+.bid-education-level{border:1px solid rgba(133,159,240,.3);border-radius:18px;overflow:hidden;background:rgba(13,20,60,.83);box-shadow:0 10px 24px rgba(0,0,0,.15)}
+.bid-education-level-heading{display:flex;align-items:center;gap:12px;padding:14px 20px;color:#fff;background:linear-gradient(95deg,#194e97,#36309f);border-bottom:1px solid rgba(180,204,255,.25)}
+.bid-education-level-heading h3{font-size:16px;font-weight:800;letter-spacing:.01em}
+.bid-education-level--spo .bid-education-level-heading{background:linear-gradient(95deg,#106497,#2345a3)}
+.bid-education-level--master .bid-education-level-heading{background:linear-gradient(95deg,#135b87,#354c9b)}
+.bid-education-level--asp .bid-education-level-heading{background:linear-gradient(95deg,#403188,#2b5796)}
+.bid-education-programs{background:#f7faff}
+.bid-education-row+.bid-education-row{border-top:1px solid #d5e0ee}
+.bid-education-select{display:flex;align-items:center;gap:13px;width:100%;padding:16px 21px;text-align:left;background:#f7faff;color:#1b355d;transition:background .15s}
+.bid-education-select:hover{background:#e8f2ff}
+.bid-education-row.is-expanded>.bid-education-select{background:#e1edff;color:#1c418b}
+.bid-education-program-name{font-size:15px;font-weight:800;line-height:1.4;flex:1}
+.bid-education-program-meta{font-size:12px;color:#5a7194;font-weight:700;white-space:nowrap}
+.bid-education-toggle{width:30px;height:30px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;color:#376eb8;background:#e6effc}
+.bid-education-row.is-expanded .bid-education-toggle{background:#2855a2;color:#fff}
+.bid-education-row.is-expanded .bid-education-toggle svg{transform:rotate(90deg)}
+.bid-education-reveal{background:#fff;border-top:1px solid #cbd9ee;color:#263a54}
+.bid-profile-detail{padding:21px 22px 24px}
+.bid-profile-intro{max-width:980px;padding-bottom:19px;border-bottom:1px solid #d9e3f0;}
+.bid-profile-name{font-weight:800;color:#1a3e6e;font-size:17px}
+.bid-profile-subtitle{margin-top:5px;color:#496182;font-size:13px;font-weight:700}
+.bid-profile-description{margin-top:12px;color:#334963;font-size:14px;line-height:1.7}
+.bid-profile-info-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:17px;margin-top:20px}
+.bid-profile-info{grid-column:span 6;border-top:3px solid #2788c2;padding:15px 16px 17px;background:#edf7fd;color:#273d55;min-width:0}
+.bid-profile-info h4{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.4;color:#185e8d;font-weight:900;margin-bottom:13px}
+.bid-profile-info ul{padding-left:17px;list-style:disc}
+.bid-profile-info li,.bid-profile-info dd{font-size:14px;line-height:1.65;margin-top:7px}
+.bid-profile-info li::marker{color:#2983b8}
+.bid-profile-info--career{border-top-color:#8754bf;background:#f4edfd}
+.bid-profile-info--career h4,.bid-profile-info--career .bid-profile-info-label{color:#65419a}
+.bid-profile-info--career li::marker{color:#8754bf}
+.bid-profile-info--admission{grid-column:span 12;border-top-color:#268b75;background:#eef8f3}
+.bid-profile-info--admission h4,.bid-profile-info--admission dt{color:#146952}
+.bid-profile-info dt,.bid-profile-info-label{font-size:12px;font-weight:900;margin-top:13px}
+.bid-profile-info dt:first-of-type{margin-top:0}
+.bid-profile-info dd{margin-top:3px}
+.bid-profile-actions{display:flex;justify-content:flex-end;margin-top:19px}
+.bid-profile-play{display:flex;align-items:center;gap:9px;border-radius:999px;background:linear-gradient(100deg,#247dc0,#8054d0);color:white;font-size:13px;font-weight:800;padding:11px 16px}
+.bid-profile-play:hover{filter:brightness(1.09)}
+@media(max-width:680px){
+  .bid-education-title{margin-bottom:15px}
+  .bid-education-level-heading{padding:13px 15px}
+  .bid-education-select{padding:13px 14px;gap:9px;flex-wrap:wrap}
+  .bid-education-program-name{font-size:13px;flex-basis:calc(100% - 45px)}
+  .bid-education-program-meta{order:3;margin-left:0}
+  .bid-profile-detail{padding:16px}
+  .bid-profile-info{grid-column:span 12}
+}
+
+/* Brand-matched luminous department section. Same blue/fuchsia/violet world as hero and tracks. */
+.bid-education{color:#fff;}
+.bid-education-title{
+  color:#fff;text-align:center;margin:0 auto 24px;max-width:950px;
+  font-size:clamp(21px,2.5vw,29px);line-height:1.28;
+  text-shadow:0 0 25px rgba(139,92,246,.35);
+}
+.bid-education-sections{gap:20px;}
+.bid-education-level{
+  position:relative;overflow:hidden;border-radius:24px;
+  background:linear-gradient(135deg,rgba(18,25,81,.94),rgba(22,16,75,.96));
+  border:1.5px solid rgba(89,188,253,.64);
+  box-shadow:0 0 0 1px rgba(56,189,248,.14),0 0 28px rgba(56,189,248,.19),
+    0 12px 30px rgba(3,5,39,.32),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.bid-education-level--bachelor{
+  border-color:rgba(232,121,249,.7);
+  box-shadow:0 0 0 1px rgba(232,121,249,.12),0 0 31px rgba(217,70,239,.22),
+    0 12px 30px rgba(3,5,39,.3),inset 0 1px 0 rgba(255,255,255,.13);
+}
+.bid-education-level--master{
+  border-color:rgba(110,231,183,.68);
+  box-shadow:0 0 0 1px rgba(52,211,153,.12),0 0 31px rgba(52,211,153,.16),
+    0 12px 30px rgba(3,5,39,.3),inset 0 1px 0 rgba(255,255,255,.13);
+}
+.bid-education-level--asp{border-color:rgba(167,139,250,.72);box-shadow:0 0 28px rgba(139,92,246,.23),0 12px 30px rgba(3,5,39,.3),inset 0 1px 0 rgba(255,255,255,.15);}
+.bid-education-level-heading,
+.bid-education-level--spo .bid-education-level-heading,
+.bid-education-level--master .bid-education-level-heading,
+.bid-education-level--asp .bid-education-level-heading{
+  position:relative;gap:12px;padding:17px 22px;
+  background:linear-gradient(100deg,rgba(27,87,176,.62),rgba(20,25,105,.83));
+  border-bottom:1px solid rgba(255,255,255,.12);color:#fff;
+}
+.bid-education-level--bachelor .bid-education-level-heading{background:linear-gradient(100deg,rgba(114,34,170,.68),rgba(57,23,126,.86));}
+.bid-education-level--master .bid-education-level-heading{background:linear-gradient(100deg,rgba(12,104,96,.65),rgba(17,58,92,.85));}
+.bid-education-level--asp .bid-education-level-heading{background:linear-gradient(100deg,rgba(80,48,155,.7),rgba(34,30,104,.87));}
+.bid-education-level-heading h3{font-size:clamp(16px,1.9vw,19px);font-weight:850;font-family:var(--font-display),sans-serif;}
+.bid-education-level-heading svg{filter:drop-shadow(0 0 7px rgba(186,230,253,.6));}
+.bid-education-programs{background:linear-gradient(165deg,rgba(18,22,76,.78),rgba(15,18,59,.78));padding:5px 15px 13px;}
+.bid-education-row+.bid-education-row{border-top:1px solid rgba(185,180,255,.18);}
+.bid-education-select{
+  color:#f5f7ff;background:transparent;padding:16px 10px;
+  border-radius:12px;gap:16px;align-items:center;
+}
+.bid-education-select:hover{background:rgba(109,131,245,.13);}
+.bid-education-row.is-expanded>.bid-education-select{background:linear-gradient(95deg,rgba(61,74,151,.37),rgba(79,35,131,.2));color:#fff;}
+.bid-education-program-copy{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:13px;row-gap:5px;}
+.bid-education-program-name{font-size:clamp(14px,1.45vw,16px);font-weight:800;line-height:1.45;color:#fff;flex:0 1 auto;}
+.bid-education-program-meta{
+  font-size:12px;font-weight:800;color:#a5dcff;white-space:normal;
+  letter-spacing:.02em;display:inline-block;
+}
+.bid-education-level--bachelor .bid-education-program-meta{color:#efb6ff}
+.bid-education-level--master .bid-education-program-meta{color:#a7f3d0}
+.bid-education-level--asp .bid-education-program-meta{color:#c4b5fd}
+.bid-education-toggle{color:#c9e8ff;background:rgba(96,165,250,.15);
+  width:36px;height:36px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);border:1px solid rgba(147,197,253,.35);}
+.bid-education-row.is-expanded .bid-education-toggle{background:linear-gradient(135deg,#0ea5e9,#8b5cf6);color:#fff;box-shadow:0 0 18px rgba(56,189,248,.42);}
+.bid-education-reveal{
+  background:linear-gradient(135deg,rgba(25,34,95,.85),rgba(39,20,91,.88));
+  border:1px solid rgba(165,180,252,.4);border-radius:18px;margin:0 5px 14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 28px rgba(1,4,34,.22);color:#243b58;
+}
+.bid-profile-detail{padding:0;}
+.bid-profile-intro{
+  max-width:none;background:linear-gradient(118deg,#eaf5ff,#f0edff 65%,#fdf1ff);
+  border-radius:16px 16px 0 0;padding:24px 26px 22px;border-bottom:1px solid #d5dff2;
+}
+.bid-profile-name{color:#192f61;font-size:clamp(17px,2vw,20px)}
+.bid-profile-subtitle{color:#4b4d86;font-size:14px}
+.bid-profile-description{color:#2c4360;font-size:14.5px;line-height:1.7}
+.bid-profile-info-grid{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  padding:21px;gap:15px;margin-top:0;
+  background:linear-gradient(140deg,#f9fbff,#f7f5ff);
+}
+.bid-profile-info{
+  border:1px solid #bcdff4;border-top:4px solid #0284c7;
+  border-radius:14px;padding:17px 18px 20px;
+  background:#ebf7ff;color:#213b59;box-shadow:0 5px 15px rgba(30,75,130,.07);
+}
+.bid-profile-info--career{border-color:#e0caf7;border-top-color:#a855f7;background:#f6eeff;}
+.bid-profile-info--admission{border-color:#bde8d9;border-top-color:#10b981;background:#edfdf6;}
+.bid-profile-info h4{font-size:15px}
+.bid-profile-info li,.bid-profile-info dd{font-size:14.5px;line-height:1.7}
+.bid-profile-actions{background:#f9fbff;margin-top:0;padding:0 20px 20px;}
+.bid-profile-play{
+  background:linear-gradient(95deg,#0ea5e9,#6366f1,#c026d3);color:white;
+  box-shadow:0 0 18px rgba(99,102,241,.25);border:1px solid rgba(99,102,241,.25);
+}
+@media(max-width:680px){
+  .bid-education-level{border-radius:20px}
+  .bid-education-level-heading{padding:15px 17px!important}
+  .bid-education-programs{padding:4px 10px 11px}
+  .bid-education-select{gap:10px;padding:13px 8px;flex-wrap:nowrap}
+  .bid-education-program-copy{display:flex;flex-direction:column;align-items:flex-start;row-gap:4px}
+  .bid-education-program-name{font-size:14px;flex-basis:auto}
+  .bid-education-program-meta{order:initial;font-size:11.5px;}
+  .bid-education-toggle{width:32px;height:32px}
+  .bid-education-reveal{margin:0 1px 11px}
+  .bid-profile-intro{padding:18px 16px}
+  .bid-profile-info-grid{padding:12px;gap:12px;}
+  .bid-profile-info{padding:15px}
+}
+
+
+/* Academic information: saturated blue, violet, fuchsia only, matching the Infopolis neon scene. */
+.bid-education-program-copy{align-items:center;gap:8px 12px;}
+.bid-education-program-code{
+  order:0;display:inline-flex;align-items:center;flex:0 0 auto;
+  font-size:13px;font-weight:900;letter-spacing:.02em;line-height:1.4;
+  color:#90f2ff;text-shadow:0 0 12px rgba(34,211,238,.35);
+  font-variant-numeric:tabular-nums;
+}
+.bid-education-program-name{order:1;font-size:clamp(14px,1.4vw,16px);font-weight:850;}
+.bid-education-new-profile{
+  order:2;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:850;
+  color:#fff;background:linear-gradient(100deg,#a21caf,#db2777);
+  border:1px solid rgba(249,168,212,.45);
+  box-shadow:0 0 13px rgba(217,70,239,.28);
+}
+.bid-education-level--bachelor .bid-education-program-code{color:#f0abfc;}
+.bid-education-level--master .bid-education-program-code{color:#67e8f9;}
+.bid-education-level--asp .bid-education-program-code{color:#c4b5fd;}
+.bid-education-level--master{
+  border-color:rgba(34,211,238,.7);
+  box-shadow:0 0 0 1px rgba(34,211,238,.14),0 0 30px rgba(6,182,212,.24),0 12px 30px rgba(3,5,39,.32),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.bid-education-level--master .bid-education-level-heading{background:linear-gradient(100deg,rgba(8,106,177,.79),rgba(30,46,137,.93));}
+.bid-education-level--asp .bid-education-level-heading{background:linear-gradient(100deg,rgba(102,45,177,.9),rgba(46,27,120,.95));}
+.bid-profile-intro{
+  background:linear-gradient(112deg,#eef5ff,#f4f0ff);
+}
+.bid-profile-info-grid{background:#f7f8ff;}
+.bid-profile-info{
+  border:1px solid rgba(37,99,235,.2);border-top:4px solid #2563eb;
+  background:linear-gradient(145deg,#e7f2ff,#f1f6ff);
+  box-shadow:0 8px 18px rgba(30,64,175,.11);
+}
+.bid-profile-info h4{color:#174caa;}
+.bid-profile-info li::marker{color:#2563eb;}
+.bid-profile-info--career{
+  border:1px solid rgba(168,85,247,.27);border-top:4px solid #a855f7;
+  background:linear-gradient(145deg,#eee4ff,#f7efff);
+  box-shadow:0 8px 18px rgba(109,40,217,.1);
+}
+.bid-profile-info--career h4,.bid-profile-info--career .bid-profile-info-label{color:#7130ae;}
+.bid-profile-info--career li::marker{color:#a855f7;}
+.bid-profile-info--admission{
+  border:1px solid rgba(217,70,239,.24);border-top:4px solid #d946ef;
+  background:linear-gradient(120deg,#fae8ff,#f2eaff);
+  box-shadow:0 8px 18px rgba(192,38,211,.1);
+}
+.bid-profile-info--admission h4,.bid-profile-info--admission dt{color:#8e29b7;}
+.bid-profile-info--admission dd{color:#263a58;}
+/* Research has no lemon, emerald, faded peach, or muted green cards. */
+.bid-academy-research{
+  background:linear-gradient(140deg,rgba(18,25,76,.96),rgba(40,18,89,.98));
+  border-color:rgba(139,92,246,.57);
+  box-shadow:0 0 32px rgba(139,92,246,.18),0 12px 30px rgba(0,0,0,.2);
+}
+.bid-academy-research-heading{
+  background:linear-gradient(110deg,#133a9e,#6024a4);
+}
+.bid-academy-research-content{
+  background:linear-gradient(135deg,#141b56,#27145e);
+}
+.bid-academy-research-item,
+.bid-academy-research-item--1,
+.bid-academy-research-item--2,
+.bid-academy-research-item--3{
+  background:linear-gradient(135deg,#152f85,#19236d);
+  border:1px solid rgba(125,211,252,.55);
+  color:#fff;
+  box-shadow:0 0 18px rgba(56,189,248,.15),inset 0 1px rgba(255,255,255,.1);
+}
+.bid-academy-research-item--1{
+  background:linear-gradient(135deg,#50228d,#381773);
+  border-color:rgba(216,180,254,.68);
+  box-shadow:0 0 18px rgba(192,38,211,.16),inset 0 1px rgba(255,255,255,.1);
+}
+.bid-academy-research-item--2{
+  background:linear-gradient(135deg,#174898,#1d2b88);
+  border-color:rgba(103,232,249,.56);
+}
+.bid-academy-research-item--3{
+  background:linear-gradient(135deg,#702285,#4b237c);
+  border-color:rgba(240,171,252,.57);
+}
+.bid-academy-research-item h3,
+.bid-academy-research-item--1 h3,
+.bid-academy-research-item--2 h3,
+.bid-academy-research-item--3 h3{color:#fff;}
+.bid-academy-research-item p,
+.bid-academy-research-item--1 p,
+.bid-academy-research-item--2 p,
+.bid-academy-research-item--3 p{color:#e3e9ff;}
+.bid-academy-research-icon,
+.bid-academy-research-item--1 .bid-academy-research-icon,
+.bid-academy-research-item--2 .bid-academy-research-icon,
+.bid-academy-research-item--3 .bid-academy-research-icon{
+  color:#fff;background:linear-gradient(135deg,#0ea5e9,#6366f1);
+  border:1px solid rgba(255,255,255,.33);
+  box-shadow:0 0 13px rgba(56,189,248,.26);
+}
+.bid-academy-research-item--1 .bid-academy-research-icon,
+.bid-academy-research-item--3 .bid-academy-research-icon{
+  background:linear-gradient(135deg,#9333ea,#db2777);
+}
+@media(max-width:680px){
+  .bid-education-program-copy{flex-direction:row;align-items:baseline;gap:3px 9px;}
+  .bid-education-program-code{order:0;font-size:12px;}
+  .bid-education-program-name{order:1;font-size:14px;flex-basis:auto;}
+  .bid-education-new-profile{order:2;font-size:10px;}
+}

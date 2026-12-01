@@ -174,3 +174,50 @@
   .bid-academy-tab {font-size:11px;padding:9px 7px;}
   .bid-academy-program-main {max-width:calc(100% - 85px);}
 }
+
+/* Compact program accordion: restrained hierarchy with distinct reading surfaces. */
+.bid-acc-shell{background:#f4f7fc;border:1px solid #c8d8ed;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.bid-acc-heading{background:linear-gradient(110deg,#142c58,#2e4688);color:#fff;border-bottom:3px solid #7dd3fc}
+.bid-acc-list-wrap{background:#f2f5fb}
+.bid-acc-group{font-weight:900;color:#4e6584;font-size:12px;padding:0 6px}
+.bid-acc-item{background:#fff;border:1px solid #dae4f1;border-left:5px solid #64a7cd;border-radius:12px;margin-bottom:8px;overflow:hidden}
+.bid-acc-item--bak{border-left-color:#9381cf}
+.bid-acc-item--master{border-left-color:#40a78a}
+.bid-acc-item--asp{border-left-color:#d6a165}
+.bid-acc-item.is-open{border-color:#a0bfed;border-left:5px solid #457bd5;box-shadow:0 6px 21px rgba(32,74,134,.13)}
+.bid-acc-trigger{background:#fff;color:#203a61;transition:background .16s}
+.bid-acc-trigger:hover,.bid-acc-item.is-open .bid-acc-trigger{background:#e9f2ff}
+.bid-acc-icon{background:#e4f3fc;color:#1971a2}
+.bid-acc-item--bak .bid-acc-icon{background:#eee9fb;color:#7950b5}
+.bid-acc-item--master .bid-acc-icon{background:#e0f6ee;color:#13856d}
+.bid-acc-item--asp .bid-acc-icon{background:#fff0dd;color:#a86a29}
+.bid-acc-arrow{color:#3667b0;background:#e8f0fc}
+.bid-acc-item.is-open .bid-acc-arrow{color:#fff;background:#376dc0}
+.bid-acc-item.is-open .bid-acc-arrow svg{transform:rotate(90deg)}
+.bid-acc-detail{background:#fff;color:#2a3c55;border:1px solid #d5e0ed}
+.bid-acc-summary{background:#f8fbff;border-bottom:1px solid #e0e9f4}
+.bid-acc-summary h3{color:#1b3b64}
+.bid-acc-code,.bid-acc-level,.bid-acc-new{font-size:11px;font-weight:800;border-radius:6px;padding:5px 9px}
+.bid-acc-code{background:#2c609c;color:#fff}
+.bid-acc-level{background:#ece8fb;color:#6446a5}
+.bid-acc-new{background:#fce7f3;color:#9e3365}
+.bid-acc-inner{background:#fff}
+.bid-acc-tabs{padding-bottom:10px;border-bottom:1px solid #dae5ef}
+.bid-acc-tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 12px;font-size:12px;font-weight:800;border-radius:9px;border:1px solid #d4dfeb;background:#f8fafc;color:#4e6280}
+.bid-acc-tab.active{color:#fff}
+.bid-acc-tab--study.active{background:#1e719e;border-color:#1e719e}
+.bid-acc-tab--career.active{background:#7353a7;border-color:#7353a7}
+.bid-acc-tab--admission.active{background:#197c63;border-color:#197c63}
+.bid-acc-panel{border:1px solid #c7dce9;color:#2c435b}
+.bid-acc-panel--study{background:#edf8fc}
+.bid-acc-panel--career{background:#f5f0ff;border-color:#e1d3f0}
+.bid-acc-panel--admission{background:#eaf8f1;border-color:#cfe8d9}
+.bid-acc-subhead{font-size:14px;font-weight:900;color:#244b78}
+.bid-acc-panel--career .bid-acc-subhead{color:#63448f}
+.bid-acc-panel--admission .bid-acc-subhead{color:#166747}
+.bid-acc-list{font-size:14px;line-height:1.6}
+.bid-acc-list svg{color:#2477a1}
+.bid-acc-panel--career .bid-acc-list svg{color:#7950a6}
+.bid-acc-facts dt{color:#166747;font-weight:900;font-size:12px;margin-bottom:8px}
+.bid-acc-facts dd{font-size:14px;line-height:1.6}
+@media(max-width:600px){.bid-acc-tab{flex:1;padding:9px 5px;font-size:11px;gap:4px}.bid-acc-tab svg{width:14px;height:14px}.bid-acc-heading h2{font-size:18px}}

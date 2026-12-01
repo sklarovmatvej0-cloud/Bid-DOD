@@ -52,7 +52,7 @@ jobs:
           if(!await page.getByText('Вступительные испытания').isVisible())problems.push('Admission tab unavailable');
           await levels.nth(2).click();
           if(await page.locator('.bid-program-tile').count()!==1)problems.push('Master must show one program');
-          if(!await page.locator('.bid-program-detail-inplace').getByText('51.04.06').isVisible())problems.push('Master details not visible');
+          if(!await page.locator('.bid-program-detail-inplace .bid-acc-code').getByText('51.04.06').isVisible())problems.push('Master details not visible');
           await levels.nth(3).click();
           if(await page.locator('.bid-program-tile').count()!==1)problems.push('Postgraduate must show one program');
           console.log('RESEARCH CARDS',await page.locator('.bid-academy-research-item').count());
@@ -61,7 +61,7 @@ jobs:
           phone.on('pageerror',err=>problems.push('Mobile '+err.message));
           await phone.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
           await phone.locator('.bid-level-card').nth(1).click();
-          if(await phone.locator('.bid-program-tile').count()!==3)problems.push('Mobile bachelor's programs');
+          if(await phone.locator('.bid-program-tile').count()!==3)problems.push('Mobile bachelor programs');
           await phone.locator('.bid-program-tile').nth(1).click();
           if(!await phone.locator('.bid-program-detail-inplace').isVisible())problems.push('Mobile detail missing');
           console.log('MOBILE DETAIL VISIBLE',await phone.locator('.bid-program-detail-inplace').isVisible());

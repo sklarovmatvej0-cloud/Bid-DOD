@@ -38,6 +38,18 @@ jobs:
           console.log('HEADER',await page.locator('header').count());
           console.log('NEW SECTION',await page.getByText('Выбери своё направление',{exact:true}).count());
           console.log('ROOT CONTENT', (await page.locator('#root').innerText()).slice(0,2000));
+          const cards = await page.locator('.bid-academy-program').count();
+          console.log('PROGRAM CARDS',cards);
+          if(cards !== 6) problems.push('Expected 6 program cards, found '+cards);
+          const tabs=page.locator('.bid-academy-tab');
+          console.log('TABS',await tabs.count());
+          await page.getByRole('tab',{name:/Кем и где работать/}).click();
+          if(!(await page.getByText('Профессиональные роли').count())) problems.push('Career tab failed');
+          await page.getByRole('tab',{name:/Поступление и практика/}).click();
+          if(!(await page.getByText('Вступительные испытания').count())) problems.push('Admission tab failed');
+          await page.locator('.bid-academy-program').nth(3).click();
+          if(!(await page.getByText('42.03.03').count())) problems.push('Program selection failed');
+          console.log('RESEARCH CARDS',await page.locator('.bid-academy-research-item').count());
           console.log('PROBLEMS', JSON.stringify(problems));
           await page.screenshot({path:'browser-preview.png',fullPage:true});
           const rootMounted = (await page.locator('header').count()) > 0;

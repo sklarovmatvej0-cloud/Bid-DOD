@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   Gamepad2,
@@ -20,6 +20,7 @@ interface HeroSectionProps {
 
 export function HeroSection({ onStartGame, onOpenPrizes }: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion();
+  const [spinCount, setSpinCount] = useState(0);
 
   return (
     <section className="relative z-10 mx-auto max-w-[1220px] px-4 pt-4 pb-5 sm:px-6 lg:px-8 lg:pt-6 lg:pb-6">
@@ -57,35 +58,69 @@ export function HeroSection({ onStartGame, onOpenPrizes }: HeroSectionProps) {
           />
 
           {/* Mascot Container */}
-          <div className="relative flex aspect-[3/4] w-full max-w-[430px] items-center justify-center sm:aspect-[4/4.7]">
-            {/* Lively animated Mascot (gentle float, playful tilt, subtle breathing pulse) */}
+          <div
+            className="relative flex aspect-[3/4] w-full max-w-[430px] items-center justify-center sm:aspect-[4/4.7]"
+            style={{ perspective: '950px' }}
+          >
+            {/* Slowly rotating glowing orbit ring behind mascot */}
             <motion.div
+              animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+              transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
+              className="pointer-events-none absolute inset-6 sm:inset-8 rounded-full border border-dashed border-cyan-300/30 shadow-[0_0_32px_rgba(56,189,248,0.16)]"
+              aria-hidden="true"
+            />
+
+            {/* Lively animated Mascot (3D turn, bounce, playful tilt; click for 360° spin!) */}
+            <motion.button
+              type="button"
+              onClick={() => setSpinCount((c) => c + 1)}
+              title="Нажми на маскота, чтобы он покрутился!"
+              aria-label="Анимированный маскот Инфополиса БИД — нажми, чтобы покрутить"
               animate={
                 prefersReducedMotion
                   ? undefined
                   : {
-                      y: [0, -10, 0],
-                      rotate: [-1.3, 1.4, -1.3],
-                      scale: [1, 1.022, 1],
+                      y: [0, -14, -4, -12, 0],
+                      rotateZ: [-2.2, 2.4, -1.6, 2.0, -2.2],
+                      scale: [1, 1.03, 0.995, 1.025, 1],
                     }
               }
               transition={{
-                duration: 3.6,
+                duration: 4.2,
                 repeat: Infinity,
                 ease: 'easeInOut',
               }}
-              className="h-full w-full will-change-transform"
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.06, y: -12 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+              className="h-full w-full cursor-pointer bg-transparent border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded-3xl will-change-transform"
+              style={{ transformStyle: 'preserve-3d' }}
             >
-              <img
-                src={MASCOT_IMAGE}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                alt="Маскот игры Инфополис БИД — весёлый персонаж в наушниках с буквой Б, красном худи БИД и с книгой в руках"
-                referrerPolicy="no-referrer"
-                className="mascot-blend h-full w-full object-contain drop-shadow-[0_14px_38px_rgba(34,211,238,0.32)] select-none"
-              />
-            </motion.div>
+              <motion.div
+                animate={
+                  prefersReducedMotion
+                    ? undefined
+                    : spinCount > 0
+                      ? { rotateY: spinCount * 360 }
+                      : { rotateY: [-9, 9, -9] }
+                }
+                transition={
+                  spinCount > 0
+                    ? { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: 5.4, repeat: Infinity, ease: 'easeInOut' }
+                }
+                className="h-full w-full will-change-transform"
+              >
+                <img
+                  src={MASCOT_IMAGE}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  alt="Маскот игры Инфополис БИД — весёлый персонаж в наушниках с буквой Б, красном худи БИД и с книгой в руках"
+                  referrerPolicy="no-referrer"
+                  className="mascot-blend h-full w-full object-contain drop-shadow-[0_14px_38px_rgba(34,211,238,0.32)] select-none"
+                />
+              </motion.div>
+            </motion.button>
 
             {/* Decorative Non-Clickable Floating Neon Tile 1: Top-Left (Cyan Books) */}
             <div

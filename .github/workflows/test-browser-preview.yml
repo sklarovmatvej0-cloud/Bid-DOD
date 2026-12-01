@@ -42,8 +42,10 @@ jobs:
           console.log('EDUCATION LEVELS',await sections.count());
           if(await sections.count()!==4)problems.push('All four educational levels must be visible');
           console.log('PROGRAM ENTRIES',await page.locator('.bid-education-select').count());
-          if(await page.locator('.bid-education-select > .bid-education-program-meta').count())problems.push('Code should be grouped next to title, not a separate right column');
-          if(await page.locator('.bid-education-program-copy .bid-education-program-meta').count()!==6)problems.push('All codes must be beside their program titles');
+          if(await page.locator('.bid-education-program-code').count()!==6)problems.push('Each direction needs its code before title');
+          const firstOrder=await page.locator('.bid-education-program-copy').first().evaluate(el=>Array.from(el.children).map(x=>x.className));
+          if(!String(firstOrder[0]).includes('bid-education-program-code')||!String(firstOrder[1]).includes('bid-education-program-name'))problems.push('Direction code must precede its name');
+          if(await page.locator('.bid-education-program-meta').count())problems.push('Old right-side program code still present');
           if(await page.locator('.bid-education-select').count()!==6)problems.push('All six programs must be visible');
           if(await page.locator('.bid-education-reveal').count()!==0)problems.push('No details expected before click');
           await page.locator('.bid-education-select').nth(3).click();

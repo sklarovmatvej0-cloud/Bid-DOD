@@ -410,3 +410,114 @@
   .bid-profile-info-grid{padding:12px;gap:12px;}
   .bid-profile-info{padding:15px}
 }
+
+
+/* Academic information: saturated blue, violet, fuchsia only, matching the Infopolis neon scene. */
+.bid-education-program-copy{align-items:center;gap:8px 12px;}
+.bid-education-program-code{
+  order:0;display:inline-flex;align-items:center;flex:0 0 auto;
+  font-size:13px;font-weight:900;letter-spacing:.02em;line-height:1.4;
+  color:#90f2ff;text-shadow:0 0 12px rgba(34,211,238,.35);
+  font-variant-numeric:tabular-nums;
+}
+.bid-education-program-name{order:1;font-size:clamp(14px,1.4vw,16px);font-weight:850;}
+.bid-education-new-profile{
+  order:2;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:850;
+  color:#fff;background:linear-gradient(100deg,#a21caf,#db2777);
+  border:1px solid rgba(249,168,212,.45);
+  box-shadow:0 0 13px rgba(217,70,239,.28);
+}
+.bid-education-level--bachelor .bid-education-program-code{color:#f0abfc;}
+.bid-education-level--master .bid-education-program-code{color:#67e8f9;}
+.bid-education-level--asp .bid-education-program-code{color:#c4b5fd;}
+.bid-education-level--master{
+  border-color:rgba(34,211,238,.7);
+  box-shadow:0 0 0 1px rgba(34,211,238,.14),0 0 30px rgba(6,182,212,.24),0 12px 30px rgba(3,5,39,.32),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.bid-education-level--master .bid-education-level-heading{background:linear-gradient(100deg,rgba(8,106,177,.79),rgba(30,46,137,.93));}
+.bid-education-level--asp .bid-education-level-heading{background:linear-gradient(100deg,rgba(102,45,177,.9),rgba(46,27,120,.95));}
+.bid-profile-intro{
+  background:linear-gradient(112deg,#eef5ff,#f4f0ff);
+}
+.bid-profile-info-grid{background:#f7f8ff;}
+.bid-profile-info{
+  border:1px solid rgba(37,99,235,.2);border-top:4px solid #2563eb;
+  background:linear-gradient(145deg,#e7f2ff,#f1f6ff);
+  box-shadow:0 8px 18px rgba(30,64,175,.11);
+}
+.bid-profile-info h4{color:#174caa;}
+.bid-profile-info li::marker{color:#2563eb;}
+.bid-profile-info--career{
+  border:1px solid rgba(168,85,247,.27);border-top:4px solid #a855f7;
+  background:linear-gradient(145deg,#eee4ff,#f7efff);
+  box-shadow:0 8px 18px rgba(109,40,217,.1);
+}
+.bid-profile-info--career h4,.bid-profile-info--career .bid-profile-info-label{color:#7130ae;}
+.bid-profile-info--career li::marker{color:#a855f7;}
+.bid-profile-info--admission{
+  border:1px solid rgba(217,70,239,.24);border-top:4px solid #d946ef;
+  background:linear-gradient(120deg,#fae8ff,#f2eaff);
+  box-shadow:0 8px 18px rgba(192,38,211,.1);
+}
+.bid-profile-info--admission h4,.bid-profile-info--admission dt{color:#8e29b7;}
+.bid-profile-info--admission dd{color:#263a58;}
+/* Research has no lemon, emerald, faded peach, or muted green cards. */
+.bid-academy-research{
+  background:linear-gradient(140deg,rgba(18,25,76,.96),rgba(40,18,89,.98));
+  border-color:rgba(139,92,246,.57);
+  box-shadow:0 0 32px rgba(139,92,246,.18),0 12px 30px rgba(0,0,0,.2);
+}
+.bid-academy-research-heading{
+  background:linear-gradient(110deg,#133a9e,#6024a4);
+}
+.bid-academy-research-content{
+  background:linear-gradient(135deg,#141b56,#27145e);
+}
+.bid-academy-research-item,
+.bid-academy-research-item--1,
+.bid-academy-research-item--2,
+.bid-academy-research-item--3{
+  background:linear-gradient(135deg,#152f85,#19236d);
+  border:1px solid rgba(125,211,252,.55);
+  color:#fff;
+  box-shadow:0 0 18px rgba(56,189,248,.15),inset 0 1px rgba(255,255,255,.1);
+}
+.bid-academy-research-item--1{
+  background:linear-gradient(135deg,#50228d,#381773);
+  border-color:rgba(216,180,254,.68);
+  box-shadow:0 0 18px rgba(192,38,211,.16),inset 0 1px rgba(255,255,255,.1);
+}
+.bid-academy-research-item--2{
+  background:linear-gradient(135deg,#174898,#1d2b88);
+  border-color:rgba(103,232,249,.56);
+}
+.bid-academy-research-item--3{
+  background:linear-gradient(135deg,#702285,#4b237c);
+  border-color:rgba(240,171,252,.57);
+}
+.bid-academy-research-item h3,
+.bid-academy-research-item--1 h3,
+.bid-academy-research-item--2 h3,
+.bid-academy-research-item--3 h3{color:#fff;}
+.bid-academy-research-item p,
+.bid-academy-research-item--1 p,
+.bid-academy-research-item--2 p,
+.bid-academy-research-item--3 p{color:#e3e9ff;}
+.bid-academy-research-icon,
+.bid-academy-research-item--1 .bid-academy-research-icon,
+.bid-academy-research-item--2 .bid-academy-research-icon,
+.bid-academy-research-item--3 .bid-academy-research-icon{
+  color:#fff;background:linear-gradient(135deg,#0ea5e9,#6366f1);
+  border:1px solid rgba(255,255,255,.33);
+  box-shadow:0 0 13px rgba(56,189,248,.26);
+}
+.bid-academy-research-item--1 .bid-academy-research-icon,
+.bid-academy-research-item--3 .bid-academy-research-icon{
+  background:linear-gradient(135deg,#9333ea,#db2777);
+}
+@media(max-width:680px){
+  .bid-education-program-copy{flex-direction:row;align-items:baseline;gap:3px 9px;}
+  .bid-education-program-code{order:0;font-size:12px;}
+  .bid-education-program-name{order:1;font-size:14px;flex-basis:auto;}
+  .bid-education-new-profile{order:2;font-size:10px;}
+}

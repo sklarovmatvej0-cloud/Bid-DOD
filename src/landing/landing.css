@@ -304,3 +304,109 @@
   .bid-profile-detail{padding:16px}
   .bid-profile-info{grid-column:span 12}
 }
+
+/* Brand-matched luminous department section. Same blue/fuchsia/violet world as hero and tracks. */
+.bid-education{color:#fff;}
+.bid-education-title{
+  color:#fff;text-align:center;margin:0 auto 24px;max-width:950px;
+  font-size:clamp(21px,2.5vw,29px);line-height:1.28;
+  text-shadow:0 0 25px rgba(139,92,246,.35);
+}
+.bid-education-sections{gap:20px;}
+.bid-education-level{
+  position:relative;overflow:hidden;border-radius:24px;
+  background:linear-gradient(135deg,rgba(18,25,81,.94),rgba(22,16,75,.96));
+  border:1.5px solid rgba(89,188,253,.64);
+  box-shadow:0 0 0 1px rgba(56,189,248,.14),0 0 28px rgba(56,189,248,.19),
+    0 12px 30px rgba(3,5,39,.32),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.bid-education-level--bachelor{
+  border-color:rgba(232,121,249,.7);
+  box-shadow:0 0 0 1px rgba(232,121,249,.12),0 0 31px rgba(217,70,239,.22),
+    0 12px 30px rgba(3,5,39,.3),inset 0 1px 0 rgba(255,255,255,.13);
+}
+.bid-education-level--master{
+  border-color:rgba(110,231,183,.68);
+  box-shadow:0 0 0 1px rgba(52,211,153,.12),0 0 31px rgba(52,211,153,.16),
+    0 12px 30px rgba(3,5,39,.3),inset 0 1px 0 rgba(255,255,255,.13);
+}
+.bid-education-level--asp{border-color:rgba(167,139,250,.72);box-shadow:0 0 28px rgba(139,92,246,.23),0 12px 30px rgba(3,5,39,.3),inset 0 1px 0 rgba(255,255,255,.15);}
+.bid-education-level-heading,
+.bid-education-level--spo .bid-education-level-heading,
+.bid-education-level--master .bid-education-level-heading,
+.bid-education-level--asp .bid-education-level-heading{
+  position:relative;gap:12px;padding:17px 22px;
+  background:linear-gradient(100deg,rgba(27,87,176,.62),rgba(20,25,105,.83));
+  border-bottom:1px solid rgba(255,255,255,.12);color:#fff;
+}
+.bid-education-level--bachelor .bid-education-level-heading{background:linear-gradient(100deg,rgba(114,34,170,.68),rgba(57,23,126,.86));}
+.bid-education-level--master .bid-education-level-heading{background:linear-gradient(100deg,rgba(12,104,96,.65),rgba(17,58,92,.85));}
+.bid-education-level--asp .bid-education-level-heading{background:linear-gradient(100deg,rgba(80,48,155,.7),rgba(34,30,104,.87));}
+.bid-education-level-heading h3{font-size:clamp(16px,1.9vw,19px);font-weight:850;font-family:var(--font-display),sans-serif;}
+.bid-education-level-heading svg{filter:drop-shadow(0 0 7px rgba(186,230,253,.6));}
+.bid-education-programs{background:linear-gradient(165deg,rgba(18,22,76,.78),rgba(15,18,59,.78));padding:5px 15px 13px;}
+.bid-education-row+.bid-education-row{border-top:1px solid rgba(185,180,255,.18);}
+.bid-education-select{
+  color:#f5f7ff;background:transparent;padding:16px 10px;
+  border-radius:12px;gap:16px;align-items:center;
+}
+.bid-education-select:hover{background:rgba(109,131,245,.13);}
+.bid-education-row.is-expanded>.bid-education-select{background:linear-gradient(95deg,rgba(61,74,151,.37),rgba(79,35,131,.2));color:#fff;}
+.bid-education-program-copy{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:13px;row-gap:5px;}
+.bid-education-program-name{font-size:clamp(14px,1.45vw,16px);font-weight:800;line-height:1.45;color:#fff;flex:0 1 auto;}
+.bid-education-program-meta{
+  font-size:12px;font-weight:800;color:#a5dcff;white-space:normal;
+  letter-spacing:.02em;display:inline-block;
+}
+.bid-education-level--bachelor .bid-education-program-meta{color:#efb6ff}
+.bid-education-level--master .bid-education-program-meta{color:#a7f3d0}
+.bid-education-level--asp .bid-education-program-meta{color:#c4b5fd}
+.bid-education-toggle{color:#c9e8ff;background:rgba(96,165,250,.15);
+  width:36px;height:36px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);border:1px solid rgba(147,197,253,.35);}
+.bid-education-row.is-expanded .bid-education-toggle{background:linear-gradient(135deg,#0ea5e9,#8b5cf6);color:#fff;box-shadow:0 0 18px rgba(56,189,248,.42);}
+.bid-education-reveal{
+  background:linear-gradient(135deg,rgba(25,34,95,.85),rgba(39,20,91,.88));
+  border:1px solid rgba(165,180,252,.4);border-radius:18px;margin:0 5px 14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 28px rgba(1,4,34,.22);color:#243b58;
+}
+.bid-profile-detail{padding:0;}
+.bid-profile-intro{
+  max-width:none;background:linear-gradient(118deg,#eaf5ff,#f0edff 65%,#fdf1ff);
+  border-radius:16px 16px 0 0;padding:24px 26px 22px;border-bottom:1px solid #d5dff2;
+}
+.bid-profile-name{color:#192f61;font-size:clamp(17px,2vw,20px)}
+.bid-profile-subtitle{color:#4b4d86;font-size:14px}
+.bid-profile-description{color:#2c4360;font-size:14.5px;line-height:1.7}
+.bid-profile-info-grid{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  padding:21px;gap:15px;margin-top:0;
+  background:linear-gradient(140deg,#f9fbff,#f7f5ff);
+}
+.bid-profile-info{
+  border:1px solid #bcdff4;border-top:4px solid #0284c7;
+  border-radius:14px;padding:17px 18px 20px;
+  background:#ebf7ff;color:#213b59;box-shadow:0 5px 15px rgba(30,75,130,.07);
+}
+.bid-profile-info--career{border-color:#e0caf7;border-top-color:#a855f7;background:#f6eeff;}
+.bid-profile-info--admission{border-color:#bde8d9;border-top-color:#10b981;background:#edfdf6;}
+.bid-profile-info h4{font-size:15px}
+.bid-profile-info li,.bid-profile-info dd{font-size:14.5px;line-height:1.7}
+.bid-profile-actions{background:#f9fbff;margin-top:0;padding:0 20px 20px;}
+.bid-profile-play{
+  background:linear-gradient(95deg,#0ea5e9,#6366f1,#c026d3);color:white;
+  box-shadow:0 0 18px rgba(99,102,241,.25);border:1px solid rgba(99,102,241,.25);
+}
+@media(max-width:680px){
+  .bid-education-level{border-radius:20px}
+  .bid-education-level-heading{padding:15px 17px!important}
+  .bid-education-programs{padding:4px 10px 11px}
+  .bid-education-select{gap:10px;padding:13px 8px;flex-wrap:nowrap}
+  .bid-education-program-copy{display:flex;flex-direction:column;align-items:flex-start;row-gap:4px}
+  .bid-education-program-name{font-size:14px;flex-basis:auto}
+  .bid-education-program-meta{order:initial;font-size:11.5px;}
+  .bid-education-toggle{width:32px;height:32px}
+  .bid-education-reveal{margin:0 1px 11px}
+  .bid-profile-intro{padding:18px 16px}
+  .bid-profile-info-grid{padding:12px;gap:12px;}
+  .bid-profile-info{padding:15px}
+}

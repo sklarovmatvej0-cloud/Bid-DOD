@@ -141,8 +141,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     const name=program.id==='bak-bid'?'Креативный менеджмент в библиотечно-информационной деятельности':program.title;
                     return <div key={program.id} className={`bid-education-row ${expanded?'is-expanded':''}`}>
                       <button type="button" className="bid-education-select" aria-expanded={expanded} aria-controls={`bid-education-panel-${program.id}`} onClick={()=>setSelectedProgramId(expanded?null:program.id)}>
-                        <span className="bid-education-program-name">{name}</span>
-                        <span className="bid-education-program-meta">{program.code}{program.isNew?' · Новый профиль':''}</span>
+                        <span className="bid-education-program-copy flex-1 min-w-0">
+                          <span className="bid-education-program-name">{name}</span>
+                          <span className="bid-education-program-meta">{program.code}{program.isNew?' · Новый профиль':''}</span>
+                        </span>
                         <span className="bid-education-toggle"><ArrowRight className="h-[18px] w-[18px]" /></span>
                       </button>
                       {expanded && <div id={`bid-education-panel-${program.id}`} className="bid-education-reveal">{renderProgramDetails(program)}</div>}

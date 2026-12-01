@@ -1,0 +1,50 @@
+name: Browser smoke test of standalone preview
+on:
+  push:
+    branches:
+      - backup-main-2026-12-01
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Install browser testing runtime
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Run real browser smoke test on built site
+        shell: bash
+        run: |
+          set -euo pipefail
+          (npx vite preview --host 127.0.0.1 --port 4173 > /tmp/preview.log 2>&1) &
+          sleep 5
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true,args:['--no-sandbox']});
+          const page = await browser.newPage({viewport:{width:1440,height:900}});
+          const problems=[];
+          page.on('pageerror', err => problems.push('PAGE_ERROR '+err.stack));
+          page.on('console', m => {if(m.type()==='error')problems.push('CONSOLE '+m.text())});
+          page.on('response', r=>{if(r.status()>=400) problems.push('HTTP '+r.status()+' '+r.url())});
+          await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+          await page.waitForTimeout(3000);
+          console.log('TITLE',await page.title());
+          console.log('HEADER',await page.locator('header').count());
+          console.log('NEW SECTION',await page.getByText('Выбери своё направление',{exact:true}).count());
+          console.log('ROOT CONTENT', (await page.locator('#root').innerText()).slice(0,2000));
+          console.log('PROBLEMS', JSON.stringify(problems));
+          await page.screenshot({path:'browser-preview.png',fullPage:true});
+          await browser.close();
+          if(problems.length||!(await page.locator('#root').count()))process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-browser-screenshot
+          path: browser-preview.png

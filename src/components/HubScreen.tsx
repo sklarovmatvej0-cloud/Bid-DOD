@@ -55,6 +55,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 }) => {
   const [selectedProgramId, setSelectedProgramId] = useState<string>(DEPARTMENT_PROGRAMS[0].id);
   const [detailTab, setDetailTab] = useState<'study' | 'career' | 'admission'>('study');
+  const [selectedDegreeLevel, setSelectedDegreeLevel] = useState<'spo'|'bachelor'|'master'|'asp'>('spo');
   const activeProgram =
     DEPARTMENT_PROGRAMS.find((p) => p.id === selectedProgramId) ?? DEPARTMENT_PROGRAMS[0];
 
@@ -109,29 +110,63 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
 
         <section id="hub-programs" className="bid-academy relative z-10 mx-auto w-full max-w-[1220px] px-4 pb-14 pt-8 sm:px-6 lg:px-8 scroll-mt-20">
-          <div className="bid-acc-shell overflow-hidden rounded-[26px]">
-            <div className="bid-acc-heading p-5 sm:px-7">
+          <div className="bid-levels-shell overflow-hidden rounded-[26px]">
+            <div className="bid-levels-heading px-5 py-5 sm:px-7">
               <h2 className="font-display font-extrabold text-[19px] leading-snug sm:text-[24px]">Направления подготовки кафедры библиотечно-информационной деятельности</h2>
             </div>
-            <div className="bid-acc-list-wrap p-3 sm:p-5">
-              {DEPARTMENT_PROGRAMS.map((prog) => {
-                const active=prog.id===activeProgram.id;
-                const group=prog.id==='spo-bid'?'spo':prog.id==='mag-bid'?'master':prog.id==='asp-bid'?'asp':'bak';
-                const groupLabel=prog.id==='spo-bid'?'Среднее профессиональное образование':prog.id==='bak-bid-base'?'Бакалавриат':prog.id==='mag-bid'?'Магистратура':prog.id==='asp-bid'?'Аспирантура':null;
-                const shortName=prog.id==='spo-bid'||prog.id==='bak-bid-base'?'Библиотечно-информационная деятельность':prog.id==='bak-bid'?'Креативный менеджмент в библиотечно-информационной деятельности':prog.id==='bak-pub'?'Издательское дело':prog.id==='mag-bid'?'Управление библиотечно-информационной деятельностью':'Библиотековедение, библиографоведение и книговедение';
-                const Icon=prog.id==='bak-pub'?BookOpen:prog.id==='bak-bid'?Sparkles:prog.id==='mag-bid'?Compass:prog.id==='asp-bid'?FlaskConical:prog.id==='spo-bid'?GraduationCap:Layers3;
-                return <React.Fragment key={prog.id}>
-                  {groupLabel && <div className="bid-acc-group mt-4 mb-2">{groupLabel}</div>}
-                  <div className={`bid-acc-item bid-acc-item--${group} ${active?'is-open':''}`}>
-                    <button type="button" aria-expanded={active} aria-controls={`bid-accordion-panel-${prog.id}`} onClick={()=>{setSelectedProgramId(prog.id);setDetailTab('study');}} className="bid-acc-trigger flex w-full items-center gap-3 p-3.5 text-left sm:px-5 sm:py-4">
-                      <span className="bid-acc-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"><Icon className="w-5 h-5"/></span>
-                      <span className="flex-1 min-w-0"><span className="block font-bold text-[14px] sm:text-[16px]">{shortName}</span><span className="mt-1 block text-[12px] text-[#64748b]">{prog.code}{prog.isNew?' · Новый профиль':''}</span></span>
-                      <span className="bid-acc-arrow flex h-8 w-8 shrink-0 items-center justify-center rounded-full"><ArrowRight className="w-4 h-4"/></span>
-                    </button>
-                    {active && <div id={`bid-accordion-panel-${prog.id}`} className="bid-acc-reveal px-2 pb-2 sm:px-3 sm:pb-3">{renderProgramDetails()}</div>}
+
+            {/* Step 1: a distinct educational-level chooser. */}
+            <div className="bid-levels-main p-4 sm:p-6">
+              <div className="bid-levels-grid grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-label="Уровень образования">
+                {([
+                  {key:'spo',label:'СПО',subtitle:'Среднее профессиональное образование',Icon:BookOpen},
+                  {key:'bachelor',label:'Бакалавриат',subtitle:'Высшее образование',Icon:GraduationCap},
+                  {key:'master',label:'Магистратура',subtitle:'Продолжение образования',Icon:Compass},
+                  {key:'asp',label:'Аспирантура',subtitle:'Научная подготовка',Icon:FlaskConical},
+                ] as const).map(level => {
+                  const active=selectedDegreeLevel===level.key;
+                  const count=DEPARTMENT_PROGRAMS.filter(program => level.key==='spo'?program.id==='spo-bid':level.key==='bachelor'?program.id==='bak-bid-base'||program.id==='bak-bid'||program.id==='bak-pub':level.key==='master'?program.id==='mag-bid':program.id==='asp-bid').length;
+                  const DegreeIcon=level.Icon;
+                  return <button type="button" key={level.key} aria-pressed={active} onClick={()=>{
+                    if(!active){
+                      setSelectedDegreeLevel(level.key);
+                      setSelectedProgramId(level.key==='spo'?'spo-bid':level.key==='bachelor'?'bak-bid-base':level.key==='master'?'mag-bid':'asp-bid');
+                      setDetailTab('study');
+                    }
+                  }} className={`bid-level-card bid-level-card--${level.key} ${active?'is-active':''} relative flex min-h-[130px] flex-col items-start rounded-[18px] p-4 text-left`}>
+                    <span className="bid-level-card-top flex w-full items-start justify-between gap-2"><DegreeIcon className="h-7 w-7"/><span className="bid-level-count">{count}</span></span>
+                    <span className="mt-4 font-display text-[15px] font-extrabold leading-tight sm:text-[17px]">{level.label}</span>
+                    <span className="bid-level-subtitle mt-1 text-[11px] leading-[1.45] sm:text-[12px]">{level.subtitle}</span>
+                  </button>
+                })}
+              </div>
+
+              {/* Step 2: only programs belonging to the chosen level. */}
+              <div className="bid-program-level-results mt-5 rounded-[19px]">
+                <div className="bid-program-level-heading flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-5">
+                  <h3 className="font-display text-[14px] font-extrabold sm:text-[16px]">
+                    {selectedDegreeLevel==='spo'?'Программы СПО':selectedDegreeLevel==='bachelor'?'Программы бакалавриата':selectedDegreeLevel==='master'?'Программы магистратуры':'Программы аспирантуры'}
+                  </h3>
+                </div>
+                <div className="bid-program-level-content p-3 sm:p-4">
+                  <div className="bid-program-options grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {DEPARTMENT_PROGRAMS.filter(prog=>selectedDegreeLevel==='spo'?prog.id==='spo-bid':selectedDegreeLevel==='bachelor'?['bak-bid-base','bak-bid','bak-pub'].includes(prog.id):selectedDegreeLevel==='master'?prog.id==='mag-bid':prog.id==='asp-bid').map(prog=>{
+                      const active=prog.id===activeProgram.id;
+                      const PIcon=prog.id==='bak-pub'?BookOpen:prog.id==='bak-bid'?Sparkles:prog.id==='asp-bid'?FlaskConical:prog.id==='mag-bid'?Compass:GraduationCap;
+                      return <button type="button" key={prog.id} aria-pressed={active} onClick={()=>{setSelectedProgramId(prog.id);setDetailTab('study');}} className={`bid-program-tile bid-program-tile--${prog.id} ${active?'is-selected':''} flex min-h-[122px] flex-col items-start gap-2 rounded-[15px] p-4 text-left`}>
+                        <span className="flex w-full items-center justify-between gap-2"><span className="bid-program-tile-icon flex h-9 w-9 items-center justify-center rounded-lg"><PIcon className="h-5 w-5"/></span><span className="font-mono-tabular text-[12px] font-bold">{prog.code}</span></span>
+                        <span className="font-display text-[13px] font-extrabold leading-snug sm:text-[14px]">{prog.id==='spo-bid'||prog.id==='bak-bid-base'?'Библиотечно-информационная деятельность':prog.id==='bak-bid'?'Креативный менеджмент в библиотечно-информационной деятельности':prog.id==='bak-pub'?'Издательское дело':prog.id==='mag-bid'?'Библиотечно-информационная деятельность':'Библиотековедение, библиографоведение и книговедение'}</span>
+                        <span className="bid-program-tile-action mt-auto flex items-center gap-1 text-[11px] font-bold">{active?'Выбрана':'Подробнее'}<ArrowRight className="h-3.5 w-3.5"/></span>
+                      </button>;
+                    })}
                   </div>
-                </React.Fragment>;
-              })}
+
+                  {/* Step 3: complete original details in the same level panel. */}
+                  <div className="bid-program-detail-inplace mt-4" aria-live="polite">
+                    {renderProgramDetails()}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           {/* Distinct editorial science section: varied layouts, readable dark-on-light text. */}

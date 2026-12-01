@@ -221,3 +221,39 @@
 .bid-acc-facts dt{color:#166747;font-weight:900;font-size:12px;margin-bottom:8px}
 .bid-acc-facts dd{font-size:14px;line-height:1.6}
 @media(max-width:600px){.bid-acc-tab{flex:1;padding:9px 5px;font-size:11px;gap:4px}.bid-acc-tab svg{width:14px;height:14px}.bid-acc-heading h2{font-size:18px}}
+
+/* Four-level educational navigator (selected variant 2), with grouped programs. */
+.bid-levels-shell{background:#f4f7fc;border:1px solid #c8d8ed;box-shadow:0 12px 30px rgba(0,0,0,.2);color:#223654;}
+.bid-levels-heading{background:linear-gradient(115deg,#182f61,#29488a);border-bottom:3px solid #75c9e8;color:white;}
+.bid-levels-main{background:#f2f5fb;}
+.bid-level-card{border:2px solid transparent;box-shadow:0 4px 14px rgba(26,52,98,.07);transition:transform .18s,box-shadow .18s,border .18s;color:#20365a;}
+.bid-level-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(26,52,98,.16);}
+.bid-level-card--spo{background:linear-gradient(145deg,#daf2fa,#edf9ff);color:#185577;}
+.bid-level-card--bachelor{background:linear-gradient(145deg,#e9e1fa,#f5f0ff);color:#5d4391;}
+.bid-level-card--master{background:linear-gradient(145deg,#d9f4e7,#effbf5);color:#186c55;}
+.bid-level-card--asp{background:linear-gradient(145deg,#f9e9d8,#fff6e8);color:#815b2f;}
+.bid-level-card.is-active{border-color:currentColor;box-shadow:0 0 0 3px rgba(102,131,197,.1),0 8px 22px rgba(20,46,87,.13);}
+.bid-level-subtitle{opacity:.83;}
+.bid-level-count{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;border-radius:8px;background:rgba(255,255,255,.72);font-size:13px;font-weight:900;}
+.bid-program-level-results{overflow:hidden;background:#fff;border:1px solid #cbd9ed;box-shadow:0 7px 22px rgba(30,57,102,.08);}
+.bid-program-level-heading{background:#e8eef9;color:#1c3e70;border-bottom:1px solid #d5e0ed;}
+.bid-program-level-content{background:#fff;}
+.bid-program-tile{background:#f8fbff;color:#20385c;border:1px solid #d2e0f0;box-shadow:0 3px 10px rgba(30,57,102,.05);transition:box-shadow .15s,background .15s;}
+.bid-program-tile:hover{background:#edf5ff;box-shadow:0 6px 16px rgba(30,57,102,.12);}
+.bid-program-tile.is-selected{background:#e8f2ff;border:2px solid #487ac4;box-shadow:0 4px 15px rgba(38,95,172,.15);}
+.bid-program-tile--bak-bid{background:#fcf8ff;border-color:#e4d7f0;}
+.bid-program-tile--bak-pub{background:#fff8f5;border-color:#f0d8cc;}
+.bid-program-tile--bak-bid.is-selected{background:#f3eafd;border-color:#8551bc;}
+.bid-program-tile--bak-pub.is-selected{background:#fff0e8;border-color:#b96543;}
+.bid-program-tile-icon{background:#dfeffa;color:#1d73a4;}
+.bid-program-tile--bak-bid .bid-program-tile-icon{background:#eadcf8;color:#8251aa;}
+.bid-program-tile--bak-pub .bid-program-tile-icon{background:#ffeadf;color:#af613e;}
+.bid-program-tile-action{color:#365fab;}
+.bid-program-detail-inplace{scroll-margin-top:16px;}
+.bid-program-detail-inplace .bid-acc-detail{border-color:#b9d1e8;box-shadow:none;}
+@media(max-width:600px){
+  .bid-levels-heading h2{font-size:18px;}
+  .bid-level-card{min-height:132px;padding:12px;}
+  .bid-level-card .bid-level-subtitle{font-size:10px;}
+  .bid-level-card .font-display{font-size:13px;}
+}

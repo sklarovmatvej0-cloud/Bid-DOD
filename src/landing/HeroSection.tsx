@@ -74,8 +74,7 @@ export function HeroSection({ onStartGame, onOpenPrizes }: HeroSectionProps) {
             <motion.button
               type="button"
               onClick={() => setSpinCount((c) => c + 1)}
-              title="Нажми на маскота, чтобы он покрутился!"
-              aria-label="Анимированный маскот Инфополиса БИД — нажми, чтобы покрутить"
+              aria-label="Анимированный маскот Инфополиса БИД"
               animate={
                 prefersReducedMotion
                   ? undefined

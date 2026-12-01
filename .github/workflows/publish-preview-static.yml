@@ -1,0 +1,48 @@
+name: Publish separate Infopolis preview
+on:
+  push:
+    branches:
+      - backup-main-2026-12-01
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: infopolis-static-preview
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview source branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build preview (relative URLs for separate address)
+        env:
+          VITE_BASE_PATH: ./
+        run: bun run build
+      - name: Publish only to preview-static (never to main or GitHub Pages)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin preview-static:refs/remotes/origin/preview-static
+          git worktree add -b preview-publish ./preview-dir origin/preview-static
+          find ./preview-dir -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a ./dist/. ./preview-dir/
+          cd ./preview-dir
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Preview already matches build"
+          else
+            git commit -m "Publish rebuilt independent Infopolis test site"
+            git push origin HEAD:preview-static
+          fi

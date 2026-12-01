@@ -80,95 +80,55 @@
 }
 
 
-/* Unified game-world style for education and research sections, desktop and mobile. */
-.bid-programs { color:#fff; }
-.bid-programs-heading { max-width:860px; margin-inline:auto; }
-.bid-kicker { color:#7dd3fc; font-size:12px; font-weight:800; letter-spacing:.13em; }
-.bid-programs-title { color:#fff; font-size:clamp(23px,3vw,34px); line-height:1.28; text-shadow:0 0 24px rgba(125,211,252,.2); }
-.bid-programs-subtitle { color:#c7d2fe; max-width:690px; margin-inline:auto; font-size:15px; line-height:1.7; }
-.bid-program-choice { min-height:170px; background:linear-gradient(148deg,rgba(26,35,100,.88),rgba(17,18,65,.93)); border:1px solid rgba(147,197,253,.28); box-shadow:inset 0 1px rgba(255,255,255,.09),0 12px 30px rgba(0,0,0,.2); color:#fff; }
-.bid-program-choice:hover { border-color:#a5b4fc; transform:translateY(-3px); box-shadow:0 0 26px rgba(129,140,248,.24); }
-.bid-program-choice.is-selected { border-color:var(--program-accent,#38bdf8); box-shadow:0 0 0 1px var(--program-accent,#38bdf8),0 0 26px rgba(56,189,248,.23); background:linear-gradient(145deg,rgba(35,42,119,.96),rgba(23,21,80,.97)); }
-.bid-program-choice-glow { background:linear-gradient(90deg,transparent,var(--program-accent,#38bdf8),transparent); }
-.bid-program-code { color:#7dd3fc; }
-.bid-program-level { color:#ddd6fe; background:rgba(129,140,248,.18); border:1px solid rgba(165,180,252,.2); border-radius:999px; padding:5px 9px; }
-.bid-program-name { color:#f8fafc; }
-.bid-program-duration { color:#b5c5e7; padding-right:8px; }
-.bid-program-new { color:#f9a8d4; }
-.bid-program-detail { background:linear-gradient(135deg,rgba(25,27,90,.98),rgba(28,16,75,.97)); border:1px solid rgba(167,139,250,.49); box-shadow:0 0 40px rgba(139,92,246,.13),inset 0 1px rgba(255,255,255,.12); }
-.bid-detail-code,.bid-detail-level,.bid-detail-new { font-size:12px; border-radius:8px; padding:6px 10px; font-weight:800; }
-.bid-detail-code { background:#0b5baa; color:#fff; }
-.bid-detail-level { color:#c4b5fd; background:rgba(168,85,247,.16); }
-.bid-detail-new { background:#be185d; color:#fff; }
-.bid-detail-title { font-size:clamp(19px,2.1vw,26px); line-height:1.35; color:#fff; }
-.bid-detail-summary { color:#cbd5f7; font-size:15px; }
-.bid-play-track { color:#fff; background:linear-gradient(90deg,#0ea5e9,#8b5cf6); box-shadow:0 0 24px rgba(14,165,233,.3); transition:transform .2s,box-shadow .2s; }
-.bid-play-track:hover { transform:translateY(-2px); box-shadow:0 0 32px rgba(139,92,246,.5); }
-.bid-detail-card { background:linear-gradient(145deg,rgba(10,25,76,.8),rgba(20,29,79,.75)); border:1px solid rgba(103,232,249,.22); }
-.bid-detail-card:nth-child(2) { border-color:rgba(232,121,249,.34); }
-.bid-detail-card:nth-child(3) { border-color:rgba(110,231,183,.27); }
-.bid-detail-card-heading { font-size:15px; color:#e0f2fe; line-height:1.45; }
-.bid-detail-card li,.bid-detail-card dd,.bid-detail-sublist { color:#d5ddf6; font-size:14px; line-height:1.6; }
-.bid-detail-card dt { color:#93c5fd; font-size:12px; font-weight:800; }
-.bid-detail-sublist { border-top:1px solid rgba(165,180,252,.2); }
-.bid-research-card { color:#fff; background:linear-gradient(140deg,rgba(27,31,96,.86),rgba(32,18,83,.92)); border:1px solid rgba(168,85,247,.4); box-shadow:0 0 22px rgba(139,92,246,.12); }
-.bid-research-card:nth-child(2n) { border-color:rgba(56,189,248,.4); }
-.bid-research-icon { background:rgba(129,140,248,.18); color:#a5f3fc; border:1px solid rgba(125,211,252,.33); }
-.bid-research-label { font-size:15px; line-height:1.4; color:#fff; }
-.bid-research-description { font-size:15px; line-height:1.65; color:#dbeafe; }
-@media(max-width:640px) {
-  .bid-programs-subtitle {font-size:14px;}
-  .bid-program-choice {min-height:145px;}
-  .bid-detail-card {padding:18px;}
-  .bid-research-card {padding:18px;}
-}
 
-
-/* Clear hierarchy: program selection, selected details, science and research. */
-.bid-program-selector {
-  position:relative;
-  background:linear-gradient(145deg,rgba(8,28,69,.96),rgba(8,25,57,.93));
-  border:1px solid rgba(56,189,248,.42);
-  box-shadow:0 0 0 1px rgba(56,189,248,.08),0 0 34px rgba(14,165,233,.13),inset 0 1px rgba(255,255,255,.09);
-}
-.bid-program-selector::before,.bid-research::before {
-  content:"";position:absolute;inset:0 auto auto 7%;height:2px;width:86%;
-  background:linear-gradient(90deg,transparent,#67e8f9,transparent);
-}
-.bid-program-selector .bid-programs-title {color:#f0f9ff}
-.bid-program-choice {background:linear-gradient(145deg,rgba(22,51,105,.93),rgba(9,34,81,.98));border-color:rgba(125,211,252,.28)}
-.bid-program-choice.is-selected {background:linear-gradient(145deg,rgba(26,79,132,.95),rgba(22,51,101,.97))}
-.bid-segment-divider {
-  display:flex;align-items:center;gap:18px;margin:20px auto 16px;
-  color:#a5b4fc;font-size:10px;font-weight:800;letter-spacing:.18em;text-align:center;
-}
-.bid-segment-divider::before,.bid-segment-divider::after {
-  content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(129,140,248,.52));
-}
-.bid-segment-divider::after {transform:rotate(180deg)}
-.bid-segment-divider-research {margin:28px auto 16px;color:#c4b5fd}
-.bid-program-detail {
-  background:linear-gradient(135deg,rgba(44,23,99,.97),rgba(28,16,79,.98));
-  border:1px solid rgba(216,180,254,.66);
-  box-shadow:0 0 35px rgba(168,85,247,.22),inset 0 1px rgba(255,255,255,.12);
-}
-.bid-detail-card {background:rgba(9,11,45,.48);border-color:rgba(196,181,253,.28)}
-.bid-research {
-  position:relative;overflow:hidden;
-  background:linear-gradient(135deg,rgba(11,54,60,.94),rgba(9,37,66,.96));
-  border:1px solid rgba(94,234,212,.52);
-  box-shadow:0 0 36px rgba(45,212,191,.13),inset 0 1px rgba(255,255,255,.1);
-}
-.bid-research::before {background:linear-gradient(90deg,transparent,#5eead4,transparent)}
-.bid-research .bid-kicker {color:#99f6e4}
-.bid-research-card {
-  background:linear-gradient(145deg,rgba(10,48,72,.97),rgba(14,34,70,.97));
-  border:1px solid rgba(94,234,212,.37);
-  box-shadow:inset 0 1px rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.1);
-}
-.bid-research-card:nth-child(2n) {border-color:rgba(125,211,252,.4)}
-.bid-research-icon {color:#99f6e4;background:rgba(13,148,136,.18);border-color:rgba(94,234,212,.43)}
-@media(max-width:640px) {
-  .bid-program-selector,.bid-research {border-radius:20px;}
-  .bid-segment-divider {font-size:9px;gap:8px;letter-spacing:.08em;}
-}
+/* Editorial light-mode education area: readable information without breaking the dark game identity. */
+.bid-academy { color:#172a4a; }
+.bid-academy-shell { background:#f6f9ff; border:1px solid #c9dff6; box-shadow:0 12px 40px rgba(0,0,0,.2); }
+.bid-academy-header { background:linear-gradient(125deg,#dff4ff,#eeeaff 65%,#fdf1fa); border-bottom:1px solid #d6dcf6; }
+.bid-academy-eyebrow {color:#3152a0;font-size:12px;font-weight:800;letter-spacing:.07em;}
+.bid-academy-title {font-size:clamp(24px,3vw,34px);line-height:1.26;color:#142957;}
+.bid-academy-intro {color:#465a76;font-size:15px;line-height:1.7;}
+.bid-academy-content {background:#f6f9ff;}
+.bid-academy-group-title {color:#37548e;font-size:12px;font-weight:900;letter-spacing:.14em;}
+.bid-academy-group-title i {flex:1;height:1px;background:#d6e5f4;}
+.bid-academy-program {background:#fff;border:1px solid #d2e0f0;box-shadow:0 6px 20px rgba(25,62,107,.07);transition:transform .18s,border .18s,box-shadow .18s; color:#15294a;}
+.bid-academy-program:hover {transform:translateY(-3px);box-shadow:0 10px 24px rgba(24,56,112,.15);}
+.bid-academy-program.is-selected {border:2px solid #4f74e8;box-shadow:0 0 0 3px rgba(98,130,243,.14),0 12px 24px rgba(25,62,107,.1);}
+.bid-academy-program-icon {background:#e4f2ff;color:#126aab;}
+.bid-academy-program--bachelor .bid-academy-program-icon {background:#eee5ff;color:#7040b8;}
+.bid-academy-program--master .bid-academy-program-icon {background:#dcf7ed;color:#0d8061;}
+.bid-academy-program--research .bid-academy-program-icon {background:#fff0dd;color:#a95a18;}
+.bid-academy-program-code {color:#365a91;}
+.bid-academy-program-name {color:#142957;}
+.bid-academy-program-level {color:#64748b;}
+.bid-academy-program-action {color:#345bd2;}
+.bid-academy-detail {background:#fff;border:1px solid #d8ddf5;box-shadow:0 12px 40px rgba(0,0,0,.18);}
+.bid-academy-detail-heading {background:linear-gradient(115deg,#f9f8ff,#eff6ff);border-bottom:1px solid #e0e7f2;color:#182a50;}
+.bid-academy-detail-code,.bid-academy-detail-level,.bid-academy-new {display:inline-flex;align-items:center;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;}
+.bid-academy-detail-code {background:#1e4fac;color:white;}
+.bid-academy-detail-level {color:#6340a1;background:#ede8fa;}
+.bid-academy-new {color:#a32265;background:#fce7f3;}
+.bid-academy-tabbar {background:#eef1fb;border-bottom:1px solid #dbe3ef;}
+.bid-academy-tab {display:inline-flex;align-items:center;gap:8px;border:1px solid #d3dded;background:#fff;color:#405372;border-radius:11px;padding:11px 15px;font-size:14px;font-weight:800;transition:background .15s,color .15s;}
+.bid-academy-tab.active {background:#293b98;color:#fff;border-color:#293b98;box-shadow:0 4px 14px rgba(65,79,161,.25);}
+.bid-academy-tabcontent {background:#fff;color:#243750;}
+.bid-academy-readable-list {font-size:15px;line-height:1.66;color:#263a54;}
+.bid-academy-field-label {font-size:14px;font-weight:900;color:#273d78;}
+.bid-academy-facts dt {font-size:13px;font-weight:900;color:#3b5790;margin-bottom:8px;}
+.bid-academy-facts dd {font-size:15px;line-height:1.6;color:#243750;}
+.bid-academy-detail-footer {background:#edf5ff;border-top:1px solid #dce8f6;color:#253f75;}
+.bid-academy-play {color:white;background:linear-gradient(100deg,#247dc0,#8054d0);box-shadow:0 5px 16px rgba(53,91,181,.25);}
+.bid-academy-research {background:#f5fbfb;border:1px solid #b5ddd9;box-shadow:0 12px 40px rgba(0,0,0,.18);}
+.bid-academy-research-heading {background:linear-gradient(115deg,#0f5166,#144466 65%,#233a7e);color:#fff;}
+.bid-academy-research-content {background:#f3fbfb;}
+.bid-academy-research-item {background:#fff;color:#183047;border:1px solid #d1e5e9;box-shadow:0 5px 12px rgba(25,80,89,.06);}
+.bid-academy-research-item h3 {color:#194768;}
+.bid-academy-research-item p {color:#33485e;}
+.bid-academy-research-icon {color:#0a827d;background:#daf7ef;}
+.bid-academy-research-item--1 {background:#faf6ff;border-color:#dfd3f0;}
+.bid-academy-research-item--1 .bid-academy-research-icon {background:#eee0fb;color:#7950aa;}
+.bid-academy-research-item--2 {background:#fff9ed;border-color:#f0dfc7;}
+.bid-academy-research-item--2 .bid-academy-research-icon {background:#ffedc9;color:#ae701e;}
+.bid-academy-research-item--3 {background:#eff7ff;border-color:#d3e2f2;}
+.bid-academy-research-item--3 .bid-academy-research-icon {background:#dcecff;color:#2e6aae;}
+@media(max-width:640px) {.bid-academy-tab {flex:1;justify-content:center;padding:11px 8px;font-size:12px;}.bid-academy-program {min-height:145px;}.bid-academy-eyebrow {font-size:10px;}}

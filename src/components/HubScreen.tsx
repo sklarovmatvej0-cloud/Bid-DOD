@@ -70,71 +70,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     return idx === -1 ? 0 : idx;
   };
 
-  return (
-    <div id="hub-top" className="relative isolate h-full overflow-y-auto desk-scroll bg-[#080726] text-white"><CosmicBackdrop />
-      <div className="relative z-10 w-full animate-card-in">
-        <div className="relative z-10">
-          <HeroSection onStartGame={onSwitchTo3D ?? (() => onNavigate({ view: 'workshop', workshop: 1, task: getNextTaskIdx(1) }))} onOpenPrizes={() => document.getElementById('hub-tracks')?.scrollIntoView({ behavior: 'smooth' })} />
-          <HowToPlaySection onScrollToTracks={() => document.getElementById('hub-tracks')?.scrollIntoView({ behavior: 'smooth' })} onOpenPrizes={() => document.getElementById('hub-tracks')?.scrollIntoView({ behavior: 'smooth' })} />
-          <TracksSection
-            trackScores={{ library: save.w1.reduce((a,t)=>a+t.bibliks,0), publishing: save.w2.reduce((a,t)=>a+t.bibliks,0), management: save.w3.reduce((a,t)=>a+t.bibliks,0) }}
-            completedCounts={{ library: save.w1.filter(t=>t.completed).length, publishing: save.w2.filter(t=>t.completed).length, management: save.w3.filter(t=>t.completed).length }}
-            onSelectTrack={(track) => { const wId: WorkshopId = track === 'library' ? 1 : track === 'publishing' ? 2 : 3; onNavigate({ view: 'workshop', workshop: wId, task: getNextTaskIdx(wId) }); }}
-          />
-        </div>
-
-
-        {/* Education zone: bright editorial layout intentionally distinct from the neon game. */}
-        <section id="hub-programs" className="bid-academy relative z-10 mx-auto w-full max-w-[1220px] px-4 pb-14 pt-8 sm:px-6 lg:px-8 scroll-mt-20">
-          <div className="bid-academy-shell overflow-hidden rounded-[30px]">
-            <div className="bid-academy-header px-5 pt-9 pb-7 text-center sm:px-9">
-              <div className="bid-academy-eyebrow inline-flex items-center gap-2">
-                <GraduationCap className="h-5 w-5" />
-                КАФЕДРА БИБЛИОТЕЧНО-ИНФОРМАЦИОННОЙ ДЕЯТЕЛЬНОСТИ
-              </div>
-              <h2 className="bid-academy-title mt-3 font-display font-extrabold">Выбери своё направление</h2>
-              <p className="bid-academy-intro mx-auto mt-3 max-w-[730px]">
-                Шесть программ, разные уровни образования и множество профессиональных возможностей. Выбери интересующее направление, чтобы узнать подробности.
-              </p>
-            </div>
-
-            {/* Light, differentiated program tiles grouped by educational level. */}
-            <div className="bid-academy-content px-4 pb-7 sm:px-8">
-              <div className="bid-academy-group-title mb-3 flex items-center gap-3"><span>СПО</span><i /></div>
-              <div className="bid-academy-program-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {DEPARTMENT_PROGRAMS.map((prog) => {
-                  const active = prog.id === activeProgram.id;
-                  const group = prog.level.toLowerCase().includes('бакалавриат') ? 'bachelor' : prog.id === 'spo-bid' ? 'college' : prog.id === 'mag-bid' ? 'master' : 'research';
-                  const shortTitle = prog.id === 'spo-bid' || prog.id === 'bak-bid-base' ? 'Библиотечно-информационная деятельность'
-                    : prog.id === 'bak-bid' ? 'Креативный менеджмент в БИД'
-                    : prog.id === 'bak-pub' ? 'Издательское дело'
-                    : prog.id === 'mag-bid' ? 'Управление библиотечно-информационной деятельностью'
-                    : 'Библиотековедение, библиографоведение и книговедение';
-                  const Icon = prog.id === 'bak-pub' ? BookOpen : prog.id === 'bak-bid' ? Sparkles : prog.id === 'mag-bid' ? Compass : prog.id === 'asp-bid' ? FlaskConical : prog.id === 'spo-bid' ? GraduationCap : Layers3;
-                  return (
-                    <button
-                      key={prog.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {setSelectedProgramId(prog.id);setDetailTab('study');}}
-                      className={`bid-academy-program bid-academy-program--${group} ${active ? 'is-selected' : ''} relative flex min-h-[154px] flex-col items-start rounded-[19px] px-5 py-4 text-left`}
-                    >
-                      <span className="bid-academy-program-top flex w-full items-center justify-between gap-3">
-                        <span className="bid-academy-program-icon inline-flex h-10 w-10 items-center justify-center rounded-xl"><Icon className="h-5 w-5" /></span>
-                        <span className="bid-academy-program-code font-mono-tabular text-[12px] font-bold">{prog.code}</span>
-                      </span>
-                      <span className="bid-academy-program-name mt-3 block font-display text-[15px] font-extrabold leading-[1.4]">{shortTitle}</span>
-                      <span className="bid-academy-program-level mt-2 text-[12px] font-bold">{prog.level}{prog.isNew ? ' · Новый профиль' : ''}</span>
-                      <span className="bid-academy-program-action mt-auto flex items-center gap-1 pt-3 text-[12px] font-bold">{active ? 'Выбрано' : 'Подробнее'} <ArrowRight className="h-3.5 w-3.5" /></span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* One readable program information sheet, with interactive tabs instead of three identical text columns. */}
-          <div className="bid-academy-detail mt-7 overflow-hidden rounded-[28px]">
+  const renderProgramDetails = () => (
+          <div className="bid-academy-detail overflow-hidden rounded-[22px]">
             <div className="bid-academy-detail-heading px-5 py-6 sm:px-8">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="bid-academy-detail-code font-mono-tabular">{activeProgram.code}</span>
@@ -176,6 +113,79 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <button type="button" onClick={() => onNavigate({ view: 'workshop', workshop: activeProgram.linkedWorkshop!, task: getNextTaskIdx(activeProgram.linkedWorkshop!) })} className="bid-academy-play inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold">Перейти к проф-треку <ArrowRight className="h-4 w-4" /></button>
               </div>
             )}
+          </div>
+  );
+
+
+  return (
+    <div id="hub-top" className="relative isolate h-full overflow-y-auto desk-scroll bg-[#080726] text-white"><CosmicBackdrop />
+      <div className="relative z-10 w-full animate-card-in">
+        <div className="relative z-10">
+          <HeroSection onStartGame={onSwitchTo3D ?? (() => onNavigate({ view: 'workshop', workshop: 1, task: getNextTaskIdx(1) }))} onOpenPrizes={() => document.getElementById('hub-tracks')?.scrollIntoView({ behavior: 'smooth' })} />
+          <HowToPlaySection onScrollToTracks={() => document.getElementById('hub-tracks')?.scrollIntoView({ behavior: 'smooth' })} onOpenPrizes={() => document.getElementById('hub-tracks')?.scrollIntoView({ behavior: 'smooth' })} />
+          <TracksSection
+            trackScores={{ library: save.w1.reduce((a,t)=>a+t.bibliks,0), publishing: save.w2.reduce((a,t)=>a+t.bibliks,0), management: save.w3.reduce((a,t)=>a+t.bibliks,0) }}
+            completedCounts={{ library: save.w1.filter(t=>t.completed).length, publishing: save.w2.filter(t=>t.completed).length, management: save.w3.filter(t=>t.completed).length }}
+            onSelectTrack={(track) => { const wId: WorkshopId = track === 'library' ? 1 : track === 'publishing' ? 2 : 3; onNavigate({ view: 'workshop', workshop: wId, task: getNextTaskIdx(wId) }); }}
+          />
+        </div>
+
+
+        {/* Degree options and their descriptions share the same viewport on desktop. */}
+        <section id="hub-programs" className="bid-academy relative z-10 mx-auto w-full max-w-[1220px] px-4 pb-14 pt-8 sm:px-6 lg:px-8 scroll-mt-20">
+          <div className="bid-academy-shell overflow-hidden rounded-[30px]">
+            <div className="bid-academy-header px-5 pt-8 pb-7 text-center sm:px-9">
+              <div className="bid-academy-eyebrow inline-flex items-center gap-2">
+                <GraduationCap className="h-5 w-5" />
+                <span>Образовательные программы кафедры БИД</span>
+              </div>
+              <h2 className="bid-academy-title mt-3 font-display font-extrabold">
+                Направления подготовки кафедры библиотечно-информационной деятельности
+              </h2>
+              <p className="bid-academy-intro mx-auto mt-3 max-w-[730px]">
+                Выбери интересующее направление. Подробная информация сразу появится справа, а на телефоне раскроется под выбранной программой.
+              </p>
+            </div>
+
+            <div className="bid-academy-layout grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(285px,0.82fr)_minmax(0,1.65fr)]">
+              <div className="bid-academy-program-list flex flex-col gap-2.5" aria-label="Выбор образовательной программы">
+                {DEPARTMENT_PROGRAMS.map((prog) => {
+                  const active = prog.id === activeProgram.id;
+                  const group = prog.level.toLowerCase().includes('бакалавриат') ? 'bachelor' : prog.id === 'spo-bid' ? 'college' : prog.id === 'mag-bid' ? 'master' : 'research';
+                  const shortTitle = prog.id === 'spo-bid' || prog.id === 'bak-bid-base' ? 'Библиотечно-информационная деятельность'
+                    : prog.id === 'bak-bid' ? 'Креативный менеджмент в БИД'
+                    : prog.id === 'bak-pub' ? 'Издательское дело'
+                    : prog.id === 'mag-bid' ? 'Управление библиотечно-информационной деятельностью'
+                    : 'Библиотековедение, библиографоведение и книговедение';
+                  const Icon = prog.id === 'bak-pub' ? BookOpen : prog.id === 'bak-bid' ? Sparkles : prog.id === 'mag-bid' ? Compass : prog.id === 'asp-bid' ? FlaskConical : prog.id === 'spo-bid' ? GraduationCap : Layers3;
+                  return (
+                    <div className="bid-academy-program-entry" key={prog.id}>
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        aria-expanded={active}
+                        onClick={() => {setSelectedProgramId(prog.id);setDetailTab('study');}}
+                        className={`bid-academy-program bid-academy-program--${group} ${active ? 'is-selected' : ''} relative flex w-full flex-col items-start rounded-[16px] px-4 py-3.5 text-left`}
+                      >
+                        <span className="bid-academy-program-top flex w-full items-center gap-3">
+                          <span className="bid-academy-program-icon inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"><Icon className="h-5 w-5" /></span>
+                          <span className="bid-academy-program-main min-w-0 flex-1">
+                            <span className="bid-academy-program-name block font-display text-[13px] font-extrabold leading-[1.4]">{shortTitle}</span>
+                            <span className="bid-academy-program-level mt-1 block text-[11px] font-semibold">{prog.level}{prog.isNew ? ' · Новый профиль' : ''}</span>
+                          </span>
+                          <span className="bid-academy-program-code shrink-0 self-start rounded-md px-2 py-1 font-mono-tabular text-[10px] font-bold">{prog.code}</span>
+                        </span>
+                        <span className="bid-academy-program-action mt-2 flex items-center gap-1 self-end text-[11px] font-bold">{active ? 'Открыта программа' : 'Показать программу'} <ArrowRight className="h-3.5 w-3.5" /></span>
+                      </button>
+                      {active && <div className="bid-program-details-mobile mt-2">{renderProgramDetails()}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="bid-program-details-desktop min-w-0 self-start" aria-live="polite">
+                {renderProgramDetails()}
+              </div>
+            </div>
           </div>
 
           {/* Distinct editorial science section: varied layouts, readable dark-on-light text. */}

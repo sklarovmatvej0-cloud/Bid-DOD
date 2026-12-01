@@ -132,3 +132,45 @@
 .bid-academy-research-item--3 {background:#eff7ff;border-color:#d3e2f2;}
 .bid-academy-research-item--3 .bid-academy-research-icon {background:#dcecff;color:#2e6aae;}
 @media(max-width:640px) {.bid-academy-tab {flex:1;justify-content:center;padding:11px 8px;font-size:12px;}.bid-academy-program {min-height:145px;}.bid-academy-eyebrow {font-size:10px;}}
+
+
+/* Side-by-side academic navigator: the selected program remains in view. */
+.bid-academy-title {max-width:980px;margin-inline:auto;font-size:clamp(22px,2.4vw,30px);}
+.bid-academy-layout {background:#f5f8fe;align-items:start;}
+.bid-academy-program-list {min-width:0;}
+.bid-academy-program-entry {min-width:0;}
+.bid-academy-program {min-height:0;box-shadow:none;border-left:4px solid #6aa9cd;background:white;}
+.bid-academy-program--bachelor {border-left-color:#a689da;}
+.bid-academy-program--master {border-left-color:#54b394;}
+.bid-academy-program--research {border-left-color:#d6a565;}
+.bid-academy-program:hover {background:#f8fbff;}
+.bid-academy-program.is-selected {background:#e8f2ff;border:1px solid #759ee1;border-left:5px solid #376bc0;box-shadow:0 4px 15px rgba(32,87,176,.12);}
+.bid-academy-program-code {background:#edf3fb;color:#40608f;}
+.bid-academy-program.is-selected .bid-academy-program-action {color:#214da6;}
+.bid-academy-program-action svg {transition:transform .2s;}
+.bid-academy-program.is-selected .bid-academy-program-action svg {transform:rotate(90deg);}
+.bid-academy-detail {box-shadow:0 7px 22px rgba(30,57,102,.1);border:1px solid #cbd9ed;}
+.bid-academy-detail-heading {padding-top:22px;padding-bottom:22px;}
+.bid-academy-detail-heading h3 {font-size:clamp(18px,2vw,23px);}
+.bid-academy-tabbar {padding-left:16px;padding-right:16px;}
+.bid-academy-tab {font-size:12px;padding:10px 11px;}
+.bid-academy-tabcontent {min-height:170px;}
+.bid-program-details-mobile {display:none;}
+@media(max-width:1023px) {
+  .bid-program-details-desktop {display:none;}
+  .bid-program-details-mobile {display:block;}
+  .bid-academy-layout {display:block;}
+  .bid-academy-program-list {gap:12px;}
+  .bid-academy-program {min-height:0;}
+  .bid-program-details-mobile .bid-academy-detail {border:1px solid #b6d2f5;box-shadow:0 6px 20px rgba(30,57,102,.1);}
+}
+@media(min-width:1024px) {
+  .bid-program-details-desktop {position:sticky;top:14px;}
+}
+@media(max-width:640px) {
+  .bid-academy-header {padding-left:16px;padding-right:16px;}
+  .bid-academy-title {font-size:21px;}
+  .bid-academy-detail-heading {padding:18px;}
+  .bid-academy-tab {font-size:11px;padding:9px 7px;}
+  .bid-academy-program-main {max-width:calc(100% - 85px);}
+}

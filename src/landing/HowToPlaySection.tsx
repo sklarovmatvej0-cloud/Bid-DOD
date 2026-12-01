@@ -9,7 +9,7 @@ interface HowToPlaySectionProps {
 
 export function HowToPlaySection({ onScrollToTracks, onOpenPrizes }: HowToPlaySectionProps) {
   return (
-    <section className="relative z-10 mx-auto max-w-[1220px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+    <section className="relative z-10 mx-auto max-w-[1220px] px-4 py-4 sm:px-6 lg:px-8 lg:py-5">
       {/* Section Heading with Glowing Side Lines */}
       <div className="flex items-center justify-center gap-4 sm:gap-6">
         <span
@@ -29,7 +29,7 @@ export function HowToPlaySection({ onScrollToTracks, onOpenPrizes }: HowToPlaySe
       </div>
 
       {/* 3 Step Cards + Double Chevron Connectors */}
-      <div className="mt-7 flex flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-3">
+      <div className="mt-5 flex flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-3">
         {/* Step 1 */}
         <button
           type="button"

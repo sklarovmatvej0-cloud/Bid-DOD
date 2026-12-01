@@ -51,7 +51,7 @@ const THEME_STYLES: Record<
 
 export function TracksSection({ trackScores, completedCounts, onSelectTrack }: TracksSectionProps) {
   return (
-    <section id="hub-tracks" className="relative z-10 mx-auto max-w-[1220px] px-4 pt-8 pb-16 sm:px-6 lg:px-8 lg:pt-12 lg:pb-24">
+    <section id="hub-tracks" className="relative z-10 mx-auto max-w-[1220px] px-4 pt-4 pb-9 sm:px-6 lg:px-8 lg:pt-5 lg:pb-12">
       {/* Section Header */}
       <div className="text-center">
         <div className="inline-flex items-center justify-center gap-3">
@@ -66,7 +66,7 @@ export function TracksSection({ trackScores, completedCounts, onSelectTrack }: T
       </div>
 
       {/* 3 Vertical Track Cards Grid */}
-      <div className="mt-9 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-7">
+      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-7">
         {TRACKS.map((track) => {
           const style = THEME_STYLES[track.theme];
           const score = trackScores[track.id] || 0;

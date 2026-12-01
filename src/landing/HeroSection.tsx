@@ -22,8 +22,8 @@ export function HeroSection({ onStartGame, onOpenPrizes }: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="relative z-10 mx-auto max-w-[1220px] px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-10 lg:pb-14">
-      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8">
+    <section className="relative z-10 mx-auto max-w-[1220px] px-4 pt-4 pb-5 sm:px-6 lg:px-8 lg:pt-6 lg:pb-6">
+      <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-7">
         {/* LEFT COLUMN: Animated Right-Facing 3D Mascot + Non-Clickable Floating Neon Icons */}
         <div className="relative mx-auto flex w-full max-w-[460px] items-center justify-center lg:col-span-5 lg:max-w-none">
           {/* Pulsing ambient radial halo behind mascot */}

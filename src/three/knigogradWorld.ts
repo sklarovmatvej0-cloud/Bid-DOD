@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import mascotImage from '../landing/images/hero_mascot_right_1796074981257.jpg';
 import { MEDIA, STICKERS } from '../game/assets';
 import { DIORAMA_EVENTS, DioramaEventId } from '../game/dioramaEvents';
 import { WORKSHOPS } from '../game/knigogradData';
@@ -85,6 +86,7 @@ export interface KnigogradWorldHandles {
   floorClickables: THREE.Object3D[];
   stationClickables: THREE.Object3D[];
   eventClickables: THREE.Object3D[];
+  guideClickables: THREE.Object3D[];
   stations: WorldStation[];
   colliders: AABB[];
   player: PlayerAvatarHandle;
@@ -102,6 +104,15 @@ export interface KnigogradWorldHandles {
     w3FairyMats: THREE.MeshStandardMaterial[];
   };
   liveEvents: LiveEventVisuals;
+  ambientEnhancements: {
+    ambientDust: THREE.Points;
+    holoBookGroup: THREE.Group;
+    holoRingMat: THREE.MeshStandardMaterial;
+    bidikGuideGroup: THREE.Group;
+    bidikRingMat: THREE.MeshStandardMaterial;
+    archNeonMats: THREE.MeshStandardMaterial[];
+    updateLiveScreens: (elapsed: number) => void;
+  };
 }
 
 function makeMat(params: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial {
@@ -989,6 +1000,8 @@ export function buildKnigogradWorld(
   const root = new THREE.Group();
   const floorClickables: THREE.Object3D[] = [];
   const stationClickables: THREE.Object3D[] = [];
+  const guideClickables: THREE.Object3D[] = [];
+  const archNeonMats: THREE.MeshStandardMaterial[] = [];
   const stations: WorldStation[] = [];
   const colliders: AABB[] = [];
   const npcs: NpcHandle[] = [];
@@ -1317,11 +1330,20 @@ export function buildKnigogradWorld(
     kicker: string,
     title: string,
     accentHex: string,
-    accentMat: THREE.Material
+    accentMat: THREE.Material,
+    neonHex: string
   ) => {
     const arch = new THREE.Group();
     arch.position.set(x, 0, z);
     arch.rotation.y = rotY;
+
+    const neonMat = makeMat({
+      color: neonHex,
+      emissive: neonHex,
+      emissiveIntensity: 1.35,
+      roughness: 0.2,
+    });
+    archNeonMats.push(neonMat);
 
     [-2.05, 2.05].forEach((px) => {
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.48), walnutMat);
@@ -1331,9 +1353,11 @@ export function buildKnigogradWorld(
       col.castShadow = true;
       const cap = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.48), brassMat);
       cap.position.set(px, 3.68, 0);
+      const neonColStrip = new THREE.Mesh(new THREE.BoxGeometry(0.045, 3.1, 0.045), neonMat);
+      neonColStrip.position.set(px > 0 ? px - 0.19 : px + 0.19, 1.98, 0.18);
       const sc = buildWallSconce(brassMat);
       sc.position.set(px, 2.35, 0.2);
-      arch.add(plinth, col, cap, sc);
+      arch.add(plinth, col, cap, neonColStrip, sc);
     });
 
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.36, 0.44), accentMat);
@@ -1341,7 +1365,9 @@ export function buildKnigogradWorld(
     lintel.castShadow = true;
     const brassStrip = new THREE.Mesh(new THREE.BoxGeometry(4.78, 0.06, 0.48), brassMat);
     brassStrip.position.set(0, 3.7, 0);
-    arch.add(lintel, brassStrip);
+    const neonTopStrip = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.045, 0.05), neonMat);
+    neonTopStrip.position.set(0, 4.08, 0.21);
+    arch.add(lintel, brassStrip, neonTopStrip);
 
     const plaqueTex = createPlaqueTexture(renderer, {
       bg: accentHex,
@@ -1372,9 +1398,9 @@ export function buildKnigogradWorld(
     });
   };
 
-  buildZoneArch(-4.75, 2.2, Math.PI / 2, 'ПРОФ-ТРЕК 01 · БИД', 'БИБЛИОТЕКА', '#135c75', tealMat);
-  buildZoneArch(0, -1.65, 0, 'ПРОФ-ТРЕК 02 · ИЗДАТЕЛЬСТВО', 'РЕДАКЦИЯ', '#c41e2e', crimsonMat);
-  buildZoneArch(4.75, 2.2, -Math.PI / 2, 'ПРОФ-ТРЕК 03 · КРЕАТИВ', 'БИБЛИОНОЧЬ', '#13294b', navyMat);
+  buildZoneArch(-4.75, 2.2, Math.PI / 2, 'ПРОФ-ТРЕК 01 · БИД', 'БИБЛИОТЕКА', '#135c75', tealMat, '#38bdf8');
+  buildZoneArch(0, -1.65, 0, 'ПРОФ-ТРЕК 02 · ИЗДАТЕЛЬСТВО', 'РЕДАКЦИЯ', '#c41e2e', crimsonMat, '#d946ef');
+  buildZoneArch(4.75, 2.2, -Math.PI / 2, 'ПРОФ-ТРЕК 03 · КРЕАТИВ', 'БИБЛИОНОЧЬ', '#13294b', navyMat, '#34d399');
 
   /* ---- CRISP HIGH-RES BRANDED MASCOT STICKER DISPLAYS (WALL LIGHTBOXES & FLOOR STANDEES!) ---- */
   const loadSharpStickerMat = (stickerUrl: string) => {
@@ -1508,6 +1534,118 @@ export function buildKnigogradWorld(
   centerTree.position.set(0, 0.38, 2.1);
   root.add(centerTree);
   addCollider(0, 2.1, 2.4, 2.4);
+
+  // Neon synchronization: concentric cyan & violet floor rings + rotating holographic 3D book
+  const atriumNeonCyan = new THREE.Mesh(
+    new THREE.TorusGeometry(1.56, 0.028, 10, 48),
+    makeMat({ color: '#38bdf8', emissive: '#38bdf8', emissiveIntensity: 1.4, roughness: 0.2 })
+  );
+  atriumNeonCyan.rotation.x = Math.PI / 2;
+  atriumNeonCyan.position.set(0, 0.032, 2.1);
+  const atriumNeonViolet = new THREE.Mesh(
+    new THREE.TorusGeometry(1.78, 0.022, 10, 48),
+    makeMat({ color: '#a855f7', emissive: '#a855f7', emissiveIntensity: 1.25, roughness: 0.2 })
+  );
+  atriumNeonViolet.rotation.x = Math.PI / 2;
+  atriumNeonViolet.position.set(0, 0.028, 2.1);
+  root.add(atriumNeonCyan, atriumNeonViolet);
+
+  const holoBookGroup = new THREE.Group();
+  holoBookGroup.position.set(0, 2.85, 2.1);
+  const holoPageMat = makeMat({
+    color: '#38bdf8',
+    emissive: '#38bdf8',
+    emissiveIntensity: 1.15,
+    transparent: true,
+    opacity: 0.72,
+    roughness: 0.15,
+    side: THREE.DoubleSide,
+  });
+  const holoLeftPage = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.025, 0.56), holoPageMat);
+  holoLeftPage.position.set(-0.2, 0.05, 0);
+  holoLeftPage.rotation.z = -0.34;
+  const holoRightPage = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.025, 0.56), holoPageMat);
+  holoRightPage.position.set(0.2, 0.05, 0);
+  holoRightPage.rotation.z = 0.34;
+  const holoSpine = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 0.04, 0.58),
+    makeMat({ color: '#d946ef', emissive: '#d946ef', emissiveIntensity: 1.3 })
+  );
+  const holoRingMat = makeMat({
+    color: '#7dd3fc',
+    emissive: '#38bdf8',
+    emissiveIntensity: 1.4,
+    roughness: 0.2,
+  });
+  const holoOrbitRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.016, 8, 36), holoRingMat);
+  holoOrbitRing.rotation.x = Math.PI / 2.3;
+  holoBookGroup.add(holoLeftPage, holoRightPage, holoSpine, holoOrbitRing);
+  root.add(holoBookGroup);
+
+  // Interactive 3D BIDik Guide Stand in the Central Foyer
+  const bidikGuideGroup = new THREE.Group();
+  bidikGuideGroup.position.set(2.35, 0, 5.15);
+  bidikGuideGroup.rotation.y = -0.34;
+  const bidikBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.58, 0.64, 0.16, 28),
+    makeMat({ color: '#101b45', roughness: 0.35, metalness: 0.35 })
+  );
+  bidikBase.position.y = 0.08;
+  bidikBase.castShadow = true;
+  const bidikRingMat = makeMat({
+    color: '#38bdf8',
+    emissive: '#38bdf8',
+    emissiveIntensity: 1.5,
+    roughness: 0.2,
+  });
+  const bidikNeonRing = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.028, 10, 36), bidikRingMat);
+  bidikNeonRing.rotation.x = Math.PI / 2;
+  bidikNeonRing.position.y = 0.04;
+  const bidikFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(1.16, 1.54, 0.06),
+    makeMat({ color: '#18245c', emissive: '#4f46e5', emissiveIntensity: 0.35, roughness: 0.3 })
+  );
+  bidikFrame.position.y = 0.94;
+  bidikFrame.castShadow = true;
+  const bidikTex = texLoader.load(mascotImage);
+  bidikTex.colorSpace = THREE.SRGBColorSpace;
+  bidikTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const bidikCard = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.06, 1.44),
+    makeMat({
+      map: bidikTex,
+      emissive: new THREE.Color('#ffffff'),
+      emissiveMap: bidikTex,
+      emissiveIntensity: 0.22,
+      roughness: 0.35,
+    })
+  );
+  bidikCard.position.set(0, 0.94, 0.036);
+  const bidikHeader = new THREE.Mesh(
+    new THREE.BoxGeometry(1.12, 0.26, 0.08),
+    makeMat({
+      map: createPlaqueTexture(renderer, {
+        bg: '#101b45',
+        border: '#38bdf8',
+        kicker: 'НАЖМИ НА МЕНЯ',
+        title: 'ГИД БИДИК',
+        width: 320,
+        height: 84,
+      }),
+      roughness: 0.28,
+    })
+  );
+  bidikHeader.position.set(0, 1.88, 0.02);
+  const bidikHitbox = new THREE.Mesh(
+    new THREE.BoxGeometry(1.35, 2.05, 0.7),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  bidikHitbox.position.y = 1.02;
+  bidikHitbox.userData.isBidikGuide = true;
+  bidikGuideGroup.add(bidikBase, bidikNeonRing, bidikFrame, bidikCard, bidikHeader, bidikHitbox);
+  root.add(bidikGuideGroup);
+  guideClickables.push(bidikHitbox);
+  addCollider(2.35, 5.15, 1.1, 0.75);
 
   // Architectural Reception Desk with marble countertop & slatted wood apron
   const welcomeDesk = new THREE.Group();
@@ -1786,7 +1924,8 @@ export function buildKnigogradWorld(
   const w1Desk0 = new THREE.Group();
   w1Desk0.position.set(-8.0, 0, 3.8);
   w1Desk0.add(buildDesk(2.15, 1.05, 0.82, oakMat, darkMetalMat, brassMat));
-  const w1Mon = buildMonitor(createScreenCanvasTexture(renderer, 'catalog'), darkMetalMat);
+  const w1CatTex = createScreenCanvasTexture(renderer, 'catalog');
+  const w1Mon = buildMonitor(w1CatTex, darkMetalMat);
   w1Mon.position.set(-0.22, 0.82, -0.18);
   w1Desk0.add(w1Mon);
   const w1Stack1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.07, 0.42), tealMat);
@@ -2075,7 +2214,8 @@ export function buildKnigogradWorld(
   const w2Layout = new THREE.Group();
   w2Layout.position.set(2.8, 0, -6.9);
   w2Layout.add(buildDesk(2.15, 1.08, 0.82, whiteStudioMat, darkMetalMat, brassMat));
-  const layoutMon = buildMonitor(createScreenCanvasTexture(renderer, 'magazine', save.magazineHeadline), darkMetalMat);
+  const layoutMagTex = createScreenCanvasTexture(renderer, 'magazine', save.magazineHeadline);
+  const layoutMon = buildMonitor(layoutMagTex, darkMetalMat);
   layoutMon.position.set(-0.1, 0.82, -0.15);
   layoutMon.rotation.y = -0.28;
   const drawTab = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.022, 0.28), darkMetalMat);
@@ -2456,7 +2596,8 @@ export function buildKnigogradWorld(
   const w3Smm = new THREE.Group();
   w3Smm.position.set(8.2, 0, 4.1);
   w3Smm.add(buildDesk(1.95, 1.0, 0.82, whiteStudioMat, darkMetalMat, brassMat));
-  const smmMon = buildMonitor(createScreenCanvasTexture(renderer, 'smm'), darkMetalMat);
+  const smmScreenTex = createScreenCanvasTexture(renderer, 'smm');
+  const smmMon = buildMonitor(smmScreenTex, darkMetalMat);
   smmMon.position.set(-0.22, 0.82, -0.14);
   const clapper = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.03), darkMetalMat);
   clapper.position.set(0.55, 0.93, 0.16);
@@ -2785,11 +2926,89 @@ export function buildKnigogradWorld(
     burstParticles.push(pm);
   }
 
+  // 7I. Ambient Floating Neon Dust / Sparkle Particles across all 3 halls
+  const dustCount = 54;
+  const dustPositions = new Float32Array(dustCount * 3);
+  const dustColors = new Float32Array(dustCount * 3);
+  const dustPalette = [new THREE.Color('#38bdf8'), new THREE.Color('#d946ef'), new THREE.Color('#ffd66b')];
+  for (let i = 0; i < dustCount; i++) {
+    dustPositions[i * 3] = (Math.random() - 0.5) * 26.0;
+    dustPositions[i * 3 + 1] = 0.65 + Math.random() * 3.6;
+    dustPositions[i * 3 + 2] = -7.8 + Math.random() * 13.0;
+    const c = dustPalette[i % dustPalette.length];
+    dustPositions[i * 3 + 1] += 0;
+    dustColors[i * 3] = c.r;
+    dustColors[i * 3 + 1] = c.g;
+    dustColors[i * 3 + 2] = c.b;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+  dustGeo.setAttribute('color', new THREE.BufferAttribute(dustColors, 3));
+  const dustCanvas = document.createElement('canvas');
+  dustCanvas.width = 64;
+  dustCanvas.height = 64;
+  const dCtx = dustCanvas.getContext('2d')!;
+  const grad = dCtx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.4, 'rgba(255,255,255,0.65)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  dCtx.fillStyle = grad;
+  dCtx.fillRect(0, 0, 64, 64);
+  const dustTex = new THREE.CanvasTexture(dustCanvas);
+  const ambientDust = new THREE.Points(
+    dustGeo,
+    new THREE.PointsMaterial({
+      size: 0.22,
+      map: dustTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.78,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    })
+  );
+  root.add(ambientDust);
+
+  // 7J. Live Animated Screen Ticker Updater (lightweight, throttled by caller)
+  const liveScreens = [
+    { tex: w1CatTex, accent: '#38bdf8', label: 'КАТАЛОГ ONLINE' },
+    { tex: layoutMagTex, accent: '#d946ef', label: 'ВЁРСТКА LIVE' },
+    { tex: smmScreenTex, accent: '#34d399', label: 'SMM СТУДИЯ' },
+  ];
+  const updateLiveScreens = (elapsed: number) => {
+    const pulse = 0.55 + 0.45 * Math.sin(elapsed * 4.5);
+    const barShift = ((elapsed * 0.45) % 1) * 140;
+    for (const scr of liveScreens) {
+      const canvas = scr.tex.image as HTMLCanvasElement;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) continue;
+      // Compact live status bar along the bottom edge of the 512x340 monitor
+      ctx.fillStyle = '#0b122e';
+      ctx.fillRect(0, 314, 512, 26);
+      ctx.fillStyle = scr.accent;
+      ctx.globalAlpha = pulse;
+      ctx.beginPath();
+      ctx.arc(18, 327, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 13px Manrope, sans-serif';
+      ctx.fillText(scr.label, 30, 331);
+      // Animated activity progress bar
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(340, 322, 150, 9);
+      ctx.fillStyle = scr.accent;
+      ctx.fillRect(340 + (barShift % 100), 322, 50, 9);
+      scr.tex.needsUpdate = true;
+    }
+  };
+
   return {
     root,
     floorClickables,
     stationClickables,
     eventClickables,
+    guideClickables,
     stations,
     colliders,
     player,
@@ -2826,6 +3045,15 @@ export function buildKnigogradWorld(
       oceanBubbles,
       burstParticles,
       eventRings,
+    },
+    ambientEnhancements: {
+      ambientDust,
+      holoBookGroup,
+      holoRingMat,
+      bidikGuideGroup,
+      bidikRingMat,
+      archNeonMats,
+      updateLiveScreens,
     },
   };
 }

@@ -1,0 +1,22 @@
+name: Check Homepage Redesign
+on:
+  push:
+    branches:
+      - redesign-infopolis-home-20261130
+  pull_request:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Check TypeScript (existing issues reported separately)
+        continue-on-error: true
+        run: bun run lint
+      - name: Verify production build
+        run: bun run build

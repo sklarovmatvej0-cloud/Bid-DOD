@@ -89,8 +89,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   };
 
   return (
-    <header className="relative shrink-0 h-16 bg-[#13294b] text-white border-b border-white/15 px-4 sm:px-6 flex items-center justify-between gap-4 z-30">
-      <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+    <header className="relative shrink-0 min-h-16 bg-[#101b45] text-white border-b border-[#8da9ff]/25 px-3 sm:px-5 flex items-center justify-between gap-2 z-30 shadow-[0_3px_15px_rgba(0,0,0,.2)]">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {/* Main Brand Link — always visible, returns home */}
         <button
           type="button"
@@ -98,7 +98,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           className="flex items-center gap-2.5 text-left group min-h-[42px] rounded-xl hover:bg-white/8 transition-colors px-1.5 sm:px-2 min-w-0 overflow-hidden cursor-pointer"
           title="Вернуться на главную страницу Инфополиса"
         >
-          <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#c41e2e] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+          <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#f55191] to-[#cd184c] flex items-center justify-center shrink-0 shadow-[0_5px_13px_rgba(222,50,91,.38)] group-hover:scale-105 transition-transform">
             <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </span>
           <div className="flex flex-col leading-tight min-w-0">
@@ -111,6 +111,16 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
         </button>
 
+        {/* Homepage anchors link to existing scrollable sections. */}
+        {route.view === 'hub' && hubMode === '2d' && (
+          <nav aria-label="Навигация по главной странице" className="hidden lg:flex items-center gap-1 xl:gap-2 ml-3">
+            <button type="button" onClick={() => document.getElementById('hub-top')?.scrollIntoView({ behavior: 'smooth' })} className="px-3 py-2 rounded-full bg-[#4e48b7] hover:bg-[#655fe1] text-xs font-bold whitespace-nowrap">Главная</button>
+            <button type="button" onClick={() => document.getElementById('hub-tracks')?.scrollIntoView({ behavior: 'smooth' })} className="px-3 py-2 rounded-full hover:bg-white/10 text-xs whitespace-nowrap">Проф-треки</button>
+            {onGo3DHub && <button type="button" onClick={onGo3DHub} className="px-3 py-2 rounded-full hover:bg-white/10 text-xs whitespace-nowrap">3D-тур</button>}
+            <button type="button" onClick={() => document.getElementById('hub-programs')?.scrollIntoView({ behavior: 'smooth' })} className="px-3 py-2 rounded-full hover:bg-white/10 text-xs whitespace-nowrap">О кафедре</button>
+          </nav>
+        )}
+        <div className={route.view === 'hub' && hubMode === '2d' ? 'lg:hidden' : ''}>
         {/* 3D-тур button — placed immediately after the brand */}
         {onGo3DHub && (
           route.view === 'hub' && hubMode === '3d' ? (
@@ -134,6 +144,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             </button>
           )
         )}
+        </div>
       </div>
 
       <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">

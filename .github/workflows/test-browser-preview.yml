@@ -65,6 +65,18 @@ jobs:
           await phone.locator('.bid-education-select').nth(2).click();
           if(!await phone.locator('.bid-education-reveal').isVisible())problems.push('Mobile inline details missing');
           await phone.close();
+          // Verify interactive 3D mission pins do not animate their projected positions.
+          await page.getByRole('button',{name:/Начать игру/}).first().click();
+          await page.waitForTimeout(3000);
+          const missionPins=page.locator('button[title*=" · "]').filter({has:page.locator('span.__none__')});
+          const allPins=page.locator('.pointer-events-none.absolute.inset-0.z-10.overflow-hidden > button');
+          console.log('3D PINS',await allPins.count());
+          if(await allPins.count()!==12)problems.push('3D must have 12 mission pins');
+          if(await allPins.count()===12){
+            const transition=await allPins.first().evaluate(el=>getComputedStyle(el).transitionProperty);
+            console.log('3D PIN TRANSITION',transition);
+            if(transition.includes('transform')||transition.includes('all'))problems.push('3D pin movement must not transition');
+          }
           console.log('PROBLEMS', JSON.stringify(problems));
           await page.screenshot({path:'browser-preview.png',fullPage:true});
           const rootMounted = (await page.locator('header').count()) > 0;

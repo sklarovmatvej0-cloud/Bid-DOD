@@ -83,7 +83,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         </div>
 
         {/* Educational program navigator: visual continuation of the neon Infopolis experience. */}
-        <section id="hub-programs" className="bid-programs relative z-10 mx-auto w-full max-w-[1220px] px-4 pt-9 pb-14 sm:px-6 lg:px-8 scroll-mt-20">
+        <section id="hub-programs" className="bid-programs relative z-10 mx-auto w-full max-w-[1220px] px-4 pt-8 pb-12 sm:px-6 lg:px-8 scroll-mt-20">
+          <div className="bid-program-selector rounded-[28px] p-5 sm:p-7 lg:p-8">
           <div className="bid-programs-heading text-center">
             <div className="bid-kicker inline-flex items-center gap-2">
               <GraduationCap className="h-5 w-5 shrink-0" />
@@ -136,7 +137,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           </div>
 
           {/* The selected program expands into a luminous dark information panel. */}
-          <div className="bid-program-detail mt-6 rounded-[26px] p-5 sm:p-7 lg:p-8">
+          </div>
+
+          <div className="bid-segment-divider" role="presentation"><span>ВЫБРАННАЯ ПРОГРАММА</span></div>
+          <div className="bid-program-detail rounded-[26px] p-5 sm:p-7 lg:p-8">
             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
               <div className="min-w-0 max-w-3xl">
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -209,7 +213,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           </div>
 
           {/* Four generous science/practice cards without decorative 01–04 numbering. */}
-          <div className="bid-research mt-12">
+          <div className="bid-segment-divider bid-segment-divider-research" role="presentation"><span>НАУЧНАЯ ДЕЯТЕЛЬНОСТЬ КАФЕДРЫ</span></div>
+          <div className="bid-research rounded-[28px] p-5 sm:p-7 lg:p-8">
             <div className="text-center">
               <div className="bid-kicker inline-flex items-center gap-2">
                 <FlaskConical className="w-5 h-5 shrink-0" />
@@ -218,7 +223,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               <h2 className="bid-programs-title mt-3 font-display font-extrabold">Научная и практическая база кафедры</h2>
               <p className="bid-programs-subtitle mt-3">Лаборатория, научная школа и площадки профессионального общения.</p>
             </div>
-            <div className="bid-research-grid mt-7 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bid-research-grid mt-7 grid grid-cols-1 md:grid-cols-2 gap-5">
               {DEPARTMENT_RESEARCH_HIGHLIGHTS.map((item, idx) => {
                 const badges = [
                   'Лаборатория и база практики',

@@ -53,11 +53,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onNavigate,
   onSwitchTo3D,
 }) => {
-  const [selectedProgramId, setSelectedProgramId] = useState<string>(DEPARTMENT_PROGRAMS[0].id);
-  const [detailTab, setDetailTab] = useState<'study' | 'career' | 'admission'>('study');
-  const [selectedDegreeLevel, setSelectedDegreeLevel] = useState<'spo'|'bachelor'|'master'|'asp'>('spo');
-  const activeProgram =
-    DEPARTMENT_PROGRAMS.find((p) => p.id === selectedProgramId) ?? DEPARTMENT_PROGRAMS[0];
+  const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null);
 
   const getTasksProgress = (wId: WorkshopId) => {
     if (wId === 1) return save.w1;
@@ -71,29 +67,44 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     return idx === -1 ? 0 : idx;
   };
 
-  const renderProgramDetails = () => (
-    <div className="bid-acc-detail overflow-hidden rounded-[12px]">
-      <div className="bid-acc-summary p-5">
-        <div className="flex flex-wrap gap-2"><span className="bid-acc-code">{activeProgram.code}</span><span className="bid-acc-level">{activeProgram.level}</span>{activeProgram.isNew && <span className="bid-acc-new">НОВЫЙ ПРОФИЛЬ</span>}</div>
-        <h3 className="mt-3 font-display text-[18px] font-extrabold">{activeProgram.title}</h3>
-        <p className="mt-1 text-[13px] font-bold text-[#4c5f7c]">{activeProgram.profile}</p>
-        <p className="mt-3 text-[14px] leading-[1.65]">{activeProgram.summary}</p>
+  const renderProgramDetails = (program: (typeof DEPARTMENT_PROGRAMS)[number]) => (
+    <div className="bid-profile-detail" aria-live="polite">
+      <div className="bid-profile-intro">
+        <p className="bid-profile-name">{program.title}</p>
+        <p className="bid-profile-subtitle">{program.profile}</p>
+        <p className="bid-profile-description">{program.summary}</p>
       </div>
-      <div className="bid-acc-inner p-4 sm:p-5">
-        <div className="bid-acc-tabs flex flex-wrap gap-2" role="tablist" aria-label="Информация о программе">
-          <button type="button" role="tab" aria-selected={detailTab === 'study'} onClick={() => setDetailTab('study')} className={`bid-acc-tab bid-acc-tab--study ${detailTab==='study'?'active':''}`}><BookOpen className="w-4 h-4"/> Чему научат</button>
-          <button type="button" role="tab" aria-selected={detailTab === 'career'} onClick={() => setDetailTab('career')} className={`bid-acc-tab bid-acc-tab--career ${detailTab==='career'?'active':''}`}><Briefcase className="w-4 h-4"/> Кем и где работать</button>
-          <button type="button" role="tab" aria-selected={detailTab === 'admission'} onClick={() => setDetailTab('admission')} className={`bid-acc-tab bid-acc-tab--admission ${detailTab==='admission'?'active':''}`}><GraduationCap className="w-4 h-4"/> Поступление и практика</button>
-        </div>
-        <div className={`bid-acc-panel bid-acc-panel--${detailTab} mt-3 rounded-xl p-4 sm:p-5`} role="tabpanel">
-          {detailTab==='study' && <><h4 className="bid-acc-subhead">Чему научат</h4><ul className="bid-acc-list mt-3 grid gap-3 md:grid-cols-2">{activeProgram.whatYouLearn.map(item=><li key={item} className="flex gap-2"><Check className="w-4 h-4 shrink-0 mt-1"/>{item}</li>)}</ul></>}
-          {detailTab==='career' && <div className="grid gap-5 md:grid-cols-2"><div><h4 className="bid-acc-subhead">Кем можно работать</h4><ul className="bid-acc-list mt-3 space-y-3">{activeProgram.careers.map(item=><li key={item} className="flex gap-2"><ArrowRight className="w-4 h-4 shrink-0 mt-1"/>{item}</li>)}</ul></div><div><h4 className="bid-acc-subhead">Где можно работать</h4><ul className="bid-acc-list mt-3 space-y-3">{activeProgram.whereToWork.map(item=><li key={item} className="flex gap-2"><MapPin className="w-4 h-4 shrink-0 mt-1"/>{item}</li>)}</ul></div></div>}
-          {detailTab==='admission' && <dl className="bid-acc-facts grid gap-5 md:grid-cols-3"><div><dt>Вступительные испытания</dt><dd>{activeProgram.exams}</dd></div><div><dt>Форма и срок обучения</dt><dd>{activeProgram.duration}</dd></div><div><dt>Практика</dt><dd>{activeProgram.practice}</dd></div></dl>}
-        </div>
-        {activeProgram.linkedWorkshop && <div className="mt-4 flex justify-end"><button type="button" className="bid-academy-play inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold" onClick={()=>onNavigate({view:'workshop',workshop:activeProgram.linkedWorkshop!,task:getNextTaskIdx(activeProgram.linkedWorkshop!)})}>Попробовать проф-трек <ArrowRight className="w-4 h-4"/></button></div>}
+      <div className="bid-profile-info-grid">
+        <section className="bid-profile-info bid-profile-info--learn">
+          <h4><BookOpen className="w-[18px] h-[18px] shrink-0" /> Чему научат</h4>
+          <ul>{program.whatYouLearn.map(item => <li key={item}>{item}</li>)}</ul>
+        </section>
+        <section className="bid-profile-info bid-profile-info--career">
+          <h4><Briefcase className="w-[18px] h-[18px] shrink-0" /> Профессиональные возможности</h4>
+          <div className="bid-profile-info-label">Кем можно работать</div>
+          <ul>{program.careers.map(item => <li key={item}>{item}</li>)}</ul>
+          <div className="bid-profile-info-label mt-4">Где можно работать</div>
+          <ul>{program.whereToWork.map(item => <li key={item}>{item}</li>)}</ul>
+        </section>
+        <section className="bid-profile-info bid-profile-info--admission">
+          <h4><GraduationCap className="w-[18px] h-[18px] shrink-0" /> Поступление и практика</h4>
+          <dl>
+            <dt>Вступительные испытания</dt><dd>{program.exams}</dd>
+            <dt>Форма и срок обучения</dt><dd>{program.duration}</dd>
+            <dt>Где проходит практика</dt><dd>{program.practice}</dd>
+          </dl>
+        </section>
       </div>
+      {program.linkedWorkshop && (
+        <div className="bid-profile-actions">
+          <button type="button" className="bid-profile-play" onClick={()=>onNavigate({view:'workshop',workshop:program.linkedWorkshop!,task:getNextTaskIdx(program.linkedWorkshop!)})}>
+            Попробовать профессию в игре <ArrowRight className="w-4 h-4 shrink-0" />
+          </button>
+        </div>
+      )}
     </div>
   );
+
 
   return (
     <div id="hub-top" className="relative isolate h-full overflow-y-auto desk-scroll bg-[#080726] text-white"><CosmicBackdrop />
@@ -109,46 +120,37 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         </div>
 
 
-        <section id="hub-programs" className="bid-academy relative z-10 mx-auto w-full max-w-[1220px] px-4 pb-14 pt-8 sm:px-6 lg:px-8 scroll-mt-20">
-          <div className="bid-fused-shell overflow-hidden rounded-[24px]">
-            <div className="bid-fused-header px-5 pt-6 pb-5 sm:px-7">
-              <h2 className="font-display font-extrabold text-[19px] leading-snug sm:text-[23px]">Направления подготовки кафедры библиотечно-информационной деятельности</h2>
-            </div>
-            <div className="bid-fused-levelbar grid grid-cols-2 gap-2 p-3 sm:grid-cols-4 sm:gap-3 sm:px-6 sm:py-4" role="group" aria-label="Уровень образования">
-              {([
-                {key:'spo',label:'СПО',Icon:BookOpen},
-                {key:'bachelor',label:'Бакалавриат',Icon:GraduationCap},
-                {key:'master',label:'Магистратура',Icon:Compass},
-                {key:'asp',label:'Аспирантура',Icon:FlaskConical},
-              ] as const).map(level => {
-                const active=selectedDegreeLevel===level.key;
-                const DegreeIcon=level.Icon;
-                return <button type="button" key={level.key} aria-pressed={active} onClick={()=>{
-                  if(!active){
-                    setSelectedDegreeLevel(level.key);
-                    setSelectedProgramId(level.key==='spo'?'spo-bid':level.key==='bachelor'?'bak-bid-base':level.key==='master'?'mag-bid':'asp-bid');
-                    setDetailTab('study');
-                  }
-                }} className={`bid-fused-level bid-fused-level--${level.key} ${active?'is-active':''} flex items-center justify-center gap-2 rounded-xl px-2 py-3 text-center`}>
-                  <DegreeIcon className="h-[18px] w-[18px] shrink-0"/>
-                  <span className="font-bold text-[12px] sm:text-[14px]">{level.label}</span>
-                </button>
-              })}
-            </div>
-            <div className="bid-fused-content">
-              {selectedDegreeLevel==='bachelor' && (
-                <div className="bid-fused-programnav flex flex-wrap gap-2 px-4 py-4 sm:px-6" role="group" aria-label="Профили бакалавриата">
-                  {DEPARTMENT_PROGRAMS.filter(prog=>['bak-bid-base','bak-bid','bak-pub'].includes(prog.id)).map(prog=>{
-                    const active=prog.id===activeProgram.id;
-                    const label=prog.id==='bak-bid-base'?'Библиотечно-информационная деятельность':prog.id==='bak-bid'?'Креативный менеджмент':'Издательское дело';
-                    return <button type="button" key={prog.id} aria-pressed={active} onClick={()=>{setSelectedProgramId(prog.id);setDetailTab('study');}} className={`bid-fused-program ${active?'is-active':''} rounded-full px-4 py-2.5 text-[12px] font-bold sm:text-[13px]`}>{label}</button>;
+        <section id="hub-programs" className="bid-education relative z-10 mx-auto w-full max-w-[1220px] px-4 pb-14 pt-9 sm:px-6 lg:px-8 scroll-mt-20">
+          <h2 className="bid-education-title font-display">Направления подготовки кафедры библиотечно-информационной деятельности</h2>
+          <div className="bid-education-sections">
+            {([
+              {key:'spo',label:'Среднее профессиональное образование',Icon:BookOpen,items:DEPARTMENT_PROGRAMS.filter(item=>item.id==='spo-bid')},
+              {key:'bachelor',label:'Бакалавриат',Icon:GraduationCap,items:DEPARTMENT_PROGRAMS.filter(item=>['bak-bid-base','bak-bid','bak-pub'].includes(item.id))},
+              {key:'master',label:'Магистратура',Icon:Compass,items:DEPARTMENT_PROGRAMS.filter(item=>item.id==='mag-bid')},
+              {key:'asp',label:'Аспирантура',Icon:FlaskConical,items:DEPARTMENT_PROGRAMS.filter(item=>item.id==='asp-bid')},
+            ] as const).map(level=>{
+              const LevelIcon=level.Icon;
+              return <div key={level.key} className={`bid-education-level bid-education-level--${level.key}`}>
+                <div className="bid-education-level-heading">
+                  <LevelIcon className="h-[21px] w-[21px] shrink-0" />
+                  <h3>{level.label}</h3>
+                </div>
+                <div className="bid-education-programs">
+                  {level.items.map(program=>{
+                    const expanded=selectedProgramId===program.id;
+                    const name=program.id==='bak-bid'?'Креативный менеджмент в библиотечно-информационной деятельности':program.title;
+                    return <div key={program.id} className={`bid-education-row ${expanded?'is-expanded':''}`}>
+                      <button type="button" className="bid-education-select" aria-expanded={expanded} aria-controls={`bid-education-panel-${program.id}`} onClick={()=>setSelectedProgramId(expanded?null:program.id)}>
+                        <span className="bid-education-program-name">{name}</span>
+                        <span className="bid-education-program-meta">{program.code}{program.isNew?' · Новый профиль':''}</span>
+                        <span className="bid-education-toggle"><ArrowRight className="h-[18px] w-[18px]" /></span>
+                      </button>
+                      {expanded && <div id={`bid-education-panel-${program.id}`} className="bid-education-reveal">{renderProgramDetails(program)}</div>}
+                    </div>;
                   })}
                 </div>
-              )}
-              <div className="bid-fused-detail px-3 pb-4 pt-4 sm:px-6 sm:pb-6 sm:pt-5" aria-live="polite">
-                {renderProgramDetails()}
-              </div>
-            </div>
+              </div>;
+            })}
           </div>
           {/* Distinct editorial science section: varied layouts, readable dark-on-light text. */}
           <section aria-labelledby="bid-research-title" className="bid-academy-research mt-9 overflow-hidden rounded-[28px]">

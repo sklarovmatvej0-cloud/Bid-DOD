@@ -251,3 +251,56 @@
   .bid-fused-level span {font-size:11px}
   .bid-fused-program {flex:1}
 }
+
+/* Direct overview of all degrees: no tabs, numerical counters or nested cards. */
+.bid-education{color:white}
+.bid-education-title{font-size:clamp(20px,2.4vw,27px);font-weight:800;line-height:1.35;margin-bottom:22px;color:#f4f8ff;text-align:left;}
+.bid-education-sections{display:grid;gap:15px;}
+.bid-education-level{border:1px solid rgba(133,159,240,.3);border-radius:18px;overflow:hidden;background:rgba(13,20,60,.83);box-shadow:0 10px 24px rgba(0,0,0,.15)}
+.bid-education-level-heading{display:flex;align-items:center;gap:12px;padding:14px 20px;color:#fff;background:linear-gradient(95deg,#194e97,#36309f);border-bottom:1px solid rgba(180,204,255,.25)}
+.bid-education-level-heading h3{font-size:16px;font-weight:800;letter-spacing:.01em}
+.bid-education-level--spo .bid-education-level-heading{background:linear-gradient(95deg,#106497,#2345a3)}
+.bid-education-level--master .bid-education-level-heading{background:linear-gradient(95deg,#135b87,#354c9b)}
+.bid-education-level--asp .bid-education-level-heading{background:linear-gradient(95deg,#403188,#2b5796)}
+.bid-education-programs{background:#f7faff}
+.bid-education-row+.bid-education-row{border-top:1px solid #d5e0ee}
+.bid-education-select{display:flex;align-items:center;gap:13px;width:100%;padding:16px 21px;text-align:left;background:#f7faff;color:#1b355d;transition:background .15s}
+.bid-education-select:hover{background:#e8f2ff}
+.bid-education-row.is-expanded>.bid-education-select{background:#e1edff;color:#1c418b}
+.bid-education-program-name{font-size:15px;font-weight:800;line-height:1.4;flex:1}
+.bid-education-program-meta{font-size:12px;color:#5a7194;font-weight:700;white-space:nowrap}
+.bid-education-toggle{width:30px;height:30px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;color:#376eb8;background:#e6effc}
+.bid-education-row.is-expanded .bid-education-toggle{background:#2855a2;color:#fff}
+.bid-education-row.is-expanded .bid-education-toggle svg{transform:rotate(90deg)}
+.bid-education-reveal{background:#fff;border-top:1px solid #cbd9ee;color:#263a54}
+.bid-profile-detail{padding:21px 22px 24px}
+.bid-profile-intro{max-width:980px;padding-bottom:19px;border-bottom:1px solid #d9e3f0;}
+.bid-profile-name{font-weight:800;color:#1a3e6e;font-size:17px}
+.bid-profile-subtitle{margin-top:5px;color:#496182;font-size:13px;font-weight:700}
+.bid-profile-description{margin-top:12px;color:#334963;font-size:14px;line-height:1.7}
+.bid-profile-info-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:17px;margin-top:20px}
+.bid-profile-info{grid-column:span 6;border-top:3px solid #2788c2;padding:15px 16px 17px;background:#edf7fd;color:#273d55;min-width:0}
+.bid-profile-info h4{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.4;color:#185e8d;font-weight:900;margin-bottom:13px}
+.bid-profile-info ul{padding-left:17px;list-style:disc}
+.bid-profile-info li,.bid-profile-info dd{font-size:14px;line-height:1.65;margin-top:7px}
+.bid-profile-info li::marker{color:#2983b8}
+.bid-profile-info--career{border-top-color:#8754bf;background:#f4edfd}
+.bid-profile-info--career h4,.bid-profile-info--career .bid-profile-info-label{color:#65419a}
+.bid-profile-info--career li::marker{color:#8754bf}
+.bid-profile-info--admission{grid-column:span 12;border-top-color:#268b75;background:#eef8f3}
+.bid-profile-info--admission h4,.bid-profile-info--admission dt{color:#146952}
+.bid-profile-info dt,.bid-profile-info-label{font-size:12px;font-weight:900;margin-top:13px}
+.bid-profile-info dt:first-of-type{margin-top:0}
+.bid-profile-info dd{margin-top:3px}
+.bid-profile-actions{display:flex;justify-content:flex-end;margin-top:19px}
+.bid-profile-play{display:flex;align-items:center;gap:9px;border-radius:999px;background:linear-gradient(100deg,#247dc0,#8054d0);color:white;font-size:13px;font-weight:800;padding:11px 16px}
+.bid-profile-play:hover{filter:brightness(1.09)}
+@media(max-width:680px){
+  .bid-education-title{margin-bottom:15px}
+  .bid-education-level-heading{padding:13px 15px}
+  .bid-education-select{padding:13px 14px;gap:9px;flex-wrap:wrap}
+  .bid-education-program-name{font-size:13px;flex-basis:calc(100% - 45px)}
+  .bid-education-program-meta{order:3;margin-left:0}
+  .bid-profile-detail{padding:16px}
+  .bid-profile-info{grid-column:span 12}
+}

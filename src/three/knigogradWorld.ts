@@ -1551,7 +1551,7 @@ export function buildKnigogradWorld(
   root.add(atriumNeonCyan, atriumNeonViolet);
 
   const holoBookGroup = new THREE.Group();
-  holoBookGroup.position.set(0, 2.85, 2.1);
+  holoBookGroup.position.set(0, 3.55, 2.1);
   const holoPageMat = makeMat({
     color: '#38bdf8',
     emissive: '#38bdf8',
@@ -1645,7 +1645,7 @@ export function buildKnigogradWorld(
   bidikGuideGroup.add(bidikBase, bidikNeonRing, bidikFrame, bidikCard, bidikHeader, bidikHitbox);
   root.add(bidikGuideGroup);
   guideClickables.push(bidikHitbox);
-  addCollider(1.65, 3.65, 1.1, 0.75);
+  addCollider(1.65, 3.65, 0.75, 0.55);
 
   // Architectural Reception Desk with marble countertop & slatted wood apron
   const welcomeDesk = new THREE.Group();
@@ -3014,7 +3014,7 @@ export function buildKnigogradWorld(
     player,
     npcs,
     guideDots,
-    worldBounds: { minX: -14.3, maxX: 14.3, minZ: -9.2, maxZ: 6.4 },
+    worldBounds: { minX: -14.3, maxX: 14.3, minZ: -9.2, maxZ: 8.4 },
     roomWaypoints: {
       lobby: new THREE.Vector3(0, 0, 4.8),
       w1: new THREE.Vector3(-8.4, 0, 0.5),

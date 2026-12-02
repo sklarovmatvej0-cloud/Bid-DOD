@@ -150,7 +150,7 @@ function buildWalkPath(
       pts.push(new THREE.Vector3(-2.1, 0, 3.3));
     } else if (startZone === 'w3') {
       pts.push(new THREE.Vector3(4.75, 0, 2.2));
-      pts.push(new THREE.Vector3(2.1, 0, 3.3));
+      pts.push(new THREE.Vector3(2.65, 0, 2.75));
     } else if (startZone === 'w2') {
       pts.push(new THREE.Vector3(0, 0, -1.65));
       pts.push(new THREE.Vector3(0, 0, 0.2));
@@ -172,7 +172,7 @@ function buildWalkPath(
       pts.push(new THREE.Vector3(-2.1, 0, 3.3));
       pts.push(new THREE.Vector3(-4.75, 0, 2.2));
     } else if (endZone === 'w3') {
-      pts.push(new THREE.Vector3(2.1, 0, 3.3));
+      pts.push(new THREE.Vector3(2.65, 0, 2.75));
       pts.push(new THREE.Vector3(4.75, 0, 2.2));
     } else if (endZone === 'w2') {
       pts.push(new THREE.Vector3(0, 0, 0.3));
@@ -831,7 +831,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       const floorHits = raycaster.intersectObjects(world.floorClickables, false);
       if (floorHits.length > 0) {
         const pt = floorHits[0].point;
-        const safe = resolveCollision(pt.x, pt.z, 0.42, world.colliders, world.worldBounds);
+        const safe = resolveCollision(pt.x, pt.z, 0.28, world.colliders, world.worldBounds);
         const p = world.player.root.position;
         walkQueue = buildWalkPath(p.x, p.z, safe.x, safe.z);
         faceTargetOnArrive = null;
@@ -937,7 +937,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         const next = resolveCollision(
           pPos.x + _moveVec.x * speed * dt,
           pPos.z + _moveVec.z * speed * dt,
-          0.42,
+          0.28,
           world.colliders,
           world.worldBounds
         );
@@ -965,10 +965,19 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
           const step = Math.min(dist, speed * 1.15 * dt);
           const nx = pPos.x + (dx / dist) * step;
           const nz = pPos.z + (dz / dist) * step;
-          const safe = resolveCollision(nx, nz, 0.36, world.colliders, world.worldBounds);
+          const safe = resolveCollision(nx, nz, 0.28, world.colliders, world.worldBounds);
+          const moved = Math.hypot(safe.x - pPos.x, safe.z - pPos.z);
           pPos.x = safe.x;
           pPos.z = safe.z;
-          isMoving = true;
+          if (moved < step * 0.15) {
+            // Blocked by obstacle: advance to next waypoint or stop cleanly instead of running in place
+            walkQueue.shift();
+            if (walkQueue.length === 0) {
+              destRing.visible = false;
+            }
+          } else {
+            isMoving = true;
+          }
 
           const targetAngle = Math.atan2(dx, dz);
           let diff = targetAngle - world.player.root.rotation.y;
@@ -1212,7 +1221,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       // Ambient Neon Enhancements: Holo book, БИДик guide pulse, archway neon, floating dust & live screens
       const ae = world.ambientEnhancements;
       ae.holoBookGroup.rotation.y = elapsed * 0.72;
-      ae.holoBookGroup.position.y = 2.85 + Math.sin(elapsed * 2.1) * 0.09;
+      ae.holoBookGroup.position.y = 3.55 + Math.sin(elapsed * 2.1) * 0.09;
       ae.holoRingMat.emissiveIntensity = 1.15 + Math.sin(elapsed * 3.0) * 0.3;
       ae.bidikGuideGroup.position.y = Math.sin(elapsed * 2.3) * 0.035;
       ae.bidikRingMat.emissiveIntensity = 1.2 + Math.sin(elapsed * 3.5) * 0.4;

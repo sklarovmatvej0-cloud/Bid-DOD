@@ -86,6 +86,9 @@ export const TopBar: React.FC<TopBarProps> = ({
     } else {
       onNavigate({ view: 'hub' });
     }
+    window.setTimeout(() => {
+      document.getElementById('hub-top')?.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 40);
   };
 
   return (
@@ -116,7 +119,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Homepage anchors link to existing scrollable sections. */}
         {route.view === 'hub' && hubMode === '2d' && (
           <nav aria-label="Навигация по главной странице" className="hidden xl:flex items-center gap-1 ml-2">
-            <button type="button" onClick={() => document.getElementById('hub-top')?.scrollIntoView({ behavior: 'smooth' })} className="px-3 py-2 rounded-full bg-[#4e48b7] hover:bg-[#655fe1] text-xs font-bold whitespace-nowrap">Главная</button>
+            <button type="button" onClick={() => document.getElementById('hub-top')?.scrollTo({ top: 0, behavior: 'smooth' })} className="px-3 py-2 rounded-full bg-[#4e48b7] hover:bg-[#655fe1] text-xs font-bold whitespace-nowrap">Главная</button>
             <button type="button" onClick={() => document.getElementById('hub-tracks')?.scrollIntoView({ behavior: 'smooth' })} className="px-3 py-2 rounded-full hover:bg-white/10 text-xs whitespace-nowrap">Проф-треки</button>
             {onGo3DHub && <button type="button" onClick={onGo3DHub} className="px-3 py-2 rounded-full hover:bg-white/10 text-xs whitespace-nowrap">3D-тур</button>}
             <button type="button" onClick={() => document.getElementById('hub-programs')?.scrollIntoView({ behavior: 'smooth' })} className="px-3 py-2 rounded-full hover:bg-white/10 text-xs whitespace-nowrap">О кафедре</button>

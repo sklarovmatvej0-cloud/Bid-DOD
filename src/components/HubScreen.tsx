@@ -6,6 +6,7 @@ import { CosmicBackdrop } from '../landing/CosmicBackdrop';
 import '../landing/landing.css';
 import {
   ArrowRight,
+  ArrowUp,
   Award,
   Gamepad2,
   Gift,
@@ -54,6 +55,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onSwitchTo3D,
 }) => {
   const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null);
+  const [showScrollTop, setShowScrollTop] = useState(false);
 
   const getTasksProgress = (wId: WorkshopId) => {
     if (wId === 1) return save.w1;
@@ -107,7 +109,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
 
   return (
-    <div id="hub-top" className="relative isolate h-full overflow-y-auto desk-scroll bg-[#080726] text-white"><CosmicBackdrop />
+    <div
+      id="hub-top"
+      onScroll={(e) => setShowScrollTop(e.currentTarget.scrollTop > 320)}
+      className="relative isolate h-full overflow-y-auto desk-scroll bg-[#080726] text-white"
+    ><CosmicBackdrop />
       <div className="relative z-10 w-full animate-card-in">
         <div className="relative z-10">
           <HeroSection onStartGame={onSwitchTo3D ?? (() => onNavigate({ view: 'workshop', workshop: 1, task: getNextTaskIdx(1) }))} onOpenPrizes={() => document.getElementById('hub-tracks')?.scrollIntoView({ behavior: 'smooth' })} />
@@ -181,6 +187,19 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           </section>
         </section>
       </div>
+
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={() => document.getElementById('hub-top')?.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Вернуться наверх страницы"
+          title="Наверх"
+          className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/60 bg-[#131d52]/92 px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_0_24px_rgba(56,189,248,0.45)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-[#1e2d78] cursor-pointer"
+        >
+          <ArrowUp className="h-4 w-4 text-cyan-300" />
+          <span>Наверх</span>
+        </button>
+      )}
     </div>
   );
 };

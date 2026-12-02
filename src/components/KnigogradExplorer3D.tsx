@@ -38,6 +38,7 @@ interface KnigogradExplorer3DProps {
   save: KnigogradSave;
   totalBibliks: number;
   completedTasks: number;
+  initialStationId?: string | null;
   onNavigate: (route: ScreenRoute) => void;
   onSwitchTo2D: () => void;
 }
@@ -127,61 +128,153 @@ const _currentLook = new THREE.Vector3();
 const _projVec = new THREE.Vector3();
 const _tempColor = new THREE.Color();
 
-function getZoneOf(x: number, z: number): 'w1' | 'w2' | 'w3' | 'lobby' {
-  if (x < -4.75) return 'w1';
-  if (x > 4.75) return 'w3';
-  if (z < -1.65) return 'w2';
-  return 'lobby';
-}
+function createGridPathfinder(colliders: AABB[], bounds: AABB) {
+  const step = 0.45;
+  const cols = Math.ceil((bounds.maxX - bounds.minX) / step) + 1;
+  const rows = Math.ceil((bounds.maxZ - bounds.minZ) / step) + 1;
+  const blocked = new Uint8Array(cols * rows);
+  const pad = 0.28;
 
-function buildWalkPath(
-  fromX: number,
-  fromZ: number,
-  toX: number,
-  toZ: number
-): THREE.Vector3[] {
-  const startZone = getZoneOf(fromX, fromZ);
-  const endZone = getZoneOf(toX, toZ);
-  const pts: THREE.Vector3[] = [];
-
-  if (startZone !== endZone) {
-    if (startZone === 'w1') {
-      pts.push(new THREE.Vector3(-4.75, 0, 2.2));
-      pts.push(new THREE.Vector3(-2.1, 0, 3.3));
-    } else if (startZone === 'w3') {
-      pts.push(new THREE.Vector3(4.75, 0, 2.2));
-      pts.push(new THREE.Vector3(2.65, 0, 2.75));
-    } else if (startZone === 'w2') {
-      pts.push(new THREE.Vector3(0, 0, -1.65));
-      pts.push(new THREE.Vector3(0, 0, 0.2));
-      if (endZone === 'lobby' && toZ > 2.1) {
-        pts.push(new THREE.Vector3(1.85, 0, 2.2));
+  const isWorldBlocked = (wx: number, wz: number) => {
+    if (wx < bounds.minX || wx > bounds.maxX || wz < bounds.minZ || wz > bounds.maxZ) return true;
+    for (let i = 0; i < colliders.length; i++) {
+      const c = colliders[i];
+      if (wx > c.minX - pad && wx < c.maxX + pad && wz > c.minZ - pad && wz < c.maxZ + pad) {
+        return true;
       }
-    } else if (startZone === 'lobby' && endZone === 'w2' && fromZ > 1.8 && Math.abs(fromX) < 1.8) {
-      pts.push(new THREE.Vector3(fromX >= 0 ? 1.85 : -1.85, 0, 2.2));
     }
+    return false;
+  };
 
-    if (
-      (startZone === 'w1' && endZone === 'w3') ||
-      (startZone === 'w3' && endZone === 'w1')
-    ) {
-      pts.push(new THREE.Vector3(0, 0, 4.1));
-    }
-
-    if (endZone === 'w1') {
-      pts.push(new THREE.Vector3(-2.1, 0, 3.3));
-      pts.push(new THREE.Vector3(-4.75, 0, 2.2));
-    } else if (endZone === 'w3') {
-      pts.push(new THREE.Vector3(2.65, 0, 2.75));
-      pts.push(new THREE.Vector3(4.75, 0, 2.2));
-    } else if (endZone === 'w2') {
-      pts.push(new THREE.Vector3(0, 0, 0.3));
-      pts.push(new THREE.Vector3(0, 0, -1.65));
+  for (let r = 0; r < rows; r++) {
+    const wz = bounds.minZ + r * step;
+    for (let c = 0; c < cols; c++) {
+      const wx = bounds.minX + c * step;
+      if (isWorldBlocked(wx, wz)) blocked[r * cols + c] = 1;
     }
   }
 
-  pts.push(new THREE.Vector3(toX, 0, toZ));
-  return pts;
+  const toCell = (wx: number, wz: number): [number, number] => [
+    THREE.MathUtils.clamp(Math.round((wx - bounds.minX) / step), 0, cols - 1),
+    THREE.MathUtils.clamp(Math.round((wz - bounds.minZ) / step), 0, rows - 1),
+  ];
+
+  const findNearestFree = (sc: number, sr: number): [number, number] => {
+    if (!blocked[sr * cols + sc]) return [sc, sr];
+    for (let rad = 1; rad <= 4; rad++) {
+      for (let dr = -rad; dr <= rad; dr++) {
+        for (let dc = -rad; dc <= rad; dc++) {
+          const nc = sc + dc;
+          const nr = sr + dr;
+          if (nc >= 0 && nc < cols && nr >= 0 && nr < rows && !blocked[nr * cols + nc]) {
+            return [nc, nr];
+          }
+        }
+      }
+    }
+    return [sc, sr];
+  };
+
+  const hasLineOfSight = (x0: number, z0: number, x1: number, z1: number) => {
+    const dist = Math.hypot(x1 - x0, z1 - z0);
+    const samples = Math.max(2, Math.ceil(dist / 0.22));
+    for (let s = 1; s < samples; s++) {
+      const t = s / samples;
+      if (isWorldBlocked(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)) return false;
+    }
+    return true;
+  };
+
+  return (fromX: number, fromZ: number, toX: number, toZ: number): THREE.Vector3[] => {
+    if (hasLineOfSight(fromX, fromZ, toX, toZ)) {
+      return [new THREE.Vector3(toX, 0, toZ)];
+    }
+
+    const [sc0, sr0] = toCell(fromX, fromZ);
+    const [ec0, er0] = toCell(toX, toZ);
+    const [sc, sr] = findNearestFree(sc0, sr0);
+    const [ec, er] = findNearestFree(ec0, er0);
+
+    const total = cols * rows;
+    const visited = new Uint8Array(total);
+    const parent = new Int32Array(total).fill(-1);
+    const queue = new Int32Array(total);
+    let head = 0;
+    let tail = 0;
+    const startIdx = sr * cols + sc;
+    const endIdx = er * cols + ec;
+    visited[startIdx] = 1;
+    queue[tail++] = startIdx;
+
+    const dirs = [
+      [1, 0], [-1, 0], [0, 1], [0, -1],
+      [1, 1], [1, -1], [-1, 1], [-1, -1],
+    ];
+    let found = false;
+    while (head < tail) {
+      const cur = queue[head++];
+      if (cur === endIdx) {
+        found = true;
+        break;
+      }
+      const cc = cur % cols;
+      const cr = (cur / cols) | 0;
+      for (let d = 0; d < dirs.length; d++) {
+        const nc = cc + dirs[d][0];
+        const nr = cr + dirs[d][1];
+        if (nc < 0 || nc >= cols || nr < 0 || nr >= rows) continue;
+        const nIdx = nr * cols + nc;
+        if (visited[nIdx] || blocked[nIdx]) continue;
+        // Prevent corner-cutting diagonally through blocked cells
+        if (dirs[d][0] !== 0 && dirs[d][1] !== 0) {
+          if (blocked[cr * cols + nc] || blocked[nr * cols + cc]) continue;
+        }
+        visited[nIdx] = 1;
+        parent[nIdx] = cur;
+        queue[tail++] = nIdx;
+      }
+    }
+
+    if (!found) {
+      return [new THREE.Vector3(toX, 0, toZ)];
+    }
+
+    const raw: THREE.Vector3[] = [];
+    let cur = endIdx;
+    while (cur !== -1 && cur !== startIdx) {
+      const cc = cur % cols;
+      const cr = (cur / cols) | 0;
+      raw.push(new THREE.Vector3(bounds.minX + cc * step, 0, bounds.minZ + cr * step));
+      cur = parent[cur];
+    }
+    raw.reverse();
+    if (raw.length > 0) {
+      raw[raw.length - 1].set(toX, 0, toZ);
+    } else {
+      raw.push(new THREE.Vector3(toX, 0, toZ));
+    }
+
+    // String-pulling: keep only farthest visible waypoints for smooth natural walking
+    const smoothed: THREE.Vector3[] = [];
+    let anchorX = fromX;
+    let anchorZ = fromZ;
+    let idx = 0;
+    while (idx < raw.length) {
+      let farthest = idx;
+      for (let probe = raw.length - 1; probe > idx; probe--) {
+        if (hasLineOfSight(anchorX, anchorZ, raw[probe].x, raw[probe].z)) {
+          farthest = probe;
+          break;
+        }
+      }
+      const chosen = raw[farthest];
+      smoothed.push(chosen);
+      anchorX = chosen.x;
+      anchorZ = chosen.z;
+      idx = farthest + 1;
+    }
+    return smoothed;
+  };
 }
 
 function resolveCollision(
@@ -194,23 +287,25 @@ function resolveCollision(
   let nx = THREE.MathUtils.clamp(x, bounds.minX, bounds.maxX);
   let nz = THREE.MathUtils.clamp(z, bounds.minZ, bounds.maxZ);
 
-  for (let i = 0; i < colliders.length; i++) {
-    const c = colliders[i];
-    const minX = c.minX - radius;
-    const maxX = c.maxX + radius;
-    const minZ = c.minZ - radius;
-    const maxZ = c.maxZ + radius;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < colliders.length; i++) {
+      const c = colliders[i];
+      const minX = c.minX - radius;
+      const maxX = c.maxX + radius;
+      const minZ = c.minZ - radius;
+      const maxZ = c.maxZ + radius;
 
-    if (nx > minX && nx < maxX && nz > minZ && nz < maxZ) {
-      const penLeft = nx - minX;
-      const penRight = maxX - nx;
-      const penTop = nz - minZ;
-      const penBottom = maxZ - nz;
-      const minPen = Math.min(penLeft, penRight, penTop, penBottom);
-      if (minPen === penLeft) nx = minX;
-      else if (minPen === penRight) nx = maxX;
-      else if (minPen === penTop) nz = minZ;
-      else nz = maxZ;
+      if (nx > minX && nx < maxX && nz > minZ && nz < maxZ) {
+        const penLeft = nx - minX;
+        const penRight = maxX - nx;
+        const penTop = nz - minZ;
+        const penBottom = maxZ - nz;
+        const minPen = Math.min(penLeft, penRight, penTop, penBottom);
+        if (minPen === penLeft) nx = minX;
+        else if (minPen === penRight) nx = maxX;
+        else if (minPen === penTop) nz = minZ;
+        else nz = maxZ;
+      }
     }
   }
 
@@ -254,6 +349,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
   save,
   totalBibliks,
   completedTasks,
+  initialStationId,
   onNavigate,
   onSwitchTo2D,
 }) => {
@@ -423,10 +519,18 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     scene.add(festPool);
 
     const world: KnigogradWorldHandles = buildKnigogradWorld(renderer, saveRef.current);
-    // Show our walkable 3D student character in the Central Atrium!
+    const buildWalkPath = createGridPathfinder(world.colliders, world.worldBounds);
+    // Spawn 3D student character either at the last visited station or in the Central Atrium
+    const spawnSt = initialStationId
+      ? world.stations.find((s) => s.id === initialStationId)
+      : undefined;
+    const spawnX = spawnSt ? spawnSt.standPos.x : 0;
+    const spawnZ = spawnSt ? spawnSt.standPos.z : 4.7;
     world.player.root.visible = true;
-    world.player.root.position.set(0, 0, 4.7);
-    world.player.root.rotation.y = Math.PI;
+    world.player.root.position.set(spawnX, 0, spawnZ);
+    world.player.root.rotation.y = spawnSt
+      ? Math.atan2(spawnSt.pos.x - spawnX, spawnSt.pos.z - spawnZ)
+      : Math.PI;
     for (const dot of world.guideDots) {
       dot.visible = false;
     }
@@ -509,8 +613,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     let targetCamPitch = 0.62;
     let camDist = 10.6;
     let targetCamDist = 10.6;
-    const targetOrbitCenter = new THREE.Vector3(0, 1.0, 4.7);
-    const currentOrbitCenter = new THREE.Vector3(0, 1.0, 4.7);
+    const targetOrbitCenter = new THREE.Vector3(spawnX, 1.0, spawnZ);
+    const currentOrbitCenter = new THREE.Vector3(spawnX, 1.0, spawnZ);
 
     const initHoriz = Math.cos(camPitch) * camDist;
     const initHeight = currentOrbitCenter.y + Math.sin(camPitch) * camDist;
@@ -1406,10 +1510,10 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                   pinDomRefs.current[st.id] = el;
                 }}
                 type="button"
-                title={`${st.roomName} · ${st.title}`}
-                onMouseEnter={() => setHoveredLabel(`${st.roomName} · ${st.title}`)}
+                title={`${st.roomName} · ${st.title} (нажми, чтобы открыть задание)`}
+                onMouseEnter={() => setHoveredLabel(`${st.roomName} · ${st.title} — нажми для старта`)}
                 onMouseLeave={() => setHoveredLabel(null)}
-                onClick={() => controllerRef.current?.walkToStation(st.id)}
+                onClick={() => handleOpenWorkshop(st.workshop, st.taskIdx)}
                 style={{ opacity: 0, willChange: 'transform, opacity' }}
                 className={`absolute top-0 left-0 flex items-center justify-center rounded-full font-mono-tabular font-extrabold transition-[background-color,box-shadow,border-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-[#ffd66b] ${
                   isSelected

@@ -807,8 +807,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       if (guideHits.length > 0) {
         soundEngine.playSelectTick();
         const p = world.player.root.position;
-        walkQueue = buildWalkPath(p.x, p.z, 1.85, 4.35);
-        faceTargetOnArrive = new THREE.Vector3(2.35, 0, 5.15);
+        walkQueue = buildWalkPath(p.x, p.z, 1.15, 4.35);
+        faceTargetOnArrive = new THREE.Vector3(1.65, 0, 3.65);
         setBidikOpen(true);
         return;
       }

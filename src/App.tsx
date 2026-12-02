@@ -44,6 +44,7 @@ export function App() {
   const [save, setSave] = useState<KnigogradSave>(() => loadKnigogradSave());
   const [route, setRoute] = useState<ScreenRoute>({ view: 'hub' });
   const [hubMode, setHubMode] = useState<'3d' | '2d'>('2d');
+  const [return3DStationId, setReturn3DStationId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [streakCount, setStreakCount] = useState(0);
@@ -95,11 +96,17 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [feedback]);
 
-  const handleNavigate = useCallback((next: ScreenRoute) => {
-    soundEngine.playSelectTick();
-    setFeedback(null);
-    setRoute(next);
-  }, []);
+  const handleNavigate = useCallback(
+    (next: ScreenRoute) => {
+      soundEngine.playSelectTick();
+      setFeedback(null);
+      if (next.view === 'workshop' && hubMode === '3d') {
+        setReturn3DStationId(`w${next.workshop}-${next.task}`);
+      }
+      setRoute(next);
+    },
+    [hubMode]
+  );
 
   const handleToggleMute = useCallback(() => {
     const nextMuted = soundEngine.toggleMute();
@@ -237,13 +244,16 @@ export function App() {
     if (!currentFeedback?.success) return;
 
     if (route.view === 'workshop') {
-      if (currentFeedback.onNext === 'showcase') {
+      if (hubMode === '3d') {
+        setReturn3DStationId(`w${route.workshop}-${route.task}`);
+        setRoute({ view: 'hub' });
+      } else if (currentFeedback.onNext === 'showcase') {
         setRoute({ view: 'showcase', workshop: route.workshop });
       } else if (currentFeedback.onNext === 'next_task' && route.task < 3) {
         setRoute({ view: 'workshop', workshop: route.workshop, task: route.task + 1 });
       }
     }
-  }, [feedback, route]);
+  }, [feedback, route, hubMode]);
 
   const handleResetProgress = useCallback(() => {
     soundEngine.playPaperSlide();
@@ -290,6 +300,7 @@ export function App() {
             save={save}
             totalBibliks={totalBibliks}
             completedTasks={completedTasks}
+            initialStationId={return3DStationId}
             onNavigate={handleNavigate}
             onSwitchTo2D={() => {
               soundEngine.playSelectTick();

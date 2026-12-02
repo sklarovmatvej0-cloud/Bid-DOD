@@ -1582,10 +1582,10 @@ export function buildKnigogradWorld(
   holoBookGroup.add(holoLeftPage, holoRightPage, holoSpine, holoOrbitRing);
   root.add(holoBookGroup);
 
-  // Interactive 3D BIDik Guide Stand in the Central Foyer
+  // Interactive 3D BIDik Guide Stand in the Central Foyer (clear of bench, chair, and side table)
   const bidikGuideGroup = new THREE.Group();
-  bidikGuideGroup.position.set(2.35, 0, 5.15);
-  bidikGuideGroup.rotation.y = -0.34;
+  bidikGuideGroup.position.set(1.65, 0, 3.65);
+  bidikGuideGroup.rotation.y = -0.38;
   const bidikBase = new THREE.Mesh(
     new THREE.CylinderGeometry(0.58, 0.64, 0.16, 28),
     makeMat({ color: '#101b45', roughness: 0.35, metalness: 0.35 })
@@ -1645,7 +1645,7 @@ export function buildKnigogradWorld(
   bidikGuideGroup.add(bidikBase, bidikNeonRing, bidikFrame, bidikCard, bidikHeader, bidikHitbox);
   root.add(bidikGuideGroup);
   guideClickables.push(bidikHitbox);
-  addCollider(2.35, 5.15, 1.1, 0.75);
+  addCollider(1.65, 3.65, 1.1, 0.75);
 
   // Architectural Reception Desk with marble countertop & slatted wood apron
   const welcomeDesk = new THREE.Group();

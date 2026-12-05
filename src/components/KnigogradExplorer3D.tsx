@@ -1435,13 +1435,13 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       const bidikEl = bidikPinRef.current;
       if (bidikEl) {
         const bp = ae.bidikGuideGroup.position;
-        _projVec.set(bp.x, bp.y + 2.38, bp.z);
+        _projVec.set(bp.x, bp.y + 2.12, bp.z);
         _projVec.project(camera);
         const inFront = _projVec.z > -1 && _projVec.z < 1;
         const bx = ((_projVec.x + 1) * 0.5) * viewW;
         const by = ((-_projVec.y + 1) * 0.5) * viewH;
-        const inside = bx > 48 && bx < viewW - 48 && by > 54 && by < viewH - 54;
-        if (inFront && inside && (modeNow === 'walk' || modeNow === 'overview')) {
+        const inside = bx > 32 && bx < viewW - 32 && by > 24 && by < viewH - 24;
+        if (inFront && inside) {
           bidikEl.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) translate(-50%, -100%)`;
           bidikEl.style.opacity = '1';
           bidikEl.style.pointerEvents = 'auto';
@@ -1562,7 +1562,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
           >
             <Sparkles className="w-3 h-3 text-[#ffd66b] shrink-0" />
             <span className="whitespace-nowrap">
-              {hoveredBidik ? 'Гид БИДик · Спросить' : 'Гид БИДик'}
+              {hoveredBidik ? 'Гид БИДик · Открыть' : 'Гид БИДик · Нажми на меня'}
             </span>
           </button>
           {allStationsMeta.map((st) => {

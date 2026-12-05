@@ -1819,10 +1819,10 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">
-                    Персонаж Инфополиса
+                    Образы 3 направлений кафедры БИД
                   </div>
                   <h3 className="font-display text-lg font-extrabold leading-tight">
-                    Выбери образ студента БИД
+                    Выбери стиль своего студента
                   </h3>
                 </div>
                 <button
@@ -1934,7 +1934,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-bold text-indigo-100/85">Куртка:</span>
                   <div className="flex items-center gap-1.5">
-                    {['#173766', '#0f4c5c', '#9f1239', '#4c1d95', '#115e59', '#1e293b'].map((hex) => (
+                    {['#0f4c5c', '#13294b', '#312e81', '#115e59', '#9f1239', '#1e3a8a'].map((hex) => (
                       <button
                         key={hex}
                         type="button"
@@ -1956,7 +1956,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-bold text-indigo-100/85">Рюкзак и кеды:</span>
                   <div className="flex items-center gap-1.5">
-                    {['#c41e2e', '#38bdf8', '#ffd66b', '#2dd4bf', '#a855f7', '#f59e0b'].map((hex) => (
+                    {['#d97706', '#c41e2e', '#38bdf8', '#ffd66b', '#f59e0b', '#2dd4bf'].map((hex) => (
                       <button
                         key={hex}
                         type="button"
@@ -2011,7 +2011,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                   {(
                     [
                       ['glasses', 'Очки'],
-                      ['headphones', 'Наушники'],
+                      ['headphones', 'Гарнитура'],
                       ['scarf', 'Шарф'],
                     ] as const
                   ).map(([field, label]) => (

@@ -1814,14 +1814,14 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
 
         {/* Student Character Customization Modal */}
         {avatarModalOpen && (
-          <div className="absolute inset-0 z-30 bg-[#070f24]/65 backdrop-blur-xs flex items-center justify-center p-3">
-            <div className="w-full max-w-md rounded-3xl border border-cyan-300/40 bg-[#0e1542]/96 text-white p-5 shadow-[0_0_40px_rgba(56,189,248,0.3)] space-y-4 animate-card-in max-h-[90%] overflow-y-auto">
+          <div className="absolute inset-0 z-30 bg-[#070f24]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+            <div className="w-full max-w-lg rounded-3xl border border-cyan-300/40 bg-[#0e1542]/96 text-white p-5 sm:p-6 shadow-[0_0_40px_rgba(56,189,248,0.3)] space-y-4 animate-card-in max-h-[92%] overflow-y-auto">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
                     Образы 3 направлений кафедры БИД
                   </div>
-                  <h3 className="font-display text-lg font-extrabold leading-tight">
+                  <h3 className="font-display text-xl font-extrabold leading-tight mt-0.5">
                     Выбери стиль своего студента
                   </h3>
                 </div>
@@ -1831,7 +1831,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                     onUpdateAvatar?.(draftAvatar);
                     setAvatarModalOpen(false);
                   }}
-                  className="text-xs text-white/65 hover:text-white px-2 py-1 rounded-lg"
+                  className="text-sm font-bold text-white/70 hover:text-white px-2.5 py-1 rounded-lg cursor-pointer"
                   aria-label="Закрыть выбор персонажа"
                 >
                   ✕
@@ -1863,14 +1863,15 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                           glasses: firstPreset.glasses,
                           headphones: firstPreset.headphones,
                           scarf: firstPreset.scarf,
+                          hasBook: firstPreset.hasBook,
                         };
                         setDraftAvatar(next);
                         controllerRef.current?.setPlayerAvatar(next);
                       }}
-                      className={`min-h-[36px] rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                      className={`min-h-[42px] rounded-xl text-sm font-extrabold transition-all cursor-pointer ${
                         activeGender
                           ? 'bg-gradient-to-r from-[#38bdf8] to-[#6366f1] text-white shadow-sm'
-                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
                       }`}
                     >
                       {label}
@@ -1880,7 +1881,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
               </div>
 
               {/* Quick Presets for Selected Gender */}
-              <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-1 gap-2.5">
                 {AVATAR_PRESETS.filter((p) => p.gender === (draftAvatar.gender ?? 'male')).map((preset) => {
                   const active = draftAvatar.presetId === preset.presetId;
                   return (
@@ -1898,30 +1899,31 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                           glasses: preset.glasses,
                           headphones: preset.headphones,
                           scarf: preset.scarf,
+                          hasBook: preset.hasBook,
                         };
                         setDraftAvatar(next);
                         controllerRef.current?.setPlayerAvatar(next);
                       }}
-                      className={`text-left rounded-2xl p-2.5 border transition-all cursor-pointer ${
+                      className={`text-left rounded-2xl p-3 border transition-all cursor-pointer ${
                         active
                           ? 'bg-cyan-400/20 border-cyan-300 shadow-[0_0_16px_rgba(56,189,248,0.28)]'
                           : 'bg-white/6 border-white/12 hover:bg-white/12'
                       }`}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
                         <span
-                          className="w-4 h-4 rounded-full border border-white/50 shrink-0"
+                          className="w-5 h-5 rounded-full border border-white/60 shrink-0"
                           style={{ backgroundColor: preset.jacketHex }}
                         />
                         <span
-                          className="w-3 h-3 rounded-full border border-white/50 shrink-0 -ml-3"
+                          className="w-4 h-4 rounded-full border border-white/60 shrink-0 -ml-3.5"
                           style={{ backgroundColor: preset.accentHex }}
                         />
-                        <span className="text-xs font-extrabold text-white truncate">
+                        <span className="text-sm font-extrabold text-white truncate">
                           {preset.label}
                         </span>
                       </div>
-                      <div className="text-[11px] text-indigo-100/75 mt-1 leading-snug">
+                      <div className="text-xs text-indigo-100/90 mt-1 leading-relaxed">
                         {preset.tagline}
                       </div>
                     </button>
@@ -1930,10 +1932,10 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
               </div>
 
               {/* Fine-tune Colors & Accessories */}
-              <div className="rounded-2xl bg-white/6 border border-white/10 p-3 space-y-2.5">
+              <div className="rounded-2xl bg-white/6 border border-white/12 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-indigo-100/85">Куртка:</span>
-                  <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-indigo-100">Куртка:</span>
+                  <div className="flex items-center gap-2">
                     {['#0f4c5c', '#13294b', '#312e81', '#115e59', '#9f1239', '#1e3a8a'].map((hex) => (
                       <button
                         key={hex}
@@ -1943,8 +1945,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                           setDraftAvatar(next);
                           controllerRef.current?.setPlayerAvatar(next);
                         }}
-                        className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
-                          draftAvatar.jacketHex === hex ? 'border-white scale-110' : 'border-white/30'
+                        className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+                          draftAvatar.jacketHex === hex ? 'border-white scale-110' : 'border-white/35'
                         }`}
                         style={{ backgroundColor: hex }}
                         aria-label={`Цвет куртки ${hex}`}
@@ -1954,8 +1956,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-indigo-100/85">Рюкзак и кеды:</span>
-                  <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-indigo-100">Рюкзак и кеды:</span>
+                  <div className="flex items-center gap-2">
                     {['#d97706', '#c41e2e', '#38bdf8', '#ffd66b', '#f59e0b', '#2dd4bf'].map((hex) => (
                       <button
                         key={hex}
@@ -1965,8 +1967,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                           setDraftAvatar(next);
                           controllerRef.current?.setPlayerAvatar(next);
                         }}
-                        className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
-                          draftAvatar.accentHex === hex ? 'border-white scale-110' : 'border-white/30'
+                        className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+                          draftAvatar.accentHex === hex ? 'border-white scale-110' : 'border-white/35'
                         }`}
                         style={{ backgroundColor: hex }}
                         aria-label={`Цвет рюкзака ${hex}`}
@@ -1976,16 +1978,22 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-indigo-100/85">Причёска:</span>
-                  <div className="flex flex-wrap gap-1">
+                  <span className="text-xs font-bold text-indigo-100">Причёска:</span>
+                  <div className="flex flex-wrap gap-1.5">
                     {(
-                      [
-                        ['quiff', 'Чёлка'],
-                        ['bob', 'Каре'],
-                        ['ponytail', 'Хвост'],
-                        ['bun', 'Пучок'],
-                        ['wavy', 'Волна'],
-                      ] as [AvatarHairStyle, string][]
+                      (draftAvatar.gender ?? 'male') === 'male'
+                        ? ([
+                            ['quiff', 'Чёлка'],
+                            ['short', 'Короткая'],
+                            ['wavy', 'Волна'],
+                            ['bun', 'Пучок'],
+                          ] as [AvatarHairStyle, string][])
+                        : ([
+                            ['bob', 'Каре'],
+                            ['ponytail', 'Хвост'],
+                            ['bun', 'Пучок'],
+                            ['wavy', 'Локоны'],
+                          ] as [AvatarHairStyle, string][])
                     ).map(([st, label]) => (
                       <button
                         key={st}
@@ -1995,10 +2003,10 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                           setDraftAvatar(next);
                           controllerRef.current?.setPlayerAvatar(next);
                         }}
-                        className={`px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                        className={`px-3 py-1 rounded-xl text-xs font-bold cursor-pointer ${
                           draftAvatar.hairStyle === st
                             ? 'bg-cyan-400 text-[#0e1542]'
-                            : 'bg-white/10 text-white/80 hover:bg-white/20'
+                            : 'bg-white/10 text-white/85 hover:bg-white/20'
                         }`}
                       >
                         {label}
@@ -2007,12 +2015,13 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 pt-1">
+                <div className="flex flex-wrap gap-2 pt-1">
                   {(
                     [
                       ['glasses', 'Очки'],
-                      ['headphones', 'Гарнитура'],
+                      ['headphones', 'Наушники'],
                       ['scarf', 'Шарф'],
+                      ['hasBook', 'Книга в руке'],
                     ] as const
                   ).map(([field, label]) => (
                     <button
@@ -2027,10 +2036,10 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                         setDraftAvatar(next);
                         controllerRef.current?.setPlayerAvatar(next);
                       }}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                         draftAvatar[field]
                           ? 'bg-amber-300 text-[#13294b] border-amber-200'
-                          : 'bg-white/8 text-white/80 border-white/15 hover:bg-white/15'
+                          : 'bg-white/8 text-white/85 border-white/20 hover:bg-white/15'
                       }`}
                     >
                       {draftAvatar[field] ? `✓ ${label}` : label}
@@ -2045,7 +2054,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                   onUpdateAvatar?.(draftAvatar);
                   setAvatarModalOpen(false);
                 }}
-                className="w-full min-h-[42px] rounded-2xl bg-gradient-to-r from-[#38bdf8] to-[#6366f1] hover:brightness-110 text-sm font-display font-extrabold text-white shadow-md cursor-pointer"
+                className="w-full min-h-[46px] rounded-2xl bg-gradient-to-r from-[#38bdf8] to-[#6366f1] hover:brightness-110 text-sm sm:text-base font-display font-extrabold text-white shadow-md cursor-pointer"
               >
                 Готово · Начать прогулку →
               </button>

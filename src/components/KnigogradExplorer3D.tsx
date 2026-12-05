@@ -13,10 +13,18 @@ import {
   RotateCcw,
   RotateCw,
   Sparkles,
+  Trophy,
+  User,
 } from 'lucide-react';
 import { STICKERS } from '../game/assets';
-import { WORKSHOPS } from '../game/knigogradData';
-import { KnigogradSave, ScreenRoute, WorkshopId } from '../game/knigogradTypes';
+import { AVATAR_PRESETS, DEFAULT_AVATAR, WORKSHOPS } from '../game/knigogradData';
+import {
+  AvatarHairStyle,
+  KnigogradSave,
+  PlayerAvatarConfig,
+  ScreenRoute,
+  WorkshopId,
+} from '../game/knigogradTypes';
 import { soundEngine } from '../game/sound';
 import {
   AABB,
@@ -40,6 +48,8 @@ interface KnigogradExplorer3DProps {
   completedTasks: number;
   initialStationId?: string | null;
   onNavigate: (route: ScreenRoute) => void;
+  onOpenResults?: () => void;
+  onUpdateAvatar?: (avatar: PlayerAvatarConfig) => void;
   onSwitchTo2D: () => void;
 }
 
@@ -351,6 +361,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
   completedTasks,
   initialStationId,
   onNavigate,
+  onOpenResults,
+  onUpdateAvatar,
   onSwitchTo2D,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -407,6 +419,12 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
 
   const [selectedStationId, setSelectedStationId] = useState<string>(() => nextObjective.id);
   const [bidikOpen, setBidikOpen] = useState(false);
+  const [hoveredBidik, setHoveredBidik] = useState(false);
+  const [avatarModalOpen, setAvatarModalOpen] = useState<boolean>(() => !save.avatarChosen);
+  const [draftAvatar, setDraftAvatar] = useState<PlayerAvatarConfig>(
+    () => save.avatar ?? DEFAULT_AVATAR
+  );
+  const bidikPinRef = useRef<HTMLButtonElement | null>(null);
 
   const selectedStation = useMemo(
     () => allStationsMeta.find((s) => s.id === selectedStationId) ?? nextObjective,
@@ -415,6 +433,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
 
   const saveRef = useRef(save);
   saveRef.current = save;
+  const completedTasksRef = useRef(completedTasks);
+  completedTasksRef.current = completedTasks;
   const cameraModeRef = useRef<CameraMode>(cameraMode);
   cameraModeRef.current = cameraMode;
   const selectedIdRef = useRef<string>(selectedStation.id);
@@ -428,6 +448,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     walkToStation: (stationId: string) => void;
     setRotateKey: (dir: 'left' | 'right', pressed: boolean) => void;
     nudgeCameraYaw: (deltaRad: number) => void;
+    setPlayerAvatar: (cfg: PlayerAvatarConfig) => void;
   } | null>(null);
 
   const handleOpenWorkshop = useCallback((workshop: WorkshopId, taskIdx: number) => {
@@ -717,6 +738,9 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       nudgeCameraYaw: (deltaRad) => {
         targetCamYaw += deltaRad;
       },
+      setPlayerAvatar: (cfg) => {
+        world.setPlayerAvatar(cfg);
+      },
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -843,11 +867,13 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
           hoveredStationId = null;
           syncStationVisuals();
         }
-        setHoveredLabel('Гид БИДик · Нажми, чтобы спросить');
+        setHoveredBidik(true);
+        setHoveredLabel(null);
         renderer.domElement.style.cursor = 'pointer';
         hoverRing.visible = false;
         return;
       }
+      setHoveredBidik(false);
 
       const stationHover = raycaster.intersectObjects(world.stationClickables, false);
       if (stationHover.length > 0) {
@@ -1337,6 +1363,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       if (Math.floor(elapsed * 5) !== Math.floor((elapsed - dt) * 5)) {
         ae.updateLiveScreens(elapsed);
       }
+      ae.updateCelebration(elapsed, completedTasksRef.current >= 12);
 
       // Camera Tracking: Smoothly follow walking character OR frame selected Hall/Overview
       if (cameraModeRef.current === 'walk') {
@@ -1401,6 +1428,26 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         } else {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
+        }
+      }
+
+      // Project floating Bidik Guide badge right above the 3D Bidik stand
+      const bidikEl = bidikPinRef.current;
+      if (bidikEl) {
+        const bp = ae.bidikGuideGroup.position;
+        _projVec.set(bp.x, bp.y + 2.38, bp.z);
+        _projVec.project(camera);
+        const inFront = _projVec.z > -1 && _projVec.z < 1;
+        const bx = ((_projVec.x + 1) * 0.5) * viewW;
+        const by = ((-_projVec.y + 1) * 0.5) * viewH;
+        const inside = bx > 48 && bx < viewW - 48 && by > 54 && by < viewH - 54;
+        if (inFront && inside && (modeNow === 'walk' || modeNow === 'overview')) {
+          bidikEl.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) translate(-50%, -100%)`;
+          bidikEl.style.opacity = '1';
+          bidikEl.style.pointerEvents = 'auto';
+        } else {
+          bidikEl.style.opacity = '0';
+          bidikEl.style.pointerEvents = 'none';
         }
       }
 
@@ -1498,8 +1545,26 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       <div className="relative flex-1 min-w-0 min-h-[260px] lg:min-h-0 overflow-hidden">
         <div ref={mountRef} className="absolute inset-0 w-full h-full" />
 
-        {/* Minimalist Circular Numbered Hotspot Pins */}
+        {/* Minimalist Circular Numbered Hotspot Pins + Floating Bidik Badge */}
         <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+          <button
+            ref={bidikPinRef}
+            type="button"
+            onClick={() => setBidikOpen(true)}
+            onMouseEnter={() => setHoveredBidik(true)}
+            onMouseLeave={() => setHoveredBidik(false)}
+            style={{ opacity: 0, willChange: 'transform, opacity' }}
+            className={`absolute top-0 left-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold border shadow-lg transition-[background-color,box-shadow,border-color] duration-150 cursor-pointer ${
+              hoveredBidik
+                ? 'bg-[#0ea5e9] text-white border-white shadow-[0_0_20px_rgba(56,189,248,0.85)]'
+                : 'bg-[#0b182d]/90 text-cyan-200 border-cyan-300/60 shadow-[0_4px_14px_rgba(0,0,0,0.45)]'
+            }`}
+          >
+            <Sparkles className="w-3 h-3 text-[#ffd66b] shrink-0" />
+            <span className="whitespace-nowrap">
+              {hoveredBidik ? 'Гид БИДик · Спросить' : 'Гид БИДик'}
+            </span>
+          </button>
           {allStationsMeta.map((st) => {
             const done = isStationDone(st.workshop, st.taskIdx);
             const isSelected = selectedStation.id === st.id;
@@ -1643,6 +1708,15 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
               <Footprints className="w-3.5 h-3.5 text-[#ffd66b]" />
               <span>К персонажу</span>
             </button>
+            <button
+              type="button"
+              title="Настроить внешний вид студента"
+              onClick={() => setAvatarModalOpen(true)}
+              className="h-8 px-2.5 rounded-lg text-white/85 hover:text-white hover:bg-white/15 text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            >
+              <User className="w-3.5 h-3.5 text-[#7dd3fc]" />
+              <span>Образ</span>
+            </button>
           </div>
 
           <div className="hidden sm:block text-[11px] font-semibold text-white/70 bg-[#0b182d]/82 px-3 py-1.5 rounded-lg border border-white/10">
@@ -1682,7 +1756,19 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                 : `Привет! Я БИДик. Следующая свободная станция: «${nextObjective.title}» (${nextObjective.roomName}). Отвести тебя туда?`}
             </p>
             <div className="flex items-center gap-2">
-              {completedTasks < 12 && (
+              {completedTasks >= 12 && onOpenResults ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBidikOpen(false);
+                    onOpenResults();
+                  }}
+                  className="flex-1 min-h-[36px] px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-xs font-extrabold text-[#13294b] inline-flex items-center justify-center gap-1.5 shadow-sm"
+                >
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>Итоги и приз</span>
+                </button>
+              ) : (
                 <button
                   type="button"
                   onClick={() => {
@@ -1701,6 +1787,225 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                 className="min-h-[36px] px-3 rounded-xl bg-white/10 hover:bg-white/18 text-xs font-bold text-white/85"
               >
                 Понятно
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* All-12 Celebration Banner in 3D Hall */}
+        {completedTasks >= 12 && !bidikOpen && !avatarModalOpen && (
+          <div className="absolute bottom-14 left-1/2 -translate-x-1/2 z-20 rounded-2xl border border-amber-300/60 bg-[#0b182d]/92 text-white px-4 py-2.5 shadow-[0_0_28px_rgba(251,191,36,0.38)] backdrop-blur-md flex flex-wrap items-center justify-center gap-3 animate-card-in">
+            <span className="text-xs font-extrabold text-[#ffd66b] inline-flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4" />
+              Все 12 заданий Инфополиса пройдены! ({totalBibliks}/36 Б)
+            </span>
+            {onOpenResults && (
+              <button
+                type="button"
+                onClick={onOpenResults}
+                className="min-h-[32px] px-3.5 rounded-xl bg-gradient-to-r from-[#ffd66b] to-[#f59e0b] text-[#13294b] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:brightness-105 cursor-pointer"
+              >
+                <Trophy className="w-3.5 h-3.5" />
+                <span>Открыть итоги и приз</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Student Character Customization Modal */}
+        {avatarModalOpen && (
+          <div className="absolute inset-0 z-30 bg-[#070f24]/65 backdrop-blur-xs flex items-center justify-center p-3">
+            <div className="w-full max-w-md rounded-3xl border border-cyan-300/40 bg-[#0e1542]/96 text-white p-5 shadow-[0_0_40px_rgba(56,189,248,0.3)] space-y-4 animate-card-in max-h-[90%] overflow-y-auto">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">
+                    Персонаж Инфополиса
+                  </div>
+                  <h3 className="font-display text-lg font-extrabold leading-tight">
+                    Выбери образ студента БИД
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateAvatar?.(draftAvatar);
+                    setAvatarModalOpen(false);
+                  }}
+                  className="text-xs text-white/65 hover:text-white px-2 py-1 rounded-lg"
+                  aria-label="Закрыть выбор персонажа"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Quick Presets */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {AVATAR_PRESETS.map((preset) => {
+                  const active = draftAvatar.presetId === preset.presetId;
+                  return (
+                    <button
+                      key={preset.presetId}
+                      type="button"
+                      onClick={() => {
+                        const next: PlayerAvatarConfig = {
+                          presetId: preset.presetId,
+                          jacketHex: preset.jacketHex,
+                          accentHex: preset.accentHex,
+                          hairHex: preset.hairHex,
+                          hairStyle: preset.hairStyle,
+                          glasses: preset.glasses,
+                          headphones: preset.headphones,
+                          scarf: preset.scarf,
+                        };
+                        setDraftAvatar(next);
+                        controllerRef.current?.setPlayerAvatar(next);
+                      }}
+                      className={`text-left rounded-2xl p-2.5 border transition-all cursor-pointer ${
+                        active
+                          ? 'bg-cyan-400/20 border-cyan-300 shadow-[0_0_16px_rgba(56,189,248,0.28)]'
+                          : 'bg-white/6 border-white/12 hover:bg-white/12'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="w-4 h-4 rounded-full border border-white/50 shrink-0"
+                          style={{ backgroundColor: preset.jacketHex }}
+                        />
+                        <span
+                          className="w-3 h-3 rounded-full border border-white/50 shrink-0 -ml-3"
+                          style={{ backgroundColor: preset.accentHex }}
+                        />
+                        <span className="text-xs font-extrabold text-white truncate">
+                          {preset.label}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-indigo-100/75 mt-1 leading-snug">
+                        {preset.tagline}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Fine-tune Colors & Accessories */}
+              <div className="rounded-2xl bg-white/6 border border-white/10 p-3 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-indigo-100/85">Куртка:</span>
+                  <div className="flex items-center gap-1.5">
+                    {['#173766', '#0f4c5c', '#9f1239', '#4c1d95', '#115e59', '#1e293b'].map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => {
+                          const next = { ...draftAvatar, presetId: 'custom', jacketHex: hex };
+                          setDraftAvatar(next);
+                          controllerRef.current?.setPlayerAvatar(next);
+                        }}
+                        className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                          draftAvatar.jacketHex === hex ? 'border-white scale-110' : 'border-white/30'
+                        }`}
+                        style={{ backgroundColor: hex }}
+                        aria-label={`Цвет куртки ${hex}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-indigo-100/85">Рюкзак и кеды:</span>
+                  <div className="flex items-center gap-1.5">
+                    {['#c41e2e', '#38bdf8', '#ffd66b', '#2dd4bf', '#a855f7', '#f59e0b'].map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => {
+                          const next = { ...draftAvatar, presetId: 'custom', accentHex: hex };
+                          setDraftAvatar(next);
+                          controllerRef.current?.setPlayerAvatar(next);
+                        }}
+                        className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                          draftAvatar.accentHex === hex ? 'border-white scale-110' : 'border-white/30'
+                        }`}
+                        style={{ backgroundColor: hex }}
+                        aria-label={`Цвет рюкзака ${hex}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-indigo-100/85">Причёска:</span>
+                  <div className="flex flex-wrap gap-1">
+                    {(
+                      [
+                        ['quiff', 'Чёлка'],
+                        ['bob', 'Каре'],
+                        ['ponytail', 'Хвост'],
+                        ['bun', 'Пучок'],
+                        ['wavy', 'Волна'],
+                      ] as [AvatarHairStyle, string][]
+                    ).map(([st, label]) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => {
+                          const next = { ...draftAvatar, presetId: 'custom', hairStyle: st };
+                          setDraftAvatar(next);
+                          controllerRef.current?.setPlayerAvatar(next);
+                        }}
+                        className={`px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                          draftAvatar.hairStyle === st
+                            ? 'bg-cyan-400 text-[#0e1542]'
+                            : 'bg-white/10 text-white/80 hover:bg-white/20'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {(
+                    [
+                      ['glasses', 'Очки'],
+                      ['headphones', 'Наушники'],
+                      ['scarf', 'Шарф'],
+                    ] as const
+                  ).map(([field, label]) => (
+                    <button
+                      key={field}
+                      type="button"
+                      onClick={() => {
+                        const next = {
+                          ...draftAvatar,
+                          presetId: 'custom',
+                          [field]: !draftAvatar[field],
+                        };
+                        setDraftAvatar(next);
+                        controllerRef.current?.setPlayerAvatar(next);
+                      }}
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border cursor-pointer ${
+                        draftAvatar[field]
+                          ? 'bg-amber-300 text-[#13294b] border-amber-200'
+                          : 'bg-white/8 text-white/80 border-white/15 hover:bg-white/15'
+                      }`}
+                    >
+                      {draftAvatar[field] ? `✓ ${label}` : label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateAvatar?.(draftAvatar);
+                  setAvatarModalOpen(false);
+                }}
+                className="w-full min-h-[42px] rounded-2xl bg-gradient-to-r from-[#38bdf8] to-[#6366f1] hover:brightness-110 text-sm font-display font-extrabold text-white shadow-md cursor-pointer"
+              >
+                Готово · Начать прогулку →
               </button>
             </div>
           </div>

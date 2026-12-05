@@ -20,6 +20,7 @@ interface ResultsViewProps {
   totalBibliks: number;
   completedTasks: number;
   onNavigate: (route: ScreenRoute) => void;
+  onOpen3D?: () => void;
   onResetProgress: () => void;
 }
 
@@ -134,9 +135,17 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   totalBibliks,
   completedTasks,
   onNavigate,
+  onOpen3D,
   onResetProgress,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
+
+  const allTasks = [...save.w1, ...save.w2, ...save.w3];
+  const perfectCount = allTasks.filter((t) => t.completed && t.bibliks === 3).length;
+  const oneMistakeCount = allTasks.filter((t) => t.completed && t.bibliks === 2).length;
+  const hintOrManyMistakesCount = allTasks.filter((t) => t.completed && t.bibliks <= 1).length;
+  const totalMistakes = allTasks.reduce((sum, t) => sum + t.mistakes, 0);
+  const totalHints = allTasks.filter((t) => t.usedHint).length;
 
   const workshopStats = WORKSHOPS.map((ws) => {
     const arr = ws.id === 1 ? save.w1 : ws.id === 2 ? save.w2 : save.w3;
@@ -182,7 +191,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               />
             </div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#7dd3fc]/30 text-[11px] font-bold uppercase tracking-widest text-[#7dd3fc]">
-              Твои результаты в „Инфополисе БИД“ · БГИИК · Кафедра БИД
+              Твои результаты в «Инфополисе БИД» · БГИИК · Кафедра БИД
             </div>
             <h1 className="font-display font-extrabold text-2xl sm:text-3xl leading-tight">
               {rankTitle}
@@ -193,17 +202,29 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 : `Ты выполнил ${completedTasks} из 12 практических заданий и заработал ${totalBibliks} из 36 библиков. Ниже ты увидишь свои результаты по каждому профессиональному треку.`}
             </p>
 
-            <div className="inline-flex items-center gap-4 bg-white/10 rounded-2xl px-5 py-3.5 border border-[#7dd3fc]/35 mt-2">
-              <BiblikCoin size="lg" pulse={completedTasks > 0} />
-              <div>
-                <div className="font-mono-tabular font-extrabold text-3xl text-[#7dd3fc] leading-none">
-                  <AnimatedNumber value={totalBibliks} />
-                  <span className="text-base text-white/60 font-semibold"> / 36</span>
-                </div>
-                <div className="text-xs font-semibold text-white/80 mt-1">
-                  библиков · {completedTasks}/12 заданий
+            <div className="flex flex-wrap items-center gap-3 mt-2">
+              <div className="inline-flex items-center gap-4 bg-white/10 rounded-2xl px-5 py-3.5 border border-[#7dd3fc]/35">
+                <BiblikCoin size="lg" pulse={completedTasks > 0} />
+                <div>
+                  <div className="font-mono-tabular font-extrabold text-3xl text-[#7dd3fc] leading-none">
+                    <AnimatedNumber value={totalBibliks} />
+                    <span className="text-base text-white/60 font-semibold"> / 36</span>
+                  </div>
+                  <div className="text-xs font-semibold text-white/80 mt-1">
+                    библиков · {completedTasks}/12 заданий
+                  </div>
                 </div>
               </div>
+              {onOpen3D && (
+                <button
+                  type="button"
+                  onClick={onOpen3D}
+                  className="min-h-[44px] px-4 rounded-2xl bg-[#ffd66b] hover:bg-[#ffe18d] text-[#13294b] text-xs sm:text-sm font-display font-extrabold inline-flex items-center gap-2 shadow-md transition-colors cursor-pointer"
+                >
+                  <span>Вернуться в 3D-залы</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -233,6 +254,50 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Accuracy & Mistakes Breakdown Card */}
+        <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#13294b]/10 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#135c75]">
+                Точность и разбор попыток
+              </div>
+              <h2 className="font-display font-extrabold text-lg sm:text-xl text-[#13294b]">
+                Как распределились твои баллы
+              </h2>
+            </div>
+            <div className="text-xs font-semibold text-[#13294b]/70 bg-[#f5f7fc] px-3 py-1.5 rounded-xl border border-[#13294b]/10">
+              Ошибок за игру: <span className="font-extrabold text-[#13294b]">{totalMistakes}</span> · Подсказок:{' '}
+              <span className="font-extrabold text-[#13294b]">{totalHints}</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-2xl bg-[#ecfdf5] border border-[#16a34a]/25 p-4">
+              <div className="text-xs font-extrabold text-[#15803d]">С первой попытки (+3 Б)</div>
+              <div className="font-mono-tabular text-2xl font-black text-[#14532d] mt-1">
+                {perfectCount} <span className="text-xs font-bold text-[#15803d]/80">из {completedTasks || 12}</span>
+              </div>
+              <div className="text-[11px] text-[#15803d]/85 mt-1">Без ошибок и без подсказок</div>
+            </div>
+            <div className="rounded-2xl bg-[#f0f9ff] border border-[#0284c7]/25 p-4">
+              <div className="text-xs font-extrabold text-[#0369a1]">С одной ошибкой (+2 Б)</div>
+              <div className="font-mono-tabular text-2xl font-black text-[#0c4a6e] mt-1">
+                {oneMistakeCount} <span className="text-xs font-bold text-[#0369a1]/80">заданий</span>
+              </div>
+              <div className="text-[11px] text-[#0369a1]/85 mt-1">1 неверный шаг, затем верный ответ</div>
+            </div>
+            <div className="rounded-2xl bg-[#fefce8] border border-[#d97706]/25 p-4">
+              <div className="text-xs font-extrabold text-[#b45309]">С подсказкой / 2+ ошибками (+1 Б)</div>
+              <div className="font-mono-tabular text-2xl font-black text-[#78350f] mt-1">
+                {hintOrManyMistakesCount} <span className="text-xs font-bold text-[#b45309]/80">заданий</span>
+              </div>
+              <div className="text-[11px] text-[#b45309]/85 mt-1">
+                Задание засчитано, но за ошибки сняты бонусные библики
+              </div>
             </div>
           </div>
         </section>

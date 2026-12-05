@@ -14,6 +14,7 @@ interface TopBarProps {
   onNavigate: (next: ScreenRoute) => void;
   onReturnToMainHub?: () => void;
   onGo3DHub?: () => void;
+  onOpenResults?: () => void;
   onToggleMute: () => void;
   onResetProgress?: () => void;
 }
@@ -50,6 +51,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onNavigate,
   onReturnToMainHub,
   onGo3DHub,
+  onOpenResults,
   onResetProgress,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
@@ -153,8 +155,17 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        {/* Live Biblik Counter Badge */}
-        <div className="relative hidden sm:inline-flex items-center gap-2 min-h-[40px] px-3 rounded-xl bg-white/10 border border-[#7dd3fc]/30">
+        {/* Live Biblik Counter Badge (clickable to open ResultsView) */}
+        <button
+          type="button"
+          onClick={() => onOpenResults?.()}
+          title="Открыть страницу результатов, диаграмму и купон на приз"
+          className={`relative hidden sm:inline-flex items-center gap-2 min-h-[40px] px-3 rounded-xl border transition-all cursor-pointer ${
+            route.view === 'results'
+              ? 'bg-[#0284c7]/45 border-[#7dd3fc] shadow-[0_0_16px_rgba(56,189,248,0.4)]'
+              : 'bg-white/10 hover:bg-white/18 border-[#7dd3fc]/30'
+          }`}
+        >
           <BiblikCoin size="sm" pulse={coinPulse} />
           <div className="flex items-baseline gap-1 font-mono-tabular">
             <AnimatedNumber
@@ -163,6 +174,9 @@ export const TopBar: React.FC<TopBarProps> = ({
             />
             <span className="text-[11px] font-semibold text-white/60">/ 36</span>
           </div>
+          <span className="hidden lg:inline text-[11px] font-bold text-white/80 pl-1 border-l border-white/15">
+            Итоги
+          </span>
           {biblikGain !== null && (
             <span
               key={`gain-${totalBibliks}`}
@@ -171,7 +185,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               +{biblikGain} Б
             </span>
           )}
-        </div>
+        </button>
 
         
 

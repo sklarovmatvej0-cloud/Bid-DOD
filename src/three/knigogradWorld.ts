@@ -1691,7 +1691,10 @@ export function buildKnigogradWorld(
   deskBody.position.y = 0.42;
   deskBody.castShadow = true;
   deskBody.receiveShadow = true;
-  const deskCounter = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.08, 0.88), marbleMat);
+  const deskCounter = new THREE.Mesh(
+    new THREE.BoxGeometry(2.12, 0.08, 0.88),
+    makeMat({ color: '#dfc8a8', roughness: 0.52 })
+  );
   deskCounter.position.y = 0.86;
   deskCounter.castShadow = true;
   welcomeDesk.add(deskBody, deskCounter);
@@ -1735,13 +1738,15 @@ export function buildKnigogradWorld(
     scale: 1.03,
   });
   mentorAtrium.root.position.set(-2.15, 0, 4.42);
-  mentorAtrium.root.rotation.y = 0.52;
+  mentorAtrium.root.rotation.y = 0.28;
   root.add(mentorAtrium.root);
   npcs.push({
     root: mentorAtrium.root,
+    leftArm: mentorAtrium.leftArm,
     rightArm: mentorAtrium.rightArm,
     head: mentorAtrium.headGroup,
     phase: 0,
+    mode: 'work',
   });
 
   // Cozy Atrium Reading Corner (sculpted armchair + marble side table, well clear of arch & Bidik)
@@ -1927,19 +1932,6 @@ export function buildKnigogradWorld(
   libPlant.position.set(-5.65, 0, -5.85);
   root.add(libPlant);
   addCollider(-5.65, -5.85, 0.9, 0.9);
-
-  // Framed architectural artwork on back wall of Library
-  const libArt = buildFramedArtwork(
-    texLoader,
-    renderer,
-    MEDIA.sceneLibraryDesk,
-    2.2,
-    1.52,
-    walnutMat,
-    '#135c75'
-  );
-  libArt.position.set(-9.7, 2.48, -6.68);
-  root.add(libArt);
 
   // Library Mentor NPC (stylish bun + glasses + warm teal cardigan)
   const npcLib = buildCharacter({
@@ -2635,6 +2627,31 @@ export function buildKnigogradWorld(
   const smmScreenTex = createScreenCanvasTexture(renderer, 'smm');
   const smmMon = buildMonitor(smmScreenTex, darkMetalMat);
   smmMon.position.set(-0.22, 0.82, -0.14);
+  const smmKbGroup = new THREE.Group();
+  smmKbGroup.position.set(-0.22, 0.82, 0.14);
+  const smmKbBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.02, 0.16),
+    makeMat({ color: '#13294b', roughness: 0.45 })
+  );
+  smmKbBody.position.y = 0.01;
+  const smmKbKeys = new THREE.Mesh(
+    new THREE.BoxGeometry(0.41, 0.01, 0.12),
+    makeMat({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.4, roughness: 0.4 })
+  );
+  smmKbKeys.position.y = 0.022;
+  const smmPad = new THREE.Mesh(
+    new THREE.BoxGeometry(0.22, 0.008, 0.18),
+    makeMat({ color: '#0f172a', roughness: 0.7 })
+  );
+  smmPad.position.set(0.38, 0.004, 0.01);
+  const smmMouse = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.028, 0.035, 6, 8),
+    makeMat({ color: '#c41e2e', roughness: 0.35 })
+  );
+  smmMouse.rotation.x = Math.PI / 2;
+  smmMouse.scale.set(1, 1, 0.65);
+  smmMouse.position.set(0.38, 0.02, 0.01);
+  smmKbGroup.add(smmKbBody, smmKbKeys, smmPad, smmMouse);
   const clapper = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.03), darkMetalMat);
   clapper.position.set(0.55, 0.93, 0.16);
   clapper.rotation.y = -0.35;
@@ -2648,7 +2665,7 @@ export function buildKnigogradWorld(
   });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.034, 12, 26), smmRingMat);
   ring.position.set(0.88, 1.72, 0.12);
-  w3Smm.add(smmMon, clapper, tripod, ring);
+  w3Smm.add(smmMon, smmKbGroup, clapper, tripod, ring);
   root.add(w3Smm);
   addCollider(8.2, 4.1, 2.25, 1.2);
 
@@ -2795,72 +2812,48 @@ export function buildKnigogradWorld(
   flyingBook.position.set(-11.75, 1.65, -5.28);
   root.add(flyingBook);
 
-  // Stylish Laptop for Atrium Mentor on Reception Desk (so she works at a laptop!)
+  // Stylish Dark-Slate Laptop for Atrium Mentor on Reception Desk (facing the mentor!)
   const receptionLaptop = new THREE.Group();
-  receptionLaptop.position.set(-0.22, 0.01, -0.05);
-  receptionLaptop.rotation.y = Math.PI + 0.18;
+  receptionLaptop.position.set(0.08, 0.01, -0.06);
+  receptionLaptop.rotation.y = Math.PI;
   const lapBase = new THREE.Mesh(
     new THREE.BoxGeometry(0.46, 0.024, 0.32),
-    makeMat({ color: '#cbd5e1', roughness: 0.3, metalness: 0.7 })
+    makeMat({ color: '#334155', roughness: 0.35, metalness: 0.65 })
   );
   lapBase.position.y = 0.012;
   const lapKeys = new THREE.Mesh(
     new THREE.BoxGeometry(0.4, 0.008, 0.2),
-    makeMat({ color: '#1e293b', roughness: 0.5 })
+    makeMat({ color: '#0f172a', roughness: 0.5 })
   );
   lapKeys.position.set(0, 0.026, 0.03);
   const lapLid = new THREE.Group();
   lapLid.position.set(0, 0.024, -0.15);
-  lapLid.rotation.x = -0.35;
+  lapLid.rotation.x = -0.24;
   const lapBack = new THREE.Mesh(
-    new THREE.BoxGeometry(0.46, 0.3, 0.018),
-    makeMat({ color: '#94a3b8', roughness: 0.28, metalness: 0.72 })
+    new THREE.BoxGeometry(0.46, 0.28, 0.018),
+    makeMat({ color: '#1e293b', roughness: 0.32, metalness: 0.68 })
   );
-  lapBack.position.set(0, 0.15, 0);
+  lapBack.position.set(0, 0.14, 0);
   const lapScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.42, 0.26),
+    new THREE.PlaneGeometry(0.42, 0.24),
     makeMat({
       color: '#0ea5e9',
       emissive: '#38bdf8',
-      emissiveIntensity: 0.85,
+      emissiveIntensity: 0.9,
       roughness: 0.2,
     })
   );
-  lapScreen.position.set(0, 0.15, 0.011);
+  lapScreen.position.set(0, 0.14, 0.011);
   lapLid.add(lapBack, lapScreen);
   receptionLaptop.add(lapBase, lapKeys, lapLid);
 
-  // 7B. Rare 1898 Antique Folio + Compact Archival Case on right side of Reception Desk
+  // 7B. Rare 1898 Antique Folio on right side of Reception Desk (no white box!)
   const rarePedestalGroup = new THREE.Group();
   rarePedestalGroup.position.set(-2.35, 0.9, 5.4);
   rarePedestalGroup.rotation.y = 0.28;
   rarePedestalGroup.add(receptionLaptop);
 
-  const archivalMat = makeMat({ color: '#e6decb', roughness: 0.78, metalness: 0.02 });
-  const archivalBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.055, 0.42), archivalMat);
-  archivalBase.position.set(0.62, 0.028, 0.06);
-  archivalBase.castShadow = true;
-
   const rareArchivalBoxLid = new THREE.Group();
-  rareArchivalBoxLid.position.set(0.62, 0.055, -0.15);
-  const lidPlate = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.025, 0.42), archivalMat);
-  lidPlate.position.set(0, 0.012, 0.21);
-  const lidLabel = new THREE.Mesh(
-    new THREE.BoxGeometry(0.28, 0.01, 0.12),
-    makeMat({
-      map: createPlaqueTexture(renderer, {
-        bg: '#13294b',
-        border: '#ffd66b',
-        title: 'ФОНД РЕДКИХ КНИГ',
-        width: 360,
-        height: 96,
-      }),
-      roughness: 0.4,
-    })
-  );
-  lidLabel.position.set(0, 0.03, 0.21);
-  rareArchivalBoxLid.add(lidPlate, lidLabel);
-  rareArchivalBoxLid.rotation.x = -0.28;
 
   const rareFolioMesh = new THREE.Group();
   const rareBookBody = new THREE.Mesh(
@@ -2870,13 +2863,13 @@ export function buildKnigogradWorld(
   const rareClasp = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.025, 0.05), brassMat);
   rareClasp.position.set(0, 0.01, 0.02);
   rareFolioMesh.add(rareBookBody, rareClasp);
-  rareFolioMesh.position.set(0.22, 0.035, 0.12);
+  rareFolioMesh.position.set(-0.55, 0.035, 0.12);
   rareFolioMesh.rotation.y = 0.16;
 
   const rareSpotLight = new THREE.PointLight('#ffd66b', 0.35, 4.2, 2);
   rareSpotLight.position.set(0.25, 0.95, 0.25);
 
-  rarePedestalGroup.add(archivalBase, rareArchivalBoxLid, rareFolioMesh, rareSpotLight);
+  rarePedestalGroup.add(rareFolioMesh, rareSpotLight);
   root.add(rarePedestalGroup);
 
   // 7C. Crooked Jammed Magazine Sheet on Printing Press

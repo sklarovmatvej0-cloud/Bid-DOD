@@ -1495,24 +1495,24 @@ export function buildKnigogradWorld(
   grandBannerGroup.add(grandBannerMesh);
   root.add(grandBannerGroup);
 
-  // Atrium Mascot Standees greeting visitors on both sides of the entrance!
-  addMascotStandee(-3.55, 4.95, 0.45, 1.32, 1.32, STICKERS.heroBid, true);
-  addMascotStandee(3.55, 4.85, -0.45, 1.48, 1.12, STICKERS.teamIdea, true);
+  // Atrium Mascot Standees greeting visitors cleanly on the front corners (clear of desk & arches!)
+  addMascotStandee(-4.05, 5.65, 0.42, 1.24, 1.24, STICKERS.heroBid, true);
+  addMascotStandee(3.85, 6.45, -0.45, 1.38, 1.05, STICKERS.teamIdea, true);
 
-  // Hall 1 (Библиотека) — 3 crisp high-res mascot gallery displays
-  addStickerWallDisplay(-5.95, 2.55, -6.7, 0, 1.25, 1.25, STICKERS.inResource, '#135c75');
-  addStickerWallDisplay(-14.68, 2.55, 4.6, Math.PI / 2, 1.25, 1.25, STICKERS.systematize, '#135c75');
-  addStickerWallDisplay(-14.68, 2.55, -2.8, Math.PI / 2, 1.22, 1.22, STICKERS.gost, '#0f766e');
+  // Hall 1 (Библиотека) — 3 crisp high-res mascot gallery displays (flush with walls, clear of shelves)
+  addStickerWallDisplay(-6.35, 2.55, -6.62, 0, 1.22, 1.22, STICKERS.inResource, '#135c75');
+  addStickerWallDisplay(-14.62, 2.55, 4.4, Math.PI / 2, 1.22, 1.22, STICKERS.systematize, '#135c75');
+  addStickerWallDisplay(-14.62, 2.55, -2.5, Math.PI / 2, 1.2, 1.2, STICKERS.gost, '#0f766e');
 
-  // Hall 2 (Редакция) — 3 crisp high-res mascot gallery displays
-  addStickerWallDisplay(-4.48, 2.55, -8.35, Math.PI / 2, 1.22, 1.22, STICKERS.sourceCheck, '#c41e2e');
-  addStickerWallDisplay(4.48, 2.55, -8.35, -Math.PI / 2, 1.22, 1.22, STICKERS.noFormat, '#c41e2e');
-  addStickerWallDisplay(0, 3.35, -9.6, 0, 1.15, 1.15, STICKERS.editing, '#13294b');
+  // Hall 2 (Редакция) — 3 crisp high-res mascot gallery displays (clear of center artwork & desks)
+  addStickerWallDisplay(-4.42, 2.48, -7.65, Math.PI / 2, 1.18, 1.18, STICKERS.sourceCheck, '#c41e2e');
+  addStickerWallDisplay(4.42, 2.48, -7.65, -Math.PI / 2, 1.18, 1.18, STICKERS.noFormat, '#c41e2e');
+  addStickerWallDisplay(-2.65, 2.48, -9.52, 0, 1.12, 1.12, STICKERS.editing, '#13294b');
 
   // Hall 3 (Библионочь) — 3 crisp high-res mascot gallery displays
-  addStickerWallDisplay(12.2, 2.75, -6.7, 0, 1.22, 1.34, STICKERS.ideasFull, '#c41e2e');
-  addStickerWallDisplay(14.68, 2.55, 3.6, -Math.PI / 2, 1.28, 1.28, STICKERS.content, '#0284c7');
-  addStickerWallDisplay(14.68, 2.55, -0.35, -Math.PI / 2, 1.42, 1.08, STICKERS.vibe, '#13294b');
+  addStickerWallDisplay(12.2, 2.65, -6.62, 0, 1.2, 1.32, STICKERS.ideasFull, '#c41e2e');
+  addStickerWallDisplay(14.62, 2.55, 3.6, -Math.PI / 2, 1.24, 1.24, STICKERS.content, '#0284c7');
+  addStickerWallDisplay(14.62, 2.55, -0.35, -Math.PI / 2, 1.38, 1.04, STICKERS.vibe, '#13294b');
 
   /* ---- 4. CENTRAL ATRIUM (GRAND FOYER WITH VELVET BENCH, SCULPTURAL TREE & RECEPTION) ---- */
   // Circular velvet-cushioned oak lounge bench with brass trim & glowing under-strip
@@ -1584,10 +1584,10 @@ export function buildKnigogradWorld(
   holoBookGroup.add(holoLeftPage, holoRightPage, holoSpine, holoOrbitRing);
   root.add(holoBookGroup);
 
-  // Interactive 3D BIDik Guide Stand in the Central Foyer (clear of bench, chair, and side table)
+  // Interactive 3D BIDik Guide Stand in the Central Foyer (cleanly spaced right of center bench)
   const bidikGuideGroup = new THREE.Group();
-  bidikGuideGroup.position.set(1.65, 0, 3.65);
-  bidikGuideGroup.rotation.y = -0.38;
+  bidikGuideGroup.position.set(2.05, 0, 2.65);
+  bidikGuideGroup.rotation.y = -0.35;
   const bidikBase = new THREE.Mesh(
     new THREE.CylinderGeometry(0.58, 0.64, 0.16, 28),
     makeMat({ color: '#101b45', roughness: 0.35, metalness: 0.35 })
@@ -1710,15 +1710,15 @@ export function buildKnigogradWorld(
     phase: 0,
   });
 
-  // Cozy Atrium Reading Corner (sculpted armchair + marble side table + potted Ficus)
+  // Cozy Atrium Reading Corner (sculpted armchair + marble side table, well clear of arch & Bidik)
   const atriumChair = buildCozyArmchair('#1b6d8a', oakMat);
-  atriumChair.position.set(2.2, 0, 5.25);
-  atriumChair.rotation.y = -0.68;
+  atriumChair.position.set(2.45, 0, 5.45);
+  atriumChair.rotation.y = -0.58;
   root.add(atriumChair);
-  addCollider(2.2, 5.25, 1.0, 1.0);
+  addCollider(2.45, 5.45, 1.0, 1.0);
 
   const sideTable = new THREE.Group();
-  sideTable.position.set(2.95, 0, 4.15);
+  sideTable.position.set(3.35, 0, 5.55);
   const stTop = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.05, 18), marbleMat);
   stTop.position.y = 0.52;
   const stLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.5, 10), brassMat);
@@ -1730,13 +1730,13 @@ export function buildKnigogradWorld(
   sideTable.add(stTop, stLeg, stBase, cup);
   root.add(sideTable);
 
-  // Hanging warm pendant chandelier lamps across Atrium & Wings
+  // Hanging warm pendant chandelier lamps across Atrium & Wings (raised so they don't block archway signs)
   [
-    [0, 3.95, 2.2, '#13294b'],
-    [-9.5, 3.95, -1.5, '#135c75'],
-    [-9.5, 3.95, 3.0, '#135c75'],
-    [0, 3.95, -5.6, '#c41e2e'],
-    [9.6, 3.95, 2.5, '#d97706'],
+    [0, 4.55, 2.45, '#13294b'],
+    [-9.5, 4.25, -1.5, '#135c75'],
+    [-9.5, 4.25, 3.0, '#135c75'],
+    [0, 4.25, -5.6, '#c41e2e'],
+    [9.6, 4.25, 2.5, '#d97706'],
   ].forEach(([lx, ly, lz, col]) => {
     const p = buildPendantLamp(brassMat, col as string);
     p.position.set(lx as number, ly as number, lz as number);

@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
+  ArrowDown,
+  ArrowLeft,
   ArrowRight,
+  ArrowUp,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Footprints,
   Gift,
   GraduationCap,
@@ -420,6 +425,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
   const [selectedStationId, setSelectedStationId] = useState<string>(() => nextObjective.id);
   const [bidikOpen, setBidikOpen] = useState(false);
   const [hoveredBidik, setHoveredBidik] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState<boolean>(() => !save.avatarChosen);
   const [draftAvatar, setDraftAvatar] = useState<PlayerAvatarConfig>(
     () => save.avatar ?? DEFAULT_AVATAR
@@ -447,6 +453,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     setCameraMode: (mode: CameraMode) => void;
     walkToStation: (stationId: string) => void;
     setRotateKey: (dir: 'left' | 'right', pressed: boolean) => void;
+    setMoveKey: (dir: 'up' | 'down' | 'left' | 'right', pressed: boolean) => void;
     nudgeCameraYaw: (deltaRad: number) => void;
     setPlayerAvatar: (cfg: PlayerAvatarConfig) => void;
   } | null>(null);
@@ -483,7 +490,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
 
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.2, 120);
+    const camera = new THREE.PerspectiveCamera(width < height ? 52 : 42, width / height, 0.2, 120);
 
     let bundle: ReturnType<typeof createStudioRenderer>;
     try {
@@ -735,6 +742,21 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       setRotateKey: (dir, pressed) => {
         rotKeys[dir] = pressed;
       },
+      setMoveKey: (dir, pressed) => {
+        const keyMap = {
+          up: 'ArrowUp',
+          down: 'ArrowDown',
+          left: 'ArrowLeft',
+          right: 'ArrowRight',
+        } as const;
+        keys[keyMap[dir]] = pressed;
+        if (pressed && cameraModeRef.current !== 'walk') {
+          cameraModeRef.current = 'walk';
+          setCameraMode('walk');
+          targetCamDist = 10.6;
+          targetCamPitch = 0.62;
+        }
+      },
       nudgeCameraYaw: (deltaRad) => {
         targetCamYaw += deltaRad;
       },
@@ -797,6 +819,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     window.addEventListener('blur', onWindowBlur);
 
     const raycaster = new THREE.Raycaster();
+    const activeTouches = new Map<number, { x: number; y: number }>();
+    let lastPinchDist = 0;
     let isPointerDown = false;
     let isDragging = false;
     let activeButton = 0;
@@ -805,8 +829,23 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     let lastHoverCheck = 0;
     let downPos = { x: 0, y: 0 };
 
+    const getPinchDist = () => {
+      const pts = Array.from(activeTouches.values());
+      if (pts.length < 2) return 0;
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    };
+
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
     const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activeTouches.size === 2) {
+          lastPinchDist = getPinchDist();
+          isDragging = true;
+          hoverRing.visible = false;
+          return;
+        }
+      }
       isPointerDown = true;
       isDragging = e.button === 2 || e.button === 1;
       activeButton = e.button;
@@ -820,6 +859,18 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' && activeTouches.has(e.pointerId)) {
+        activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activeTouches.size === 2) {
+          const dist = getPinchDist();
+          if (lastPinchDist > 0 && dist > 0) {
+            const delta = dist - lastPinchDist;
+            targetCamDist = THREE.MathUtils.clamp(targetCamDist - delta * 0.032, 6.2, 22.0);
+          }
+          lastPinchDist = dist;
+          return;
+        }
+      }
       if (isPointerDown) {
         const dx = e.clientX - lastDragX;
         const dy = e.clientY - lastDragY;
@@ -907,6 +958,15 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        activeTouches.delete(e.pointerId);
+        if (activeTouches.size < 2) {
+          lastPinchDist = 0;
+        }
+        if (activeTouches.size > 0) {
+          return;
+        }
+      }
       if (!isPointerDown) return;
       const wasDragging = isDragging;
       const btn = activeButton;
@@ -1006,6 +1066,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     const onResize = () => {
       const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
+      camera.fov = w < h ? 52 : 42;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
@@ -1542,8 +1603,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
   return (
     <div className="h-full w-full flex flex-col lg:flex-row overflow-hidden bg-[#132642] select-none">
       {/* ============ LEFT: WALKABLE + INTERACTIVE 3D ARCHITECTURAL DIORAMA ============ */}
-      <div className="relative flex-1 min-w-0 min-h-[260px] lg:min-h-0 overflow-hidden">
-        <div ref={mountRef} className="absolute inset-0 w-full h-full" />
+      <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
+        <div ref={mountRef} className="absolute inset-0 w-full h-full touch-none" />
 
         {/* Minimalist Circular Numbered Hotspot Pins + Floating Bidik Badge */}
         <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
@@ -1594,9 +1655,9 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
           })}
         </div>
 
-        {/* Clean Top-Left Mode & Hall Switcher (Clear Russian labels: Explore vs Top View + Halls) */}
-        <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 z-20 flex flex-wrap items-center justify-between gap-2">
-          <div className="pointer-events-auto inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#0b182d]/94 p-1.5 border border-white/15 shadow-lg">
+        {/* Clean Top-Left Mode & Hall Switcher (Single-row scrollable on mobile) */}
+        <div className="pointer-events-none absolute top-2.5 sm:top-3.5 left-2.5 sm:left-3.5 right-2.5 sm:right-3.5 z-20 flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between gap-2">
+          <div className="pointer-events-auto max-w-full overflow-x-auto inline-flex flex-nowrap items-center gap-1 rounded-xl bg-[#0b182d]/94 p-1 sm:p-1.5 border border-white/15 shadow-lg">
             <button
               type="button"
               title="Свободно ходить по залам — камера следует за вашим персонажем"
@@ -1721,6 +1782,71 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
 
           <div className="hidden sm:block text-[11px] font-semibold text-white/70 bg-[#0b182d]/82 px-3 py-1.5 rounded-lg border border-white/10">
             Клик по полу или WASD — ходить · Мышь — вращать · Колёсико — масштаб
+          </div>
+
+          {/* Mobile Touch D-Pad (shown only on < lg) */}
+          <div
+            className="pointer-events-auto lg:hidden grid grid-cols-3 gap-1 rounded-2xl bg-[#0b182d]/82 p-1.5 border border-white/15 shadow-lg"
+            aria-label="Управление персонажем"
+          >
+            <span />
+            <button
+              type="button"
+              aria-label="Идти вперёд"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                controllerRef.current?.setMoveKey('up', true);
+              }}
+              onPointerUp={() => controllerRef.current?.setMoveKey('up', false)}
+              onPointerLeave={() => controllerRef.current?.setMoveKey('up', false)}
+              onPointerCancel={() => controllerRef.current?.setMoveKey('up', false)}
+              className="w-9 h-9 rounded-xl bg-white/12 active:bg-[#ffd66b] active:text-[#13294b] text-white flex items-center justify-center touch-none"
+            >
+              <ArrowUp className="w-4 h-4" />
+            </button>
+            <span />
+            <button
+              type="button"
+              aria-label="Идти влево"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                controllerRef.current?.setMoveKey('left', true);
+              }}
+              onPointerUp={() => controllerRef.current?.setMoveKey('left', false)}
+              onPointerLeave={() => controllerRef.current?.setMoveKey('left', false)}
+              onPointerCancel={() => controllerRef.current?.setMoveKey('left', false)}
+              className="w-9 h-9 rounded-xl bg-white/12 active:bg-[#ffd66b] active:text-[#13294b] text-white flex items-center justify-center touch-none"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Идти назад"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                controllerRef.current?.setMoveKey('down', true);
+              }}
+              onPointerUp={() => controllerRef.current?.setMoveKey('down', false)}
+              onPointerLeave={() => controllerRef.current?.setMoveKey('down', false)}
+              onPointerCancel={() => controllerRef.current?.setMoveKey('down', false)}
+              className="w-9 h-9 rounded-xl bg-white/12 active:bg-[#ffd66b] active:text-[#13294b] text-white flex items-center justify-center touch-none"
+            >
+              <ArrowDown className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Идти вправо"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                controllerRef.current?.setMoveKey('right', true);
+              }}
+              onPointerUp={() => controllerRef.current?.setMoveKey('right', false)}
+              onPointerLeave={() => controllerRef.current?.setMoveKey('right', false)}
+              onPointerCancel={() => controllerRef.current?.setMoveKey('right', false)}
+              className="w-9 h-9 rounded-xl bg-white/12 active:bg-[#ffd66b] active:text-[#13294b] text-white flex items-center justify-center touch-none"
+            >
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
@@ -2067,10 +2193,67 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         )}
       </div>
 
-      {/* ============ RIGHT: PERSISTENT EDITORIAL ARCHITECTURAL INSPECTOR PANEL ============ */}
-      <aside className="w-full lg:w-[364px] xl:w-[384px] shrink-0 h-[44%] lg:h-full bg-[#f8f9fc] text-[#13294b] border-t lg:border-t-0 lg:border-l border-[#13294b]/15 flex flex-col overflow-hidden z-20">
-        {/* 1. Active Workstation Spotlight Card */}
-        <div className="p-4 bg-white border-b border-[#13294b]/10 space-y-3 shrink-0">
+      {/* ============ RIGHT: PERSISTENT EDITORIAL ARCHITECTURAL INSPECTOR PANEL (COLLAPSIBLE ON MOBILE) ============ */}
+      <aside
+        className={`w-full lg:w-[364px] xl:w-[384px] shrink-0 lg:h-full bg-[#f8f9fc] text-[#13294b] border-t lg:border-t-0 lg:border-l border-[#13294b]/15 flex flex-col overflow-hidden z-20 transition-[height] duration-200 ${
+          mobileSheetOpen ? 'h-[58%]' : 'h-auto'
+        }`}
+      >
+        {/* Mobile Compact Bar (always visible on < lg; click to expand full list) */}
+        <div className="lg:hidden px-3.5 py-2.5 bg-white border-b border-[#13294b]/10 flex items-center justify-between gap-2 shrink-0">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <span
+                className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-extrabold text-white shrink-0"
+                style={{ backgroundColor: selectedStation.accentHex }}
+              >
+                {selectedStation.globalStep}/12
+              </span>
+              <span className="font-display font-extrabold text-xs text-[#13294b] truncate">
+                {selectedStation.title}
+              </span>
+            </div>
+            <div className="text-[11px] text-[#13294b]/65 truncate mt-0.5">
+              {selectedStation.roomName} · {completedTasks}/12 пройдено
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              handleOpenWorkshop(selectedStation.workshop, selectedStation.taskIdx)
+            }
+            className={`min-h-[36px] px-3 rounded-xl font-display font-extrabold text-xs inline-flex items-center gap-1 shadow-xs shrink-0 ${
+              selectedDone
+                ? 'bg-[#157a4f] text-white'
+                : 'bg-[#c41e2e] text-white'
+            }`}
+          >
+            <span>{selectedDone ? 'Ещё раз' : 'Открыть'}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileSheetOpen((v) => !v)}
+            className="min-h-[36px] px-2.5 rounded-xl bg-[#eef2f8] text-[#13294b] text-xs font-bold inline-flex items-center gap-1 shrink-0"
+            aria-label={mobileSheetOpen ? 'Свернуть панель заданий' : 'Развернуть список заданий'}
+          >
+            <span>{mobileSheetOpen ? 'Скрыть' : 'Задания'}</span>
+            {mobileSheetOpen ? (
+              <ChevronDown className="w-3.5 h-3.5" />
+            ) : (
+              <ChevronUp className="w-3.5 h-3.5" />
+            )}
+          </button>
+        </div>
+
+        {/* 1. Active Workstation Spotlight Card (hidden on mobile when collapsed, always visible on lg) */}
+        <div
+          className={`${
+            mobileSheetOpen ? 'block' : 'hidden lg:block'
+          } p-4 bg-white border-b border-[#13294b]/10 space-y-3 shrink-0`}
+        >
           <div className="flex items-center justify-between gap-2">
             <span
               className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-extrabold text-white"
@@ -2150,7 +2333,11 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         </div>
 
         {/* 2. Clean 3-Hall Interactive Route Checklist (Click any step → character walks right there!) */}
-        <div className="flex-1 overflow-y-auto desk-scroll p-3.5 space-y-3">
+        <div
+          className={`${
+            mobileSheetOpen ? 'flex-1' : 'hidden lg:block lg:flex-1'
+          } overflow-y-auto desk-scroll p-3.5 space-y-3`}
+        >
           {WORKSHOPS.map((ws) => {
             const prog = getProgressArr(ws.id);
             const doneCount = prog.filter((t) => t.completed).length;
@@ -2237,7 +2424,11 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         </div>
 
         {/* 3. Overall Progress Footer */}
-        <div className="p-3.5 bg-[#13294b] text-white border-t border-white/10 space-y-2.5 shrink-0">
+        <div
+          className={`${
+            mobileSheetOpen ? 'block' : 'hidden lg:block'
+          } p-3.5 bg-[#13294b] text-white border-t border-white/10 space-y-2.5 shrink-0`}
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <BiblikCoin size="sm" />

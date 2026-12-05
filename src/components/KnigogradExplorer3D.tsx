@@ -1753,7 +1753,9 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
             <p className="text-xs leading-relaxed text-indigo-100/95">
               {completedTasks >= 12
                 ? 'Поздравляю! Все 12 заданий Инфополиса пройдены! Можешь обменять библики на призы на площадке кафедры БИД.'
-                : `Привет! Я БИДик. Следующая свободная станция: «${nextObjective.title}» (${nextObjective.roomName}). Отвести тебя туда?`}
+                : completedTasks === 0
+                  ? `Привет! Я БИДик. Предлагаю начать с направления «Библиотечно-информационная деятельность» — задание «${nextObjective.title}». Отвести тебя туда?`
+                  : `Привет! Я БИДик. Предлагаю продолжить в зале «${nextObjective.roomName}» — задание «${nextObjective.title}». Отвести тебя туда?`}
             </p>
             <div className="flex items-center gap-2">
               {completedTasks >= 12 && onOpenResults ? (

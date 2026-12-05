@@ -1647,7 +1647,7 @@ export function buildKnigogradWorld(
   bidikGuideGroup.add(bidikBase, bidikNeonRing, bidikFrame, bidikCard, bidikHeader, bidikHitbox);
   root.add(bidikGuideGroup);
   guideClickables.push(bidikHitbox);
-  addCollider(1.65, 3.65, 0.75, 0.55);
+  addCollider(2.05, 2.65, 0.9, 0.65);
 
   // Architectural Reception Desk with marble countertop & slatted wood apron
   const welcomeDesk = new THREE.Group();
@@ -2760,22 +2760,58 @@ export function buildKnigogradWorld(
   flyingBook.position.set(-11.75, 1.65, -5.28);
   root.add(flyingBook);
 
-  // 7B. Rare 1898 Antique Folio + Acid-Free Archival Case on Reception Desk
+  // Stylish Laptop for Atrium Mentor on Reception Desk (so she works at a laptop!)
+  const receptionLaptop = new THREE.Group();
+  receptionLaptop.position.set(-0.22, 0.01, -0.05);
+  receptionLaptop.rotation.y = Math.PI + 0.18;
+  const lapBase = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.024, 0.32),
+    makeMat({ color: '#cbd5e1', roughness: 0.3, metalness: 0.7 })
+  );
+  lapBase.position.y = 0.012;
+  const lapKeys = new THREE.Mesh(
+    new THREE.BoxGeometry(0.4, 0.008, 0.2),
+    makeMat({ color: '#1e293b', roughness: 0.5 })
+  );
+  lapKeys.position.set(0, 0.026, 0.03);
+  const lapLid = new THREE.Group();
+  lapLid.position.set(0, 0.024, -0.15);
+  lapLid.rotation.x = -0.35;
+  const lapBack = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.3, 0.018),
+    makeMat({ color: '#94a3b8', roughness: 0.28, metalness: 0.72 })
+  );
+  lapBack.position.set(0, 0.15, 0);
+  const lapScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.42, 0.26),
+    makeMat({
+      color: '#0ea5e9',
+      emissive: '#38bdf8',
+      emissiveIntensity: 0.85,
+      roughness: 0.2,
+    })
+  );
+  lapScreen.position.set(0, 0.15, 0.011);
+  lapLid.add(lapBack, lapScreen);
+  receptionLaptop.add(lapBase, lapKeys, lapLid);
+
+  // 7B. Rare 1898 Antique Folio + Compact Archival Case on right side of Reception Desk
   const rarePedestalGroup = new THREE.Group();
   rarePedestalGroup.position.set(-2.35, 0.9, 5.4);
   rarePedestalGroup.rotation.y = 0.28;
+  rarePedestalGroup.add(receptionLaptop);
 
   const archivalMat = makeMat({ color: '#e6decb', roughness: 0.78, metalness: 0.02 });
-  const archivalBase = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.07, 0.56), archivalMat);
-  archivalBase.position.set(0.32, 0.035, 0);
+  const archivalBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.055, 0.42), archivalMat);
+  archivalBase.position.set(0.62, 0.028, 0.06);
   archivalBase.castShadow = true;
 
   const rareArchivalBoxLid = new THREE.Group();
-  rareArchivalBoxLid.position.set(0.32, 0.07, -0.28);
-  const lidPlate = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.035, 0.56), archivalMat);
-  lidPlate.position.set(0, 0.018, 0.28);
+  rareArchivalBoxLid.position.set(0.62, 0.055, -0.15);
+  const lidPlate = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.025, 0.42), archivalMat);
+  lidPlate.position.set(0, 0.012, 0.21);
   const lidLabel = new THREE.Mesh(
-    new THREE.BoxGeometry(0.34, 0.01, 0.14),
+    new THREE.BoxGeometry(0.28, 0.01, 0.12),
     makeMat({
       map: createPlaqueTexture(renderer, {
         bg: '#13294b',
@@ -2787,19 +2823,19 @@ export function buildKnigogradWorld(
       roughness: 0.4,
     })
   );
-  lidLabel.position.set(0, 0.04, 0.28);
+  lidLabel.position.set(0, 0.03, 0.21);
   rareArchivalBoxLid.add(lidPlate, lidLabel);
-  rareArchivalBoxLid.rotation.x = -1.95;
+  rareArchivalBoxLid.rotation.x = -0.28;
 
   const rareFolioMesh = new THREE.Group();
   const rareBookBody = new THREE.Mesh(
-    new THREE.BoxGeometry(0.34, 0.075, 0.44),
+    new THREE.BoxGeometry(0.28, 0.065, 0.36),
     makeMat({ color: '#5c2c16', roughness: 0.58, metalness: 0.08 })
   );
-  const rareClasp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.03, 0.06), brassMat);
+  const rareClasp = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.025, 0.05), brassMat);
   rareClasp.position.set(0, 0.01, 0.02);
   rareFolioMesh.add(rareBookBody, rareClasp);
-  rareFolioMesh.position.set(-0.34, 0.04, 0.04);
+  rareFolioMesh.position.set(0.22, 0.035, 0.12);
   rareFolioMesh.rotation.y = 0.16;
 
   const rareSpotLight = new THREE.PointLight('#ffd66b', 0.35, 4.2, 2);

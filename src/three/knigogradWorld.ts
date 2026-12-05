@@ -225,7 +225,7 @@ export function updateStationLabelSprite(
  * CHARMING STYLIZED MINIATURE CHARACTERS (Sculpted Lathe torso, painted face,
  * multi-part hairstyles, glasses/headphones/scarves & two-tone sneakers!)
  * ========================================================================= */
-type HairStyle = 'quiff' | 'short' | 'bob' | 'ponytail' | 'bun' | 'wavy';
+type HairStyle = 'quiff' | 'short' | 'long_m' | 'bob' | 'ponytail' | 'bun' | 'wavy';
 
 function buildCharacter(options: {
   jacketHex: string;
@@ -240,6 +240,7 @@ function buildCharacter(options: {
   scarf?: boolean;
   hasBackpack?: boolean;
   hasBook?: boolean;
+  hasLaptop?: boolean;
   smile?: 'happy' | 'gentle' | 'focused';
   scale?: number;
 }): PlayerAvatarHandle {
@@ -420,6 +421,21 @@ function buildCharacter(options: {
     heldBook.rotation.set(0.35, 0.2, 0.12);
     leftArm.add(heldBook);
   }
+  if (options.hasLaptop) {
+    const heldLaptop = new THREE.Group();
+    const lapShell = new THREE.Mesh(
+      new THREE.BoxGeometry(0.036, 0.22, 0.28),
+      makeMat({ color: '#94a3b8', roughness: 0.28, metalness: 0.72 })
+    );
+    const lapStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(0.04, 0.03, 0.08),
+      makeMat({ color: '#38bdf8', emissive: '#38bdf8', emissiveIntensity: 0.6, roughness: 0.3 })
+    );
+    heldLaptop.add(lapShell, lapStripe);
+    heldLaptop.position.set(0.04, -0.36, 0.04);
+    heldLaptop.rotation.set(0.18, 0.05, -0.08);
+    rightArm.add(heldLaptop);
+  }
   bodyGroup.add(leftArm, rightArm);
 
   // Sculpted expressive head with painted face, ears, nose, hair & optional glasses
@@ -513,6 +529,20 @@ function buildCharacter(options: {
     backTrim.scale.set(0.98, 0.9, 0.78);
     backTrim.position.set(0, 0.24, -0.07);
     hairGroup.add(backTrim);
+  } else if (style === 'long_m') {
+    const topVol = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.16, 8, 12), hairMat);
+    topVol.position.set(0, 0.43, 0.02);
+    topVol.rotation.x = 0.25;
+    const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.215, 14, 12), hairMat);
+    backTrim.scale.set(1.02, 1.05, 0.85);
+    backTrim.position.set(0, 0.21, -0.09);
+    [-0.17, 0.17].forEach((hx) => {
+      const temple = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.12, 6, 8), hairMat);
+      temple.position.set(hx, 0.23, -0.02);
+      temple.rotation.z = hx < 0 ? 0.1 : -0.1;
+      hairGroup.add(temple);
+    });
+    hairGroup.add(topVol, backTrim);
   } else if (style === 'bob' || style === 'wavy') {
     [-0.175, 0.175].forEach((hx) => {
       const sideLock = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.2, 8, 10), hairMat);
@@ -2755,6 +2785,7 @@ export function buildKnigogradWorld(
       scarf: cfg.scarf,
       hasBackpack: true,
       hasBook: cfg.hasBook,
+      hasLaptop: cfg.hasLaptop,
       smile: 'happy',
       scale: 1.0,
     });

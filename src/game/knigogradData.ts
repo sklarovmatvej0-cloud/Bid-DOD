@@ -1,7 +1,86 @@
 import { MEDIA } from './assets';
-import { KnigogradSave, TaskProgress, WorkshopId } from './knigogradTypes';
+import { KnigogradSave, PlayerAvatarConfig, TaskProgress, WorkshopId } from './knigogradTypes';
 
 const STORAGE_KEY = 'knigograd_bgiik_full_v1';
+
+export const DEFAULT_AVATAR: PlayerAvatarConfig = {
+  presetId: 'classic',
+  jacketHex: '#173766',
+  accentHex: '#c41e2e',
+  hairHex: '#432818',
+  hairStyle: 'quiff',
+  glasses: false,
+  headphones: false,
+  scarf: false,
+};
+
+export interface AvatarPreset extends PlayerAvatarConfig {
+  label: string;
+  tagline: string;
+}
+
+export const AVATAR_PRESETS: AvatarPreset[] = [
+  {
+    presetId: 'classic',
+    label: 'Навигатор БИД',
+    tagline: 'Классическая куртка и красный рюкзак',
+    jacketHex: '#173766',
+    accentHex: '#c41e2e',
+    hairHex: '#432818',
+    hairStyle: 'quiff',
+    glasses: false,
+    headphones: false,
+    scarf: false,
+  },
+  {
+    presetId: 'researcher',
+    label: 'Исследователь',
+    tagline: 'Очки, тёплый шарф и бирюзовый акцент',
+    jacketHex: '#0f4c5c',
+    accentHex: '#38bdf8',
+    hairHex: '#27272a',
+    hairStyle: 'bob',
+    glasses: true,
+    headphones: false,
+    scarf: true,
+  },
+  {
+    presetId: 'editor',
+    label: 'Шеф-редактор',
+    tagline: 'Бордовый стиль и собранный пучок',
+    jacketHex: '#9f1239',
+    accentHex: '#ffd66b',
+    hairHex: '#6b4226',
+    hairStyle: 'bun',
+    glasses: true,
+    headphones: false,
+    scarf: false,
+  },
+  {
+    presetId: 'producer',
+    label: 'Медиа-продюсер',
+    tagline: 'Наушники, неон-фиолетовый и волна',
+    jacketHex: '#4c1d95',
+    accentHex: '#2dd4bf',
+    hairHex: '#1e1b4b',
+    hairStyle: 'wavy',
+    glasses: false,
+    headphones: true,
+    scarf: false,
+  },
+  {
+    presetId: 'curator',
+    label: 'Арт-куратор',
+    tagline: 'Изумрудный образ и лёгкий хвост',
+    jacketHex: '#115e59',
+    accentHex: '#f59e0b',
+    hairHex: '#713f12',
+    hairStyle: 'ponytail',
+    glasses: false,
+    headphones: true,
+    scarf: true,
+  },
+];
 
 export function createEmptyTaskProgress(): TaskProgress {
   return { completed: false, bibliks: 0, mistakes: 0, usedHint: false };
@@ -24,6 +103,8 @@ export function createInitialSave(): KnigogradSave {
     publishedTrends: 0,
     resolvedEvents: [],
     bonusBibliks: 0,
+    avatar: { ...DEFAULT_AVATAR },
+    avatarChosen: false,
   };
 }
 
@@ -51,6 +132,11 @@ export function loadKnigogradSave(): KnigogradSave {
       publishedTrends: typeof parsed.publishedTrends === 'number' ? parsed.publishedTrends : 0,
       resolvedEvents: Array.isArray(parsed.resolvedEvents) ? parsed.resolvedEvents : [],
       bonusBibliks: typeof parsed.bonusBibliks === 'number' ? parsed.bonusBibliks : 0,
+      avatar:
+        parsed.avatar && typeof parsed.avatar === 'object'
+          ? { ...DEFAULT_AVATAR, ...parsed.avatar }
+          : { ...DEFAULT_AVATAR },
+      avatarChosen: Boolean(parsed.avatarChosen),
     };
   } catch {
     return createInitialSave();
@@ -993,7 +1079,7 @@ export const CONCEPT_STEPS = [
         label: 'Туристическое агентство и спортивный клуб',
         sub: 'Крупная компания, но далёкая от темы библиотеки',
         isBest: false,
-        feedback: 'Деятельность этих организаций меньше связана с книжной тематикой и выбранной программой „Библионочи“.',
+        feedback: 'Деятельность этих организаций меньше связана с книжной тематикой и выбранной программой «Библионочи».',
       },
     ],
   },

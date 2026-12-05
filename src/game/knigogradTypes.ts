@@ -37,6 +37,19 @@ export interface ReleasedProject {
   isHit: boolean;
 }
 
+export type AvatarHairStyle = 'quiff' | 'bob' | 'ponytail' | 'bun' | 'wavy';
+
+export interface PlayerAvatarConfig {
+  presetId: string;
+  jacketHex: string;
+  accentHex: string;
+  hairHex: string;
+  hairStyle: AvatarHairStyle;
+  glasses: boolean;
+  headphones: boolean;
+  scarf: boolean;
+}
+
 export interface KnigogradSave {
   w1: TaskProgress[]; // 4 tasks
   w2: TaskProgress[]; // 4 tasks
@@ -53,4 +66,6 @@ export interface KnigogradSave {
   publishedTrends: number;
   resolvedEvents: string[];
   bonusBibliks: number;
+  avatar?: PlayerAvatarConfig;
+  avatarChosen?: boolean;
 }

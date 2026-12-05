@@ -41,6 +41,7 @@ export type AvatarHairStyle = 'quiff' | 'bob' | 'ponytail' | 'bun' | 'wavy';
 
 export interface PlayerAvatarConfig {
   presetId: string;
+  gender?: 'male' | 'female';
   jacketHex: string;
   accentHex: string;
   hairHex: string;

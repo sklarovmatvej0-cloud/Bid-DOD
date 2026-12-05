@@ -4,7 +4,8 @@ import { KnigogradSave, PlayerAvatarConfig, TaskProgress, WorkshopId } from './k
 const STORAGE_KEY = 'knigograd_bgiik_full_v1';
 
 export const DEFAULT_AVATAR: PlayerAvatarConfig = {
-  presetId: 'classic',
+  presetId: 'classic_m',
+  gender: 'male',
   jacketHex: '#173766',
   accentHex: '#c41e2e',
   hairHex: '#432818',
@@ -15,15 +16,17 @@ export const DEFAULT_AVATAR: PlayerAvatarConfig = {
 };
 
 export interface AvatarPreset extends PlayerAvatarConfig {
+  gender: 'male' | 'female';
   label: string;
   tagline: string;
 }
 
 export const AVATAR_PRESETS: AvatarPreset[] = [
   {
-    presetId: 'classic',
-    label: 'Навигатор БИД',
-    tagline: 'Классическая куртка и красный рюкзак',
+    presetId: 'classic_m',
+    gender: 'male',
+    label: 'Классический',
+    tagline: 'Тёмно-синяя куртка и красный рюкзак',
     jacketHex: '#173766',
     accentHex: '#c41e2e',
     hairHex: '#432818',
@@ -33,33 +36,23 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
     scarf: false,
   },
   {
-    presetId: 'researcher',
-    label: 'Исследователь',
-    tagline: 'Очки, тёплый шарф и бирюзовый акцент',
+    presetId: 'casual_m',
+    gender: 'male',
+    label: 'Умный кэжуал',
+    tagline: 'Изумрудная куртка, очки и тёплый шарф',
     jacketHex: '#0f4c5c',
     accentHex: '#38bdf8',
     hairHex: '#27272a',
-    hairStyle: 'bob',
+    hairStyle: 'quiff',
     glasses: true,
     headphones: false,
     scarf: true,
   },
   {
-    presetId: 'editor',
-    label: 'Шеф-редактор',
-    tagline: 'Бордовый стиль и собранный пучок',
-    jacketHex: '#9f1239',
-    accentHex: '#ffd66b',
-    hairHex: '#6b4226',
-    hairStyle: 'bun',
-    glasses: true,
-    headphones: false,
-    scarf: false,
-  },
-  {
-    presetId: 'producer',
-    label: 'Медиа-продюсер',
-    tagline: 'Наушники, неон-фиолетовый и волна',
+    presetId: 'vibe_m',
+    gender: 'male',
+    label: 'Музыкальный',
+    tagline: 'Фиолетовая куртка и наушники',
     jacketHex: '#4c1d95',
     accentHex: '#2dd4bf',
     hairHex: '#1e1b4b',
@@ -69,9 +62,36 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
     scarf: false,
   },
   {
-    presetId: 'curator',
-    label: 'Арт-куратор',
-    tagline: 'Изумрудный образ и лёгкий хвост',
+    presetId: 'student_f',
+    gender: 'female',
+    label: 'Студенческий',
+    tagline: 'Бирюзовая куртка, каре и очки',
+    jacketHex: '#0f4c5c',
+    accentHex: '#38bdf8',
+    hairHex: '#432818',
+    hairStyle: 'bob',
+    glasses: true,
+    headphones: false,
+    scarf: true,
+  },
+  {
+    presetId: 'creative_f',
+    gender: 'female',
+    label: 'Творческий',
+    tagline: 'Бордовая куртка и аккуратный пучок',
+    jacketHex: '#9f1239',
+    accentHex: '#ffd66b',
+    hairHex: '#6b4226',
+    hairStyle: 'bun',
+    glasses: true,
+    headphones: false,
+    scarf: false,
+  },
+  {
+    presetId: 'modern_f',
+    gender: 'female',
+    label: 'Современный',
+    tagline: 'Высокий хвост, шарф и наушники',
     jacketHex: '#115e59',
     accentHex: '#f59e0b',
     hairHex: '#713f12',

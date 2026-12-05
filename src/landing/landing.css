@@ -312,90 +312,97 @@
   font-size:clamp(21px,2.5vw,29px);line-height:1.28;
   text-shadow:0 0 25px rgba(139,92,246,.35);
 }
-.bid-education-sections{gap:20px;}
+.bid-education-sections{gap:24px;}
 .bid-education-level{
   position:relative;overflow:hidden;border-radius:24px;
-  background:#122252;
-  border:1.5px solid rgba(125,211,252,.42);
-  box-shadow:0 12px 28px rgba(3,5,39,.28),inset 0 1px 0 rgba(255,255,255,.1);
+  background:rgba(16,26,72,.58);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(147,197,253,.26);
+  border-left:4px solid #38bdf8;
+  box-shadow:0 10px 28px rgba(3,5,39,.22),inset 0 1px 0 rgba(255,255,255,.08);
 }
 .bid-education-level--spo{
-  background:#0f314d;
-  border-color:rgba(56,189,248,.48);
+  background:linear-gradient(135deg,rgba(14,165,233,.15),rgba(15,28,74,.62));
+  border-color:rgba(56,189,248,.35);
+  border-left:5px solid #38bdf8;
 }
 .bid-education-level--bachelor{
-  background:#1b2863;
-  border-color:rgba(129,140,248,.5);
+  background:linear-gradient(135deg,rgba(99,102,241,.16),rgba(18,26,76,.62));
+  border-color:rgba(129,140,248,.36);
+  border-left:5px solid #818cf8;
 }
 .bid-education-level--master{
-  background:#0e3d47;
-  border-color:rgba(45,212,191,.46);
+  background:linear-gradient(135deg,rgba(245,158,11,.13),rgba(20,27,72,.64));
+  border-color:rgba(251,191,36,.36);
+  border-left:5px solid #fbbf24;
 }
 .bid-education-level--asp{
-  background:#2c2259;
-  border-color:rgba(167,139,250,.48);
+  background:linear-gradient(135deg,rgba(168,85,247,.15),rgba(22,24,74,.64));
+  border-color:rgba(192,132,252,.36);
+  border-left:5px solid #c084fc;
 }
 .bid-education-level-heading,
 .bid-education-level--spo .bid-education-level-heading,
 .bid-education-level--master .bid-education-level-heading,
 .bid-education-level--asp .bid-education-level-heading{
-  position:relative;gap:12px;padding:17px 22px;
-  background:linear-gradient(100deg,#144d75,#163859);
-  border-bottom:1px solid rgba(255,255,255,.12);color:#fff;
+  position:relative;gap:12px;padding:18px 24px;
+  background:rgba(56,189,248,.12);
+  border-bottom:1px solid rgba(255,255,255,.1);color:#fff;
 }
-.bid-education-level--bachelor .bid-education-level-heading{background:linear-gradient(100deg,#253680,#1d2b66);}
-.bid-education-level--master .bid-education-level-heading{background:linear-gradient(100deg,#115a63,#134354);}
-.bid-education-level--asp .bid-education-level-heading{background:linear-gradient(100deg,#443382,#2d225c);}
-.bid-education-level-heading h3{font-size:clamp(16px,1.9vw,19px);font-weight:850;font-family:var(--font-display),sans-serif;}
-.bid-education-level-heading svg{filter:drop-shadow(0 0 7px rgba(186,230,253,.45));}
-.bid-education-programs{background:transparent;padding:6px 15px 14px;}
-.bid-education-row+.bid-education-row{border-top:1px solid rgba(255,255,255,.12);}
+.bid-education-level--bachelor .bid-education-level-heading{background:rgba(99,102,241,.15);}
+.bid-education-level--master .bid-education-level-heading{background:rgba(245,158,11,.14);}
+.bid-education-level--asp .bid-education-level-heading{background:rgba(168,85,247,.15);}
+.bid-education-level-heading h3{font-size:clamp(16px,1.9vw,19px);font-weight:850;font-family:var(--font-display),sans-serif;letter-spacing:.01em;}
+.bid-education-level-heading svg{filter:drop-shadow(0 0 6px rgba(255,255,255,.3));}
+.bid-education-programs{background:transparent;padding:8px 18px 16px;}
+.bid-education-row+.bid-education-row{border-top:1px solid rgba(255,255,255,.1);}
 .bid-education-select{
-  color:#f5f7ff;background:transparent;padding:16px 10px;
-  border-radius:12px;gap:16px;align-items:center;
+  color:#f5f7ff;background:transparent;padding:18px 12px;
+  border-radius:14px;gap:16px;align-items:center;
 }
 .bid-education-select:hover{background:rgba(255,255,255,.07);}
-.bid-education-row.is-expanded>.bid-education-select{background:rgba(255,255,255,.11);color:#fff;}
-.bid-education-program-copy{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:13px;row-gap:5px;}
-.bid-education-program-name{font-size:clamp(14px,1.45vw,16px);font-weight:800;line-height:1.45;color:#fff;flex:0 1 auto;}
+.bid-education-row.is-expanded>.bid-education-select{background:rgba(255,255,255,.1);color:#fff;}
+.bid-education-program-copy{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:14px;row-gap:6px;}
+.bid-education-program-name{font-size:clamp(14.5px,1.45vw,16.5px);font-weight:800;line-height:1.5;color:#fff;flex:0 1 auto;}
 .bid-education-program-meta{
-  font-size:12px;font-weight:800;color:#a5dcff;white-space:normal;
+  font-size:12px;font-weight:800;color:#bae6fd;white-space:normal;
   letter-spacing:.02em;display:inline-block;
 }
 .bid-education-level--bachelor .bid-education-program-meta{color:#c7d2fe}
-.bid-education-level--master .bid-education-program-meta{color:#99f6e4}
-.bid-education-level--asp .bid-education-program-meta{color:#ddd6fe}
-.bid-education-toggle{color:#c9e8ff;background:rgba(255,255,255,.1);
-  width:36px;height:36px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);}
-.bid-education-row.is-expanded .bid-education-toggle{background:linear-gradient(135deg,#0ea5e9,#4f46e5);color:#fff;box-shadow:0 0 14px rgba(56,189,248,.35);}
+.bid-education-level--master .bid-education-program-meta{color:#fde68a}
+.bid-education-level--asp .bid-education-program-meta{color:#e9d5ff}
+.bid-education-toggle{color:#e0f2fe;background:rgba(255,255,255,.1);
+  width:36px;height:36px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);}
+.bid-education-row.is-expanded .bid-education-toggle{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;box-shadow:0 0 14px rgba(56,189,248,.35);}
 .bid-education-reveal{
-  background:linear-gradient(160deg,#162354,#111b42);
-  border:1px solid rgba(147,197,253,.28);border-radius:18px;margin:4px 5px 14px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 28px rgba(1,4,34,.25);color:#e2e8f0;
+  background:rgba(24,38,88,.68);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(186,230,253,.24);border-radius:18px;margin:6px 4px 16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px rgba(1,4,34,.18);color:#f1f5f9;
 }
 .bid-profile-detail{padding:0;}
 .bid-profile-intro{
   max-width:none;background:rgba(255,255,255,.05);
-  border-radius:16px 16px 0 0;padding:22px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1);
+  border-radius:16px 16px 0 0;padding:24px 26px 22px;border-bottom:1px solid rgba(255,255,255,.1);
 }
 .bid-profile-name{color:#ffffff;font-size:clamp(17px,2vw,20px)}
-.bid-profile-subtitle{color:#93c5fd;font-size:14px}
-.bid-profile-description{color:#cbd5e1;font-size:14.5px;line-height:1.7}
+.bid-profile-subtitle{color:#bae6fd;font-size:14px;margin-top:6px}
+.bid-profile-description{color:#e2e8f0;font-size:14.5px;line-height:1.75;margin-top:12px}
 .bid-profile-info-grid{
   display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
-  padding:20px;gap:15px;margin-top:0;
+  padding:22px;gap:18px;margin-top:0;
   background:transparent;
 }
 .bid-profile-info{
   border:1px solid rgba(147,197,253,.2);border-top:3px solid #38bdf8;
-  border-radius:14px;padding:17px 18px 20px;
-  background:rgba(255,255,255,.05);color:#e2e8f0;box-shadow:none;
+  border-radius:16px;padding:18px 20px 20px;
+  background:rgba(255,255,255,.06);color:#f1f5f9;box-shadow:none;
 }
-.bid-profile-info--career{border-color:rgba(165,180,252,.22);border-top-color:#818cf8;background:rgba(255,255,255,.05);}
-.bid-profile-info--admission{border-color:rgba(94,234,212,.22);border-top-color:#2dd4bf;background:rgba(255,255,255,.05);}
+.bid-profile-info--career{border-color:rgba(196,181,253,.22);border-top-color:#a78bfa;background:rgba(255,255,255,.06);}
+.bid-profile-info--admission{border-color:rgba(253,230,138,.22);border-top-color:#fbbf24;background:rgba(255,255,255,.06);}
 .bid-profile-info h4{font-size:15px;color:#7dd3fc}
-.bid-profile-info li,.bid-profile-info dd{font-size:14.5px;line-height:1.7;color:#e2e8f0}
-.bid-profile-actions{background:transparent;margin-top:0;padding:0 20px 20px;}
+.bid-profile-info li,.bid-profile-info dd{font-size:14.5px;line-height:1.75;color:#e2e8f0}
+.bid-profile-actions{background:transparent;margin-top:0;padding:0 22px 22px;}
 .bid-profile-play{
   background:linear-gradient(95deg,#0ea5e9,#4f46e5);color:white;
   box-shadow:0 0 18px rgba(79,70,229,.25);border:1px solid rgba(147,197,253,.3);
@@ -426,14 +433,14 @@
 }
 .bid-education-program-name{order:1;font-size:clamp(14px,1.4vw,16px);font-weight:850;}
 .bid-education-new-profile{
-  order:2;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:850;
-  color:#fff;background:linear-gradient(100deg,#2563eb,#4f46e5);
-  border:1px solid rgba(147,197,253,.45);
-  box-shadow:0 0 12px rgba(59,130,246,.25);
+  order:2;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:900;
+  color:#1e1b4b;background:linear-gradient(100deg,#fbbf24,#fb923c);
+  border:1px solid rgba(254,240,138,.8);
+  box-shadow:0 0 14px rgba(251,191,36,.42);
 }
 .bid-education-level--bachelor .bid-education-program-code{color:#a5b4fc;}
-.bid-education-level--master .bid-education-program-code{color:#5eead4;}
-.bid-education-level--asp .bid-education-program-code{color:#c4b5fd;}
+.bid-education-level--master .bid-education-program-code{color:#fde68a;}
+.bid-education-level--asp .bid-education-program-code{color:#e9d5ff;}
 .bid-profile-intro{
   background:rgba(255,255,255,.05);
 }
@@ -453,11 +460,11 @@
 .bid-profile-info--career h4,.bid-profile-info--career .bid-profile-info-label{color:#a5b4fc;}
 .bid-profile-info--career li::marker{color:#818cf8;}
 .bid-profile-info--admission{
-  border:1px solid rgba(94,234,212,.22);border-top:3px solid #2dd4bf;
-  background:rgba(255,255,255,.05);
+  border:1px solid rgba(253,230,138,.24);border-top:3px solid #fbbf24;
+  background:rgba(255,255,255,.06);
   box-shadow:none;
 }
-.bid-profile-info--admission h4,.bid-profile-info--admission dt{color:#5eead4;}
+.bid-profile-info--admission h4,.bid-profile-info--admission dt{color:#fde68a;}
 .bid-profile-info--admission dd{color:#e2e8f0;}
 /* Uniform calm indigo palette for all 4 research cards (no single card singled out in purple). */
 .bid-academy-research{

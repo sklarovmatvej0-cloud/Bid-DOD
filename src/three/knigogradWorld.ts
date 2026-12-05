@@ -225,7 +225,7 @@ export function updateStationLabelSprite(
  * CHARMING STYLIZED MINIATURE CHARACTERS (Sculpted Lathe torso, painted face,
  * multi-part hairstyles, glasses/headphones/scarves & two-tone sneakers!)
  * ========================================================================= */
-type HairStyle = 'quiff' | 'bob' | 'ponytail' | 'bun' | 'wavy';
+type HairStyle = 'quiff' | 'short' | 'bob' | 'ponytail' | 'bun' | 'wavy';
 
 function buildCharacter(options: {
   jacketHex: string;
@@ -239,6 +239,7 @@ function buildCharacter(options: {
   headphones?: boolean;
   scarf?: boolean;
   hasBackpack?: boolean;
+  hasBook?: boolean;
   smile?: 'happy' | 'gentle' | 'focused';
   scale?: number;
 }): PlayerAvatarHandle {
@@ -406,6 +407,19 @@ function buildCharacter(options: {
   };
   const leftArm = makeArm(-0.275);
   const rightArm = makeArm(0.275);
+  if (options.hasBook) {
+    const heldBook = new THREE.Group();
+    const bookCov = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.045), accentMat);
+    const bookPag = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.2, 0.032),
+      makeMat({ color: '#f8fafc', roughness: 0.7 })
+    );
+    bookPag.position.x = 0.012;
+    heldBook.add(bookCov, bookPag);
+    heldBook.position.set(0.02, -0.43, 0.08);
+    heldBook.rotation.set(0.35, 0.2, 0.12);
+    leftArm.add(heldBook);
+  }
   bodyGroup.add(leftArm, rightArm);
 
   // Sculpted expressive head with painted face, ears, nose, hair & optional glasses
@@ -494,6 +508,11 @@ function buildCharacter(options: {
     backTrim.scale.set(0.95, 0.85, 0.72);
     backTrim.position.set(0, 0.23, -0.09);
     hairGroup.add(crest, backTrim);
+  } else if (style === 'short') {
+    const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 12), hairMat);
+    backTrim.scale.set(0.98, 0.9, 0.78);
+    backTrim.position.set(0, 0.24, -0.07);
+    hairGroup.add(backTrim);
   } else if (style === 'bob' || style === 'wavy') {
     [-0.175, 0.175].forEach((hx) => {
       const sideLock = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.2, 8, 10), hairMat);
@@ -526,6 +545,21 @@ function buildCharacter(options: {
   }
 
   headGroup.add(hairGroup);
+
+  if (options.headphones) {
+    const hpGroup = new THREE.Group();
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.02, 8, 24, Math.PI), frameMat);
+    band.position.set(0, 0.25, -0.01);
+    hpGroup.add(band);
+    [-0.235, 0.235].forEach((hx) => {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.045, 14), accentMat);
+      cup.rotation.z = Math.PI / 2;
+      cup.position.set(hx, 0.24, -0.01);
+      hpGroup.add(cup);
+    });
+    headGroup.add(hpGroup);
+  }
+
   bodyGroup.add(headGroup);
 
   return { root, bodyGroup, leftLeg, rightLeg, leftArm, rightArm, headGroup };
@@ -2703,6 +2737,7 @@ export function buildKnigogradWorld(
       headphones: cfg.headphones,
       scarf: cfg.scarf,
       hasBackpack: true,
+      hasBook: cfg.hasBook,
       smile: 'happy',
       scale: 1.0,
     });

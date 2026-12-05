@@ -290,6 +290,7 @@ export function App() {
         onNavigate={handleNavigate}
         onReturnToMainHub={handleReturnToMainHub}
         onGo3DHub={handleGo3DHub}
+        onOpenResults={() => handleNavigate({ view: 'results' })}
         onToggleMute={handleToggleMute}
         onResetProgress={handleResetProgress}
       />
@@ -302,6 +303,14 @@ export function App() {
             completedTasks={completedTasks}
             initialStationId={return3DStationId}
             onNavigate={handleNavigate}
+            onOpenResults={() => handleNavigate({ view: 'results' })}
+            onUpdateAvatar={(avatar) =>
+              updateSave((prev) => ({
+                ...prev,
+                avatar,
+                avatarChosen: true,
+              }))
+            }
             onSwitchTo2D={() => {
               soundEngine.playSelectTick();
               setHubMode('2d');
@@ -364,7 +373,7 @@ export function App() {
             save={save}
             onSelectTask={(idx) => handleNavigate({ view: 'workshop', workshop: 3, task: idx })}
             onOpenShowcase={() => handleNavigate({ view: 'showcase', workshop: 3 })}
-            onOpenResults={() => handleNavigate({ view: 'hub' })}
+            onOpenResults={() => handleNavigate({ view: 'results' })}
             onOpen3D={handleGo3DHub}
             onRecordMistake={(tIdx) => handleRecordMistake(3, tIdx)}
             onUseHint={(tIdx, title, body) => handleUseHint(3, tIdx, title, body)}
@@ -373,7 +382,16 @@ export function App() {
           />
         )}
 
-
+        {route.view === 'results' && (
+          <ResultsView
+            save={save}
+            totalBibliks={totalBibliks}
+            completedTasks={completedTasks}
+            onNavigate={handleNavigate}
+            onOpen3D={handleGo3DHub}
+            onResetProgress={handleResetProgress}
+          />
+        )}
       </main>
 
       <FeedbackModal
@@ -396,7 +414,7 @@ export function App() {
               : (route.view === 'workshop' || route.view === 'showcase') && route.workshop === 3
                 ? () => {
                     setFeedback(null);
-                    handleNavigate({ view: 'hub' });
+                    handleNavigate({ view: 'results' });
                   }
                 : undefined
         }
@@ -405,7 +423,7 @@ export function App() {
             ? 'К Треку 02: Редактор →'
             : (route.view === 'workshop' || route.view === 'showcase') && route.workshop === 2
               ? 'К Треку 03: Медиа →'
-              : 'Завершить игру: На главную 🏆'
+              : 'Итоги и купон на приз 🏆'
         }
       />
 

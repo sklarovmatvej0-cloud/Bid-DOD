@@ -59,11 +59,12 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
     jacketHex: '#312e81',
     accentHex: '#38bdf8',
     hairHex: '#1e1b4b',
-    hairStyle: 'wavy',
+    hairStyle: 'long_m',
     glasses: false,
     headphones: true,
     scarf: false,
     hasBook: false,
+    hasLaptop: true,
   },
   {
     presetId: 'aesthete_f',
@@ -106,6 +107,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
     headphones: true,
     scarf: false,
     hasBook: false,
+    hasLaptop: true,
   },
 ];
 

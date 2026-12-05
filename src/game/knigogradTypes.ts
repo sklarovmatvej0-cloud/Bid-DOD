@@ -37,7 +37,7 @@ export interface ReleasedProject {
   isHit: boolean;
 }
 
-export type AvatarHairStyle = 'quiff' | 'short' | 'bob' | 'ponytail' | 'bun' | 'wavy';
+export type AvatarHairStyle = 'quiff' | 'short' | 'long_m' | 'bob' | 'ponytail' | 'bun' | 'wavy';
 
 export interface PlayerAvatarConfig {
   presetId: string;
@@ -50,6 +50,7 @@ export interface PlayerAvatarConfig {
   headphones: boolean;
   scarf: boolean;
   hasBook?: boolean;
+  hasLaptop?: boolean;
 }
 
 export interface KnigogradSave {

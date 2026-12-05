@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { HeroSection } from '../landing/HeroSection';
 import { HowToPlaySection } from '../landing/HowToPlaySection';
 import { TracksSection } from '../landing/TracksSection';
@@ -23,6 +23,7 @@ import {
   MapPin,
   Sparkles,
   Users,
+  X,
 } from 'lucide-react';
 import { MEDIA } from '../game/assets';
 import {
@@ -55,7 +56,19 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onSwitchTo3D,
 }) => {
   const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null);
+  const [activeProgramTab, setActiveProgramTab] = useState<'learn' | 'career' | 'admission'>('learn');
   const [showScrollTop, setShowScrollTop] = useState(false);
+
+  const selectedProgram = DEPARTMENT_PROGRAMS.find((p) => p.id === selectedProgramId) ?? null;
+
+  useEffect(() => {
+    if (!selectedProgramId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProgramId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedProgramId]);
 
   const getTasksProgress = (wId: WorkshopId) => {
     if (wId === 1) return save.w1;
@@ -68,44 +81,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     const idx = arr.findIndex((t) => !t.completed);
     return idx === -1 ? 0 : idx;
   };
-
-  const renderProgramDetails = (program: (typeof DEPARTMENT_PROGRAMS)[number]) => (
-    <div className="bid-profile-detail" aria-live="polite">
-      <div className="bid-profile-intro">
-        <p className="bid-profile-name">{program.title}</p>
-        <p className="bid-profile-subtitle">{program.profile}</p>
-        <p className="bid-profile-description">{program.summary}</p>
-      </div>
-      <div className="bid-profile-info-grid">
-        <section className="bid-profile-info bid-profile-info--learn">
-          <h4><BookOpen className="w-[18px] h-[18px] shrink-0" /> Чему научат</h4>
-          <ul>{program.whatYouLearn.map(item => <li key={item}>{item}</li>)}</ul>
-        </section>
-        <section className="bid-profile-info bid-profile-info--career">
-          <h4><Briefcase className="w-[18px] h-[18px] shrink-0" /> Профессиональные возможности</h4>
-          <div className="bid-profile-info-label">Кем можно работать</div>
-          <ul>{program.careers.map(item => <li key={item}>{item}</li>)}</ul>
-          <div className="bid-profile-info-label mt-4">Где можно работать</div>
-          <ul>{program.whereToWork.map(item => <li key={item}>{item}</li>)}</ul>
-        </section>
-        <section className="bid-profile-info bid-profile-info--admission">
-          <h4><GraduationCap className="w-[18px] h-[18px] shrink-0" /> Поступление и практика</h4>
-          <dl>
-            <dt>Вступительные испытания</dt><dd>{program.exams}</dd>
-            <dt>Форма и срок обучения</dt><dd>{program.duration}</dd>
-            <dt>Где проходит практика</dt><dd>{program.practice}</dd>
-          </dl>
-        </section>
-      </div>
-      {program.linkedWorkshop && (
-        <div className="bid-profile-actions">
-          <button type="button" className="bid-profile-play" onClick={()=>onNavigate({view:'workshop',workshop:program.linkedWorkshop!,task:getNextTaskIdx(program.linkedWorkshop!)})}>
-            Попробовать профессию в игре <ArrowRight className="w-4 h-4 shrink-0" />
-          </button>
-        </div>
-      )}
-    </div>
-  );
 
 
   return (
@@ -146,7 +121,15 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     const expanded=selectedProgramId===program.id;
                     const name=program.id==='bak-bid'?'Креативный менеджмент в библиотечно-информационной деятельности':program.title;
                     return <div key={program.id} className={`bid-education-row ${expanded?'is-expanded':''}`}>
-                      <button type="button" className="bid-education-select" aria-expanded={expanded} aria-controls={`bid-education-panel-${program.id}`} onClick={()=>setSelectedProgramId(expanded?null:program.id)}>
+                      <button
+                        type="button"
+                        className="bid-education-select"
+                        aria-expanded={expanded}
+                        onClick={()=>{
+                          setActiveProgramTab('learn');
+                          setSelectedProgramId(program.id);
+                        }}
+                      >
                         <span className="bid-education-program-copy flex-1 min-w-0">
                           <span className="bid-education-program-code">{program.code}</span>
                           <span className="bid-education-program-name">{name}</span>
@@ -154,7 +137,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                         </span>
                         <span className="bid-education-toggle"><ArrowRight className="h-[18px] w-[18px]" /></span>
                       </button>
-                      {expanded && <div id={`bid-education-panel-${program.id}`} className="bid-education-reveal">{renderProgramDetails(program)}</div>}
                     </div>;
                   })}
                 </div>
@@ -199,6 +181,200 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           <ArrowUp className="h-4 w-4 text-cyan-300" />
           <span>Наверх</span>
         </button>
+      )}
+
+      {/* Program Details Modal (Calm warm-gray card with 3 readable tabs) */}
+      {selectedProgram && (
+        <div
+          className="fixed inset-0 z-50 bg-[#05081f]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+          onClick={() => setSelectedProgramId(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedProgram.title}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-3xl bg-[#eef2f7] text-[#1e293b] shadow-2xl border border-slate-300/80 animate-card-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="px-5 sm:px-7 pt-5 pb-4 bg-[#e4eaf2] border-b border-slate-300/70 flex items-start justify-between gap-3 shrink-0">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#1e3a8a] text-white text-xs font-extrabold">
+                    {selectedProgram.level}
+                  </span>
+                  <span className="font-mono-tabular text-xs font-extrabold text-[#334155]">
+                    {selectedProgram.code}
+                  </span>
+                  {selectedProgram.isNew && (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#ec4899] to-[#8b5cf6] text-white text-[11px] font-extrabold">
+                      Новый профиль
+                    </span>
+                  )}
+                </div>
+                <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#0f172a] leading-snug">
+                  {selectedProgram.id === 'bak-bid'
+                    ? 'Креативный менеджмент в библиотечно-информационной деятельности'
+                    : selectedProgram.title}
+                </h3>
+                <p className="text-xs sm:text-sm font-semibold text-[#475569]">
+                  {selectedProgram.profile}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProgramId(null)}
+                aria-label="Закрыть карточку направления"
+                className="w-9 h-9 rounded-full bg-white/80 hover:bg-white text-[#334155] flex items-center justify-center shrink-0 border border-slate-300/70 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Summary + 3 Tabs */}
+            <div className="px-5 sm:px-7 pt-4 pb-2 space-y-3.5 shrink-0">
+              <p className="text-sm leading-relaxed text-[#334155]">
+                {selectedProgram.summary}
+              </p>
+
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#dfe6f0]">
+                {(
+                  [
+                    ['learn', 'Чему научат', BookOpen],
+                    ['career', 'Кем работать', Briefcase],
+                    ['admission', 'Поступление', GraduationCap],
+                  ] as const
+                ).map(([tabId, label, Icon]) => {
+                  const active = activeProgramTab === tabId;
+                  return (
+                    <button
+                      key={tabId}
+                      type="button"
+                      onClick={() => setActiveProgramTab(tabId)}
+                      className={`min-h-[38px] px-2 sm:px-3 rounded-xl text-xs sm:text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        active
+                          ? 'bg-white text-[#1e3a8a] shadow-xs'
+                          : 'text-[#475569] hover:text-[#0f172a]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Tab Content (Scrollable, airy, easy to read) */}
+            <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-4">
+              {activeProgramTab === 'learn' && (
+                <div className="rounded-2xl bg-[#f7f9fc] border border-slate-200 p-4 sm:p-5 space-y-3">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-[#1e3a8a]">
+                    Ключевые навыки и дисциплины
+                  </div>
+                  <ul className="space-y-2.5 text-[14px] sm:text-[15px] leading-relaxed text-[#1e293b]">
+                    {selectedProgram.whatYouLearn.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-[#0284c7] shrink-0 mt-1" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {activeProgramTab === 'career' && (
+                <div className="space-y-4">
+                  <div className="rounded-2xl bg-[#f7f9fc] border border-slate-200 p-4 sm:p-5 space-y-2.5">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#6d28d9]">
+                      Кем можно работать
+                    </div>
+                    <ul className="space-y-2 text-[14px] sm:text-[15px] leading-relaxed text-[#1e293b]">
+                      {selectedProgram.careers.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 text-[#7c3aed] shrink-0 mt-1" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#f7f9fc] border border-slate-200 p-4 sm:p-5 space-y-2.5">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#0f766e]">
+                      Где можно работать
+                    </div>
+                    <ul className="space-y-2 text-[14px] sm:text-[15px] leading-relaxed text-[#1e293b]">
+                      {selectedProgram.whereToWork.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <MapPin className="w-4 h-4 text-[#0d9488] shrink-0 mt-1" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+
+              {activeProgramTab === 'admission' && (
+                <div className="rounded-2xl bg-[#f7f9fc] border border-slate-200 p-4 sm:p-5 space-y-4">
+                  <div>
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#0f766e]">
+                      Вступительные испытания
+                    </div>
+                    <div className="mt-1 text-[15px] font-bold text-[#0f172a] leading-relaxed">
+                      {selectedProgram.exams}
+                    </div>
+                  </div>
+                  <div className="border-t border-slate-200 pt-3">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#1e3a8a]">
+                      Форма и срок обучения
+                    </div>
+                    <div className="mt-1 text-[15px] font-bold text-[#0f172a] leading-relaxed">
+                      {selectedProgram.duration}
+                    </div>
+                  </div>
+                  <div className="border-t border-slate-200 pt-3">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#6d28d9]">
+                      Где проходит практика
+                    </div>
+                    <div className="mt-1 text-[15px] font-medium text-[#1e293b] leading-relaxed">
+                      {selectedProgram.practice}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="px-5 sm:px-7 py-4 bg-[#e4eaf2] border-t border-slate-300/70 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSelectedProgramId(null)}
+                className="min-h-[40px] px-4 rounded-xl bg-white hover:bg-slate-50 text-[#334155] text-xs sm:text-sm font-bold border border-slate-300/80 cursor-pointer"
+              >
+                Закрыть
+              </button>
+              {selectedProgram.linkedWorkshop && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const wId = selectedProgram.linkedWorkshop!;
+                    setSelectedProgramId(null);
+                    onNavigate({
+                      view: 'workshop',
+                      workshop: wId,
+                      task: getNextTaskIdx(wId),
+                    });
+                  }}
+                  className="min-h-[40px] px-5 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#4f46e5] hover:brightness-110 text-white text-xs sm:text-sm font-display font-extrabold inline-flex items-center gap-2 shadow-sm cursor-pointer"
+                >
+                  <span>Попробовать профессию в игре</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

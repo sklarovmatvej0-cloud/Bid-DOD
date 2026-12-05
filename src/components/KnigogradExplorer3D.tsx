@@ -1838,9 +1838,50 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                 </button>
               </div>
 
-              {/* Quick Presets */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {AVATAR_PRESETS.map((preset) => {
+              {/* Gender Tabs: Парень / Девушка */}
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-white/8 border border-white/12">
+                {(
+                  [
+                    ['male', 'Парень'],
+                    ['female', 'Девушка'],
+                  ] as const
+                ).map(([g, label]) => {
+                  const activeGender = (draftAvatar.gender ?? 'male') === g;
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => {
+                        const firstPreset = AVATAR_PRESETS.find((p) => p.gender === g) ?? AVATAR_PRESETS[0];
+                        const next: PlayerAvatarConfig = {
+                          presetId: firstPreset.presetId,
+                          gender: g,
+                          jacketHex: firstPreset.jacketHex,
+                          accentHex: firstPreset.accentHex,
+                          hairHex: firstPreset.hairHex,
+                          hairStyle: firstPreset.hairStyle,
+                          glasses: firstPreset.glasses,
+                          headphones: firstPreset.headphones,
+                          scarf: firstPreset.scarf,
+                        };
+                        setDraftAvatar(next);
+                        controllerRef.current?.setPlayerAvatar(next);
+                      }}
+                      className={`min-h-[36px] rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                        activeGender
+                          ? 'bg-gradient-to-r from-[#38bdf8] to-[#6366f1] text-white shadow-sm'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Quick Presets for Selected Gender */}
+              <div className="grid grid-cols-1 gap-2">
+                {AVATAR_PRESETS.filter((p) => p.gender === (draftAvatar.gender ?? 'male')).map((preset) => {
                   const active = draftAvatar.presetId === preset.presetId;
                   return (
                     <button
@@ -1849,6 +1890,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                       onClick={() => {
                         const next: PlayerAvatarConfig = {
                           presetId: preset.presetId,
+                          gender: preset.gender,
                           jacketHex: preset.jacketHex,
                           accentHex: preset.accentHex,
                           hairHex: preset.hairHex,

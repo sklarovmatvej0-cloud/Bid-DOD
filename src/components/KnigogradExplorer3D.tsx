@@ -1866,6 +1866,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                           headphones: firstPreset.headphones,
                           scarf: firstPreset.scarf,
                           hasBook: firstPreset.hasBook,
+                          hasLaptop: firstPreset.hasLaptop,
                         };
                         setDraftAvatar(next);
                         controllerRef.current?.setPlayerAvatar(next);
@@ -1902,6 +1903,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                           headphones: preset.headphones,
                           scarf: preset.scarf,
                           hasBook: preset.hasBook,
+                          hasLaptop: preset.hasLaptop,
                         };
                         setDraftAvatar(next);
                         controllerRef.current?.setPlayerAvatar(next);
@@ -1985,10 +1987,9 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                     {(
                       (draftAvatar.gender ?? 'male') === 'male'
                         ? ([
-                            ['quiff', 'Чёлка'],
-                            ['short', 'Короткая'],
-                            ['wavy', 'Волна'],
-                            ['bun', 'Пучок'],
+                            ['quiff', 'Кроп'],
+                            ['short', 'Полубокс'],
+                            ['long_m', 'Удлинённые'],
                           ] as [AvatarHairStyle, string][])
                         : ([
                             ['bob', 'Каре'],
@@ -2024,6 +2025,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                       ['headphones', 'Наушники'],
                       ['scarf', 'Шарф'],
                       ['hasBook', 'Книга в руке'],
+                      ['hasLaptop', 'Ноутбук'],
                     ] as const
                   ).map(([field, label]) => (
                     <button

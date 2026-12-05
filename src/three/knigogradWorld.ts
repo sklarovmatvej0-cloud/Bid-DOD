@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import mascotImage from '../landing/images/hero_mascot_right_1796074981257.jpg';
 import { MEDIA, STICKERS } from '../game/assets';
 import { DIORAMA_EVENTS, DioramaEventId } from '../game/dioramaEvents';
-import { WORKSHOPS } from '../game/knigogradData';
-import { KnigogradSave, WorkshopId } from '../game/knigogradTypes';
+import { DEFAULT_AVATAR, WORKSHOPS } from '../game/knigogradData';
+import { KnigogradSave, PlayerAvatarConfig, WorkshopId } from '../game/knigogradTypes';
 import {
   createAtriumTileTexture,
   createBrickWallTexture,
@@ -90,6 +90,7 @@ export interface KnigogradWorldHandles {
   stations: WorldStation[];
   colliders: AABB[];
   player: PlayerAvatarHandle;
+  setPlayerAvatar: (cfg: PlayerAvatarConfig) => void;
   npcs: NpcHandle[];
   guideDots: THREE.Mesh[];
   worldBounds: AABB;
@@ -112,6 +113,7 @@ export interface KnigogradWorldHandles {
     bidikRingMat: THREE.MeshStandardMaterial;
     archNeonMats: THREE.MeshStandardMaterial[];
     updateLiveScreens: (elapsed: number) => void;
+    updateCelebration: (elapsed: number, active: boolean) => void;
   };
 }
 
@@ -2689,20 +2691,42 @@ export function buildKnigogradWorld(
     guideDots.push(dot);
   }
 
-  /* ---- 6. PLAYABLE 3D STUDENT AVATAR (Stylish varsity jacket + red backpack + expressive face!) ---- */
-  const player = buildCharacter({
-    jacketHex: '#173766',
-    pantsHex: '#334155',
-    hairHex: '#432818',
-    accentHex: '#c41e2e',
-    hairStyle: 'quiff',
-    hasBackpack: true,
-    smile: 'happy',
-    scale: 1.0,
-  });
+  /* ---- 6. PLAYABLE 3D STUDENT AVATAR (Customizable jacket, backpack, hair & accessories!) ---- */
+  const makePlayerMesh = (cfg: PlayerAvatarConfig) =>
+    buildCharacter({
+      jacketHex: cfg.jacketHex,
+      pantsHex: '#334155',
+      hairHex: cfg.hairHex,
+      accentHex: cfg.accentHex,
+      hairStyle: cfg.hairStyle,
+      glasses: cfg.glasses,
+      headphones: cfg.headphones,
+      scarf: cfg.scarf,
+      hasBackpack: true,
+      smile: 'happy',
+      scale: 1.0,
+    });
+  const player = makePlayerMesh(save.avatar ?? DEFAULT_AVATAR);
   player.root.position.set(0, 0, 5.4);
   player.root.rotation.y = Math.PI;
   root.add(player.root);
+
+  const setPlayerAvatar = (cfg: PlayerAvatarConfig) => {
+    const prevPos = player.root.position.clone();
+    const prevRotY = player.root.rotation.y;
+    root.remove(player.root);
+    const next = makePlayerMesh(cfg);
+    next.root.position.copy(prevPos);
+    next.root.rotation.y = prevRotY;
+    root.add(next.root);
+    player.root = next.root;
+    player.bodyGroup = next.bodyGroup;
+    player.leftLeg = next.leftLeg;
+    player.rightLeg = next.rightLeg;
+    player.leftArm = next.leftArm;
+    player.rightArm = next.rightArm;
+    player.headGroup = next.headGroup;
+  };
 
   /* ---- 7. LIVE DIORAMA EVENT 3D PROPS, ACTORS & CELEBRATION PARTICLES ---- */
   const eventClickables: THREE.Object3D[] = [];
@@ -3003,6 +3027,54 @@ export function buildKnigogradWorld(
     }
   };
 
+  /* ---- 8. ALL-12-COMPLETED 3D CELEBRATION CONFETTI & FIREWORKS ---- */
+  const celebrationGroup = new THREE.Group();
+  celebrationGroup.visible = false;
+  const confettiPalette = ['#38bdf8', '#ffd66b', '#f43f5e', '#a855f7', '#4ade80', '#fb923c'];
+  const confettiGeo = new THREE.PlaneGeometry(0.16, 0.09);
+  const confettiItems: {
+    mesh: THREE.Mesh;
+    baseX: number;
+    baseZ: number;
+    phase: number;
+    speed: number;
+  }[] = [];
+  for (let i = 0; i < 96; i++) {
+    const mat = new THREE.MeshBasicMaterial({
+      color: confettiPalette[i % confettiPalette.length],
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.92,
+    });
+    const m = new THREE.Mesh(confettiGeo, mat);
+    const bx = (((i * 73) % 240) / 240 - 0.5) * 23;
+    const bz = (((i * 41) % 140) / 140 - 0.5) * 12;
+    m.position.set(bx, 1.5 + (i % 9) * 0.55, bz);
+    celebrationGroup.add(m);
+    confettiItems.push({
+      mesh: m,
+      baseX: bx,
+      baseZ: bz,
+      phase: i * 0.47,
+      speed: 0.55 + (i % 5) * 0.14,
+    });
+  }
+  root.add(celebrationGroup);
+
+  const updateCelebration = (elapsed: number, active: boolean) => {
+    celebrationGroup.visible = active;
+    if (!active) return;
+    for (let i = 0; i < confettiItems.length; i++) {
+      const c = confettiItems[i];
+      const cycle = ((elapsed * c.speed + c.phase) % 5.6) / 5.6;
+      c.mesh.position.y = 6.2 - cycle * 5.2;
+      c.mesh.position.x = c.baseX + Math.sin(elapsed * 2.1 + c.phase) * 0.35;
+      c.mesh.position.z = c.baseZ + Math.cos(elapsed * 1.7 + c.phase) * 0.25;
+      c.mesh.rotation.x = elapsed * 3.2 + c.phase;
+      c.mesh.rotation.y = elapsed * 2.6 + c.phase * 0.7;
+    }
+  };
+
   return {
     root,
     floorClickables,
@@ -3012,6 +3084,7 @@ export function buildKnigogradWorld(
     stations,
     colliders,
     player,
+    setPlayerAvatar,
     npcs,
     guideDots,
     worldBounds: { minX: -14.3, maxX: 14.3, minZ: -9.2, maxZ: 8.4 },
@@ -3054,6 +3127,7 @@ export function buildKnigogradWorld(
       bidikRingMat,
       archNeonMats,
       updateLiveScreens,
+      updateCelebration,
     },
   };
 }

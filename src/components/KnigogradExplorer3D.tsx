@@ -1771,7 +1771,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
             </button>
             <button
               type="button"
-              title="Настроить внешний вид студента"
+              title="Выбрать образ будущего специалиста"
               onClick={() => setAvatarModalOpen(true)}
               className="h-8 px-2.5 rounded-lg text-white/85 hover:text-white hover:bg-white/15 text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
@@ -1950,7 +1950,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                     Образы 3 направлений кафедры БИД
                   </div>
                   <h3 className="font-display text-xl font-extrabold leading-tight mt-0.5">
-                    Выбери стиль своего студента
+                    Выбери образ будущего специалиста
                   </h3>
                 </div>
                 <button

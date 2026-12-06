@@ -570,20 +570,23 @@ function buildCharacter(options: {
   hairCrown.castShadow = true;
   hairGroup.add(hairCrown);
 
-  // Swept front fringe / bangs
-  const bangL = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.11, 6, 10), hairMat);
-  bangL.position.set(-0.085, 0.39, 0.13);
-  bangL.rotation.set(0.35, 0.25, 0.85);
-  const bangR = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.095, 6, 10), hairMat);
-  bangR.position.set(0.095, 0.385, 0.125);
-  bangR.rotation.set(0.32, -0.2, -0.78);
+  // Smooth front fringe / bangs tucked neatly along the forehead (no protruding horns)
+  const bangL = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.085, 6, 10), hairMat);
+  bangL.scale.set(0.85, 1.0, 0.65);
+  bangL.position.set(-0.075, 0.355, 0.155);
+  bangL.rotation.set(0.25, 0.32, 1.18);
+  const bangR = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.08, 6, 10), hairMat);
+  bangR.scale.set(0.85, 1.0, 0.65);
+  bangR.position.set(0.078, 0.352, 0.155);
+  bangR.rotation.set(0.25, -0.32, -1.18);
   hairGroup.add(bangL, bangR);
 
   const style = options.hairStyle ?? 'quiff';
   if (style === 'quiff') {
-    const crest = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.14, 8, 12), hairMat);
-    crest.position.set(-0.02, 0.445, 0.06);
-    crest.rotation.set(0.45, 0.18, 0.52);
+    const crest = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.11, 8, 12), hairMat);
+    crest.scale.set(1.1, 0.75, 1.0);
+    crest.position.set(0, 0.405, 0.075);
+    crest.rotation.set(0.95, 0.1, 0.15);
     const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12), hairMat);
     backTrim.scale.set(0.95, 0.85, 0.72);
     backTrim.position.set(0, 0.23, -0.09);
@@ -594,9 +597,10 @@ function buildCharacter(options: {
     backTrim.position.set(0, 0.24, -0.07);
     hairGroup.add(backTrim);
   } else if (style === 'long_m') {
-    const topVol = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.16, 8, 12), hairMat);
-    topVol.position.set(0, 0.43, 0.02);
-    topVol.rotation.x = 0.25;
+    const topVol = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.13, 8, 12), hairMat);
+    topVol.scale.set(1.15, 0.72, 1.0);
+    topVol.position.set(0, 0.395, 0.02);
+    topVol.rotation.x = 0.45;
     const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.215, 14, 12), hairMat);
     backTrim.scale.set(1.02, 1.05, 0.85);
     backTrim.position.set(0, 0.21, -0.09);

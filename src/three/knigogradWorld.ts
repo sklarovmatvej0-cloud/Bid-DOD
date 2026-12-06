@@ -241,6 +241,8 @@ function buildCharacter(options: {
   hasBackpack?: boolean;
   hasBook?: boolean;
   hasLaptop?: boolean;
+  hasCamera?: boolean;
+  hasCoffee?: boolean;
   smile?: 'happy' | 'gentle' | 'focused';
   scale?: number;
 }): PlayerAvatarHandle {
@@ -436,6 +438,68 @@ function buildCharacter(options: {
     heldLaptop.rotation.set(0.18, 0.05, -0.08);
     rightArm.add(heldLaptop);
   }
+  if (options.hasCoffee) {
+    const coffeeGroup = new THREE.Group();
+    const cup = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.042, 0.032, 0.125, 12),
+      makeMat({ color: '#f8fafc', roughness: 0.55 })
+    );
+    const sleeve = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.043, 0.039, 0.055, 12),
+      makeMat({ color: '#c89b6e', roughness: 0.85 })
+    );
+    sleeve.position.y = -0.005;
+    const lid = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.046, 0.046, 0.018, 12),
+      makeMat({ color: '#1e293b', roughness: 0.45 })
+    );
+    lid.position.y = 0.068;
+    coffeeGroup.add(cup, sleeve, lid);
+    if (options.hasLaptop && !options.hasBook) {
+      coffeeGroup.position.set(0.01, -0.43, 0.07);
+      coffeeGroup.rotation.set(0.18, 0, 0);
+      leftArm.add(coffeeGroup);
+    } else {
+      coffeeGroup.position.set(-0.01, -0.43, 0.08);
+      coffeeGroup.rotation.set(0.18, 0, 0);
+      rightArm.add(coffeeGroup);
+    }
+  }
+  if (options.hasCamera) {
+    const camGroup = new THREE.Group();
+    const camStrap = new THREE.Mesh(
+      new THREE.TorusGeometry(0.16, 0.01, 6, 18, Math.PI * 1.15),
+      frameMat
+    );
+    camStrap.rotation.x = Math.PI / 2 - 0.38;
+    camStrap.rotation.z = -0.2;
+    camStrap.position.set(0, 1.04, 0.05);
+    const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.078, 0.045), frameMat);
+    camBody.position.set(-0.035, 0.87, 0.215);
+    camBody.rotation.y = -0.15;
+    const camTop = new THREE.Mesh(
+      new THREE.BoxGeometry(0.127, 0.02, 0.047),
+      makeMat({ color: '#cbd5e1', roughness: 0.3, metalness: 0.7 })
+    );
+    camTop.position.set(0, 0.034, 0);
+    camBody.add(camTop);
+    const lens = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.026, 0.028, 0.038, 14),
+      makeMat({ color: '#0f172a', roughness: 0.2, metalness: 0.8 })
+    );
+    lens.rotation.x = Math.PI / 2;
+    lens.position.set(0.01, -0.005, 0.032);
+    camBody.add(lens);
+    const glass = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.018, 0.006, 12),
+      makeMat({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.45, roughness: 0.15 })
+    );
+    glass.rotation.x = Math.PI / 2;
+    glass.position.set(0.01, -0.005, 0.052);
+    camBody.add(glass);
+    camGroup.add(camStrap, camBody);
+    bodyGroup.add(camGroup);
+  }
   bodyGroup.add(leftArm, rightArm);
 
   // Sculpted expressive head with painted face, ears, nose, hair & optional glasses
@@ -593,6 +657,26 @@ function buildCharacter(options: {
   bodyGroup.add(headGroup);
 
   return { root, bodyGroup, leftLeg, rightLeg, leftArm, rightArm, headGroup };
+}
+
+export function createPlayerAvatarMesh(cfg: PlayerAvatarConfig): PlayerAvatarHandle {
+  return buildCharacter({
+    jacketHex: cfg.jacketHex,
+    pantsHex: '#334155',
+    hairHex: cfg.hairHex,
+    accentHex: cfg.accentHex,
+    hairStyle: cfg.hairStyle,
+    glasses: cfg.glasses,
+    headphones: cfg.headphones,
+    scarf: cfg.scarf,
+    hasBackpack: true,
+    hasBook: cfg.hasBook,
+    hasLaptop: cfg.hasLaptop,
+    hasCamera: cfg.hasCamera,
+    hasCoffee: cfg.hasCoffee,
+    smile: 'happy',
+    scale: 1.0,
+  });
 }
 
 /**
@@ -2773,22 +2857,7 @@ export function buildKnigogradWorld(
   }
 
   /* ---- 6. PLAYABLE 3D STUDENT AVATAR (Customizable jacket, backpack, hair & accessories!) ---- */
-  const makePlayerMesh = (cfg: PlayerAvatarConfig) =>
-    buildCharacter({
-      jacketHex: cfg.jacketHex,
-      pantsHex: '#334155',
-      hairHex: cfg.hairHex,
-      accentHex: cfg.accentHex,
-      hairStyle: cfg.hairStyle,
-      glasses: cfg.glasses,
-      headphones: cfg.headphones,
-      scarf: cfg.scarf,
-      hasBackpack: true,
-      hasBook: cfg.hasBook,
-      hasLaptop: cfg.hasLaptop,
-      smile: 'happy',
-      scale: 1.0,
-    });
+  const makePlayerMesh = (cfg: PlayerAvatarConfig) => createPlayerAvatarMesh(cfg);
   const player = makePlayerMesh(save.avatar ?? DEFAULT_AVATAR);
   player.root.position.set(0, 0, 5.4);
   player.root.rotation.y = Math.PI;

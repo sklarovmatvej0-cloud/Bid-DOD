@@ -1950,7 +1950,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         {/* Future Specialist Character Customization Modal */}
         {avatarModalOpen && (
           <div className="absolute inset-0 z-30 bg-[#070f24]/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
-            <div className="w-full max-w-3xl rounded-3xl border border-cyan-300/40 bg-[#0b133b]/97 text-white p-4 sm:p-6 shadow-[0_0_48px_rgba(56,189,248,0.32)] space-y-4 animate-card-in max-h-[94%] overflow-y-auto">
+            <div className="w-full max-w-3xl rounded-3xl border border-cyan-300/40 bg-[#0b133b]/97 text-white p-4 sm:p-5 shadow-[0_0_48px_rgba(56,189,248,0.32)] space-y-3 animate-card-in max-h-[96%] overflow-y-auto">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-xl sm:text-2xl font-extrabold leading-tight">
                   Выбери образ будущего специалиста

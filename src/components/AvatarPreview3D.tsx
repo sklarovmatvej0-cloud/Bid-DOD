@@ -159,7 +159,7 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({ avatar }) => {
   }, [avatar]);
 
   return (
-    <div className="relative w-full h-[250px] sm:h-[320px] rounded-2xl border border-cyan-400/25 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.18),rgba(10,18,52,0.85)_72%)] overflow-hidden select-none">
+    <div className="relative w-full h-[230px] sm:h-[268px] rounded-2xl border border-cyan-400/25 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.18),rgba(10,18,52,0.85)_72%)] overflow-hidden select-none">
       <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
       <div className="pointer-events-none absolute bottom-2.5 inset-x-0 text-center text-[11px] font-semibold text-cyan-200/75">
         Покрути героя мышкой или пальцем

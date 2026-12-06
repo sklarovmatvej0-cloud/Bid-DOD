@@ -51,6 +51,8 @@ export interface PlayerAvatarConfig {
   scarf: boolean;
   hasBook?: boolean;
   hasLaptop?: boolean;
+  hasCamera?: boolean;
+  hasCoffee?: boolean;
 }
 
 export interface KnigogradSave {

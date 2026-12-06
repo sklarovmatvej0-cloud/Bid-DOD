@@ -2830,6 +2830,164 @@ export function buildKnigogradWorld(
     labelY: 2.25,
   });
 
+  /* ---- 4B. EXTRA ARCHITECTURAL & ATMOSPHERIC DECOR (GLOBE, FLOOR LAMP, MOODBOARD, LANTERNS, SUNBEAMS) ---- */
+  // 1) Vintage Library Globe on turned oak stand in Library front-left corner
+  const globeGroup = new THREE.Group();
+  globeGroup.position.set(-13.8, 0, 5.2);
+  const gBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.08, 16), oakMat);
+  gBase.position.y = 0.04;
+  const gStem = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.72, 12), oakMat);
+  gStem.position.y = 0.42;
+  const gRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.022, 10, 28), brassMat);
+  gRing.position.y = 1.02;
+  gRing.rotation.z = 0.35;
+  const gSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(0.31, 20, 16),
+    makeMat({ color: '#0284c7', roughness: 0.32, metalness: 0.12 })
+  );
+  gSphere.position.y = 1.02;
+  gSphere.castShadow = true;
+  // Stylized continent patches on the globe
+  const landMat = makeMat({ color: '#34d399', roughness: 0.65 });
+  [
+    [0.14, 0.08, 0.25],
+    [-0.18, 0.12, 0.21],
+    [0.05, -0.14, -0.26],
+  ].forEach(([lx, ly, lz]) => {
+    const patch = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), landMat);
+    patch.scale.set(1.2, 0.8, 0.5);
+    patch.position.set(lx, 1.02 + ly, lz);
+    globeGroup.add(patch);
+  });
+  globeGroup.add(gBase, gStem, gRing, gSphere);
+  root.add(globeGroup);
+
+  // 2) Warm Brass Floor Lamp + Book Stack in Atrium front-left corner
+  const floorLamp = new THREE.Group();
+  floorLamp.position.set(-3.8, 0, 5.2);
+  const flBase = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.06, 18), brassMat);
+  flBase.position.y = 0.03;
+  const flPole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.035, 2.05, 10), brassMat);
+  flPole.position.y = 1.06;
+  const flShade = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.36, 0.36, 20, 1, true),
+    makeMat({
+      color: '#fef3c7',
+      emissive: '#fbbf24',
+      emissiveIntensity: 0.72,
+      roughness: 0.4,
+      side: THREE.DoubleSide,
+    })
+  );
+  flShade.position.y = 2.08;
+  const flTopCap = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20), brassMat);
+  flTopCap.rotation.x = -Math.PI / 2;
+  flTopCap.position.y = 2.26;
+  floorLamp.add(flBase, flPole, flShade, flTopCap);
+  // Decorative book stack beside the lamp
+  [
+    { y: 0.06, col: '#0ea5e9', rot: 0.12 },
+    { y: 0.15, col: '#f472b6', rot: -0.18 },
+    { y: 0.24, col: '#fbbf24', rot: 0.05 },
+  ].forEach((b) => {
+    const bk = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.085, 0.24),
+      makeMat({ color: b.col, roughness: 0.6 })
+    );
+    bk.position.set(0.38, b.y, 0.12);
+    bk.rotation.y = b.rot;
+    bk.castShadow = true;
+    floorLamp.add(bk);
+  });
+  root.add(floorLamp);
+
+  // 3) Editorial Moodboard Easel in Workshop 2 back-right corner
+  const easelGroup = new THREE.Group();
+  easelGroup.position.set(4.05, 0, -6.25);
+  easelGroup.rotation.y = -0.52;
+  [
+    [-0.28, 1.0, 0.18, 0.14, 0.12],
+    [0.28, 1.0, 0.18, 0.14, -0.12],
+    [0, 1.0, -0.26, -0.22, 0],
+  ].forEach(([lx, ly, lz, rx, rz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 2.08, 8), oakMat);
+    leg.position.set(lx, ly, lz);
+    leg.rotation.set(rx, 0, rz);
+    easelGroup.add(leg);
+  });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.85, 0.05), oakMat);
+  board.position.set(0, 1.45, 0.05);
+  board.rotation.x = -0.1;
+  const cork = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.04, 0.74),
+    makeMat({ color: '#e2e8f0', roughness: 0.8 })
+  );
+  cork.position.set(0, 0, 0.028);
+  board.add(cork);
+  [
+    [-0.26, 0.16, '#38bdf8'],
+    [0.24, 0.16, '#f472b6'],
+    [-0.26, -0.16, '#a78bfa'],
+    [0.24, -0.16, '#34d399'],
+  ].forEach(([cx, cy, col], idx) => {
+    const card = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.38, 0.24),
+      makeMat({ color: col as string, emissive: col as string, emissiveIntensity: 0.18, roughness: 0.45 })
+    );
+    card.position.set(cx as number, cy as number, 0.032);
+    card.rotation.z = idx % 2 === 0 ? 0.04 : -0.05;
+    board.add(card);
+  });
+  easelGroup.add(board);
+  root.add(easelGroup);
+
+  // 4) Floating Glowing Festival Lanterns in Biblionoch Hall (Workshop 3)
+  [
+    [8.2, 3.85, -2.6, '#38bdf8'],
+    [10.8, 4.05, -0.8, '#f472b6'],
+    [12.8, 3.75, -2.2, '#a78bfa'],
+    [9.4, 3.95, 1.6, '#fbbf24'],
+    [12.2, 3.9, 1.8, '#34d399'],
+  ].forEach(([lx, ly, lz, col]) => {
+    const lantern = new THREE.Group();
+    lantern.position.set(lx as number, ly as number, lz as number);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.0, 6), darkMetalMat);
+    cord.position.y = 0.5;
+    const orb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 16, 12),
+      makeMat({
+        color: col as string,
+        emissive: col as string,
+        emissiveIntensity: 0.85,
+        transparent: true,
+        opacity: 0.88,
+        roughness: 0.2,
+      })
+    );
+    lantern.add(cord, orb);
+    root.add(lantern);
+  });
+
+  // 5) Soft Volumetric Sunbeams filtering from high atrium windows
+  const hallBeamMat = new THREE.MeshBasicMaterial({
+    color: '#fff7ed',
+    transparent: true,
+    opacity: 0.038,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  [
+    [-10.2, 2.7, -1.0, 0.18],
+    [0.0, 2.7, 0.5, -0.14],
+    [10.2, 2.7, -0.5, 0.16],
+  ].forEach(([bx, by, bz, rotZ]) => {
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 2.2, 5.6, 18, 1, true), hallBeamMat);
+    beam.position.set(bx, by, bz);
+    beam.rotation.z = rotZ;
+    root.add(beam);
+  });
+
   /* ---- 5. GLOWING GOLDEN GUIDE DOTS ON FLOOR ---- */
   const guideDots: THREE.Mesh[] = [];
   const dotGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.03, 16);

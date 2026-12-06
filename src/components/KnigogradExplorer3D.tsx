@@ -2064,7 +2064,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-indigo-100/90">Форма:</span>
+                      <span className="text-[11px] font-bold text-indigo-100/90">Куртка:</span>
                       <div className="flex items-center gap-1.5">
                         {['#0f4c5c', '#13294b', '#312e81', '#115e59', '#9f1239', '#1e3a8a'].map((hex) => (
                           <button
@@ -2086,7 +2086,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-indigo-100/90">Акцент:</span>
+                      <span className="text-[11px] font-bold text-indigo-100/90">Рюкзак и кеды:</span>
                       <div className="flex items-center gap-1.5">
                         {['#d97706', '#c41e2e', '#38bdf8', '#ffd66b', '#f59e0b', '#2dd4bf'].map((hex) => (
                           <button

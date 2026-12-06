@@ -44,7 +44,7 @@ export function HowToPlaySection({ onScrollToTracks, onOpenPrizes }: HowToPlaySe
               <h3 className="font-[var(--font-display)] text-[17px] font-extrabold leading-snug text-white">
                 1. Пройди три проф-трека
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-indigo-100/85">
+              <p className="mt-2 text-sm leading-relaxed text-indigo-100/85 text-justify">
                 Выполни задания всех трёх направлений, чтобы пройти игру до конца.
               </p>
             </div>
@@ -70,7 +70,7 @@ export function HowToPlaySection({ onScrollToTracks, onOpenPrizes }: HowToPlaySe
               <h3 className="font-[var(--font-display)] text-[17px] font-extrabold leading-snug text-white">
                 2. Зарабатывай библики
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-indigo-100/85">
+              <p className="mt-2 text-sm leading-relaxed text-indigo-100/85 text-justify">
                 За выполнение заданий получай библики. Чем меньше ошибок и подсказок, тем больше награда.
               </p>
             </div>
@@ -96,7 +96,7 @@ export function HowToPlaySection({ onScrollToTracks, onOpenPrizes }: HowToPlaySe
               <h3 className="font-[var(--font-display)] text-[17px] font-extrabold leading-snug text-white">
                 3. Обменивай на призы
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-indigo-100/85">
+              <p className="mt-2 text-sm leading-relaxed text-indigo-100/85 text-justify">
                 После прохождения всех заданий обменяй заработанные библики на призы на площадке кафедры БИД.
               </p>
             </div>

@@ -185,11 +185,16 @@ export function HeroSection({ onStartGame, onOpenPrizes }: HeroSectionProps) {
             </div>
 
             {/* Welcome Description */}
-            <p className="mt-5 text-[15px] sm:text-[16px] leading-[1.6] text-indigo-100/90">
-              Добро пожаловать в «Инфополис БИД»! Здесь тебя ждёт знакомство с тремя направлениями подготовки кафедры:
-              библиотечно-информационной деятельностью, издательским делом и креативным менеджментом. Попробуй себя в
-              разных профессиональных ролях и узнай, что скрывается за каждой!
-            </p>
+            <div className="mt-5 space-y-2 text-[15px] sm:text-[16px] leading-[1.65] text-indigo-100/90">
+              <p className="font-bold text-white">
+                Добро пожаловать в «Инфополис БИД»!
+              </p>
+              <p className="text-justify">
+                Здесь тебя ждёт знакомство с тремя направлениями подготовки кафедры:
+                библиотечно-информационной деятельностью, издательским делом и креативным менеджментом.
+                Попробуй себя в разных профессиональных ролях и узнай, что скрывается за каждой!
+              </p>
+            </div>
 
             {/* Primary CTA Button */}
             <div className="mt-7 flex justify-center sm:justify-start">

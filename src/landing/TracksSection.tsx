@@ -123,7 +123,7 @@ export function TracksSection({ trackScores, completedCounts, onSelectTrack }: T
                   <h3 className="font-[var(--font-display)] text-[21px] sm:text-[22px] font-extrabold leading-[1.2] text-white">
                     {track.title}
                   </h3>
-                  <p className="mt-3 text-[14px] sm:text-[14.5px] leading-[1.58] text-white/85">
+                  <p className="mt-3 text-[14px] sm:text-[14.5px] leading-[1.6] text-white/85 text-justify">
                     {track.description}
                   </p>
                 </div>

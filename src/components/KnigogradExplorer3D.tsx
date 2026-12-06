@@ -5,15 +5,22 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  BookOpen,
+  Camera,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Coffee,
   Footprints,
   Gift,
+  Glasses,
   GraduationCap,
+  Headphones,
+  Info,
+  Laptop,
   Maximize2,
   RotateCcw,
   RotateCw,
@@ -21,6 +28,7 @@ import {
   Trophy,
   User,
 } from 'lucide-react';
+import { AvatarPreview3D } from './AvatarPreview3D';
 import { STICKERS } from '../game/assets';
 import { AVATAR_PRESETS, DEFAULT_AVATAR, WORKSHOPS } from '../game/knigogradData';
 import {
@@ -1940,18 +1948,18 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
           </div>
         )}
 
-        {/* Student Character Customization Modal */}
+        {/* Future Specialist Character Customization Modal */}
         {avatarModalOpen && (
-          <div className="absolute inset-0 z-30 bg-[#070f24]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-            <div className="w-full max-w-lg rounded-3xl border border-cyan-300/40 bg-[#0e1542]/96 text-white p-5 sm:p-6 shadow-[0_0_40px_rgba(56,189,248,0.3)] space-y-4 animate-card-in max-h-[92%] overflow-y-auto">
+          <div className="absolute inset-0 z-30 bg-[#070f24]/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+            <div className="w-full max-w-3xl rounded-3xl border border-cyan-300/40 bg-[#0b133b]/97 text-white p-4 sm:p-6 shadow-[0_0_48px_rgba(56,189,248,0.32)] space-y-4 animate-card-in max-h-[94%] overflow-y-auto">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
-                    Образы 3 направлений кафедры БИД
-                  </div>
-                  <h3 className="font-display text-xl font-extrabold leading-tight mt-0.5">
+                  <h3 className="font-display text-xl sm:text-2xl font-extrabold leading-tight">
                     Выбери образ будущего специалиста
                   </h3>
+                  <p className="text-xs sm:text-sm text-indigo-100/80 mt-0.5">
+                    Выбор займёт пару секунд — образ задаёт стиль героя и аксессуары.
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -1967,7 +1975,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
               </div>
 
               {/* Gender Tabs: Парень / Девушка */}
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-white/8 border border-white/12">
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white/8 border border-white/12">
                 {(
                   [
                     ['male', 'Парень'],
@@ -1993,11 +2001,13 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                           scarf: firstPreset.scarf,
                           hasBook: firstPreset.hasBook,
                           hasLaptop: firstPreset.hasLaptop,
+                          hasCamera: firstPreset.hasCamera,
+                          hasCoffee: firstPreset.hasCoffee,
                         };
                         setDraftAvatar(next);
                         controllerRef.current?.setPlayerAvatar(next);
                       }}
-                      className={`min-h-[42px] rounded-xl text-sm font-extrabold transition-all cursor-pointer ${
+                      className={`min-h-[40px] rounded-xl text-sm font-extrabold transition-all cursor-pointer ${
                         activeGender
                           ? 'bg-gradient-to-r from-[#38bdf8] to-[#6366f1] text-white shadow-sm'
                           : 'text-white/80 hover:text-white hover:bg-white/10'
@@ -2009,172 +2019,229 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                 })}
               </div>
 
-              {/* Quick Presets for Selected Gender */}
-              <div className="grid grid-cols-1 gap-2.5">
-                {AVATAR_PRESETS.filter((p) => p.gender === (draftAvatar.gender ?? 'male')).map((preset) => {
-                  const active = draftAvatar.presetId === preset.presetId;
-                  return (
-                    <button
-                      key={preset.presetId}
-                      type="button"
-                      onClick={() => {
-                        const next: PlayerAvatarConfig = {
-                          presetId: preset.presetId,
-                          gender: preset.gender,
-                          jacketHex: preset.jacketHex,
-                          accentHex: preset.accentHex,
-                          hairHex: preset.hairHex,
-                          hairStyle: preset.hairStyle,
-                          glasses: preset.glasses,
-                          headphones: preset.headphones,
-                          scarf: preset.scarf,
-                          hasBook: preset.hasBook,
-                          hasLaptop: preset.hasLaptop,
-                        };
-                        setDraftAvatar(next);
-                        controllerRef.current?.setPlayerAvatar(next);
-                      }}
-                      className={`text-left rounded-2xl p-3 border transition-all cursor-pointer ${
-                        active
-                          ? 'bg-cyan-400/20 border-cyan-300 shadow-[0_0_16px_rgba(56,189,248,0.28)]'
-                          : 'bg-white/6 border-white/12 hover:bg-white/12'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className="w-5 h-5 rounded-full border border-white/60 shrink-0"
-                          style={{ backgroundColor: preset.jacketHex }}
-                        />
-                        <span
-                          className="w-4 h-4 rounded-full border border-white/60 shrink-0 -ml-3.5"
-                          style={{ backgroundColor: preset.accentHex }}
-                        />
-                        <span className="text-sm font-extrabold text-white truncate">
-                          {preset.label}
-                        </span>
+              {/* Two-column layout: 3D Preview on left, Track & Accessories on right */}
+              <div className="grid grid-cols-1 md:grid-cols-[250px_1fr] gap-4 items-start">
+                <div className="space-y-3">
+                  <AvatarPreview3D avatar={draftAvatar} />
+
+                  {/* Compact Hair & Colors */}
+                  <div className="rounded-2xl bg-white/6 border border-white/12 p-3 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="text-[11px] font-bold text-indigo-100/90">Причёска:</span>
+                      <div className="flex flex-wrap gap-1">
+                        {(
+                          (draftAvatar.gender ?? 'male') === 'male'
+                            ? ([
+                                ['quiff', 'Кроп'],
+                                ['short', 'Полубокс'],
+                                ['long_m', 'Удлинённые'],
+                              ] as [AvatarHairStyle, string][])
+                            : ([
+                                ['bob', 'Каре'],
+                                ['ponytail', 'Хвост'],
+                                ['bun', 'Пучок'],
+                                ['wavy', 'Локоны'],
+                              ] as [AvatarHairStyle, string][])
+                        ).map(([st, label]) => (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() => {
+                              const next = { ...draftAvatar, presetId: 'custom', hairStyle: st };
+                              setDraftAvatar(next);
+                              controllerRef.current?.setPlayerAvatar(next);
+                            }}
+                            className={`px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                              draftAvatar.hairStyle === st
+                                ? 'bg-cyan-400 text-[#0e1542]'
+                                : 'bg-white/10 text-white/85 hover:bg-white/20'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
                       </div>
-                      <div className="text-xs text-indigo-100/90 mt-1 leading-relaxed">
-                        {preset.tagline}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-indigo-100/90">Форма:</span>
+                      <div className="flex items-center gap-1.5">
+                        {['#0f4c5c', '#13294b', '#312e81', '#115e59', '#9f1239', '#1e3a8a'].map((hex) => (
+                          <button
+                            key={hex}
+                            type="button"
+                            onClick={() => {
+                              const next = { ...draftAvatar, presetId: 'custom', jacketHex: hex };
+                              setDraftAvatar(next);
+                              controllerRef.current?.setPlayerAvatar(next);
+                            }}
+                            className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                              draftAvatar.jacketHex === hex ? 'border-white scale-110' : 'border-white/35'
+                            }`}
+                            style={{ backgroundColor: hex }}
+                            aria-label={`Цвет куртки ${hex}`}
+                          />
+                        ))}
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
+                    </div>
 
-              {/* Fine-tune Colors & Accessories */}
-              <div className="rounded-2xl bg-white/6 border border-white/12 p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-indigo-100">Куртка:</span>
-                  <div className="flex items-center gap-2">
-                    {['#0f4c5c', '#13294b', '#312e81', '#115e59', '#9f1239', '#1e3a8a'].map((hex) => (
-                      <button
-                        key={hex}
-                        type="button"
-                        onClick={() => {
-                          const next = { ...draftAvatar, presetId: 'custom', jacketHex: hex };
-                          setDraftAvatar(next);
-                          controllerRef.current?.setPlayerAvatar(next);
-                        }}
-                        className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
-                          draftAvatar.jacketHex === hex ? 'border-white scale-110' : 'border-white/35'
-                        }`}
-                        style={{ backgroundColor: hex }}
-                        aria-label={`Цвет куртки ${hex}`}
-                      />
-                    ))}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-indigo-100/90">Акцент:</span>
+                      <div className="flex items-center gap-1.5">
+                        {['#d97706', '#c41e2e', '#38bdf8', '#ffd66b', '#f59e0b', '#2dd4bf'].map((hex) => (
+                          <button
+                            key={hex}
+                            type="button"
+                            onClick={() => {
+                              const next = { ...draftAvatar, presetId: 'custom', accentHex: hex };
+                              setDraftAvatar(next);
+                              controllerRef.current?.setPlayerAvatar(next);
+                            }}
+                            className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                              draftAvatar.accentHex === hex ? 'border-white scale-110' : 'border-white/35'
+                            }`}
+                            style={{ backgroundColor: hex }}
+                            aria-label={`Цвет рюкзака и кед ${hex}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-indigo-100">Рюкзак и кеды:</span>
-                  <div className="flex items-center gap-2">
-                    {['#d97706', '#c41e2e', '#38bdf8', '#ffd66b', '#f59e0b', '#2dd4bf'].map((hex) => (
-                      <button
-                        key={hex}
-                        type="button"
-                        onClick={() => {
-                          const next = { ...draftAvatar, presetId: 'custom', accentHex: hex };
-                          setDraftAvatar(next);
-                          controllerRef.current?.setPlayerAvatar(next);
-                        }}
-                        className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
-                          draftAvatar.accentHex === hex ? 'border-white scale-110' : 'border-white/35'
-                        }`}
-                        style={{ backgroundColor: hex }}
-                        aria-label={`Цвет рюкзака ${hex}`}
-                      />
-                    ))}
+                {/* Right column: Track Presets + Accessories */}
+                <div className="space-y-4">
+                  <div>
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-100/90 mb-2">
+                      Выбери трек
+                    </div>
+                    <div className="grid grid-cols-1 gap-2">
+                      {AVATAR_PRESETS.filter((p) => p.gender === (draftAvatar.gender ?? 'male')).map((preset) => {
+                        const active = draftAvatar.presetId === preset.presetId;
+                        return (
+                          <button
+                            key={preset.presetId}
+                            type="button"
+                            onClick={() => {
+                              const next: PlayerAvatarConfig = {
+                                presetId: preset.presetId,
+                                gender: preset.gender,
+                                jacketHex: preset.jacketHex,
+                                accentHex: preset.accentHex,
+                                hairHex: preset.hairHex,
+                                hairStyle: preset.hairStyle,
+                                glasses: preset.glasses,
+                                headphones: preset.headphones,
+                                scarf: preset.scarf,
+                                hasBook: preset.hasBook,
+                                hasLaptop: preset.hasLaptop,
+                                hasCamera: preset.hasCamera,
+                                hasCoffee: preset.hasCoffee,
+                              };
+                              setDraftAvatar(next);
+                              controllerRef.current?.setPlayerAvatar(next);
+                            }}
+                            className={`flex items-center justify-between gap-3 text-left rounded-2xl p-2.5 sm:p-3 border transition-all cursor-pointer ${
+                              active
+                                ? 'bg-cyan-400/18 border-cyan-300 shadow-[0_0_16px_rgba(56,189,248,0.28)]'
+                                : 'bg-white/6 border-white/12 hover:bg-white/12'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              {/* Track mini badge */}
+                              <div
+                                className="w-11 h-11 rounded-xl border border-white/25 shrink-0 flex items-center justify-center shadow-inner relative overflow-hidden"
+                                style={{
+                                  background: `linear-gradient(135deg, ${preset.jacketHex}, ${preset.accentHex}55)`,
+                                }}
+                              >
+                                <User className="w-5 h-5 text-white drop-shadow" />
+                                <span
+                                  className="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full border border-white/80"
+                                  style={{ backgroundColor: preset.accentHex }}
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-sm font-extrabold text-white truncate">
+                                  {preset.label}
+                                </div>
+                                <div className="text-xs text-indigo-100/80 truncate">
+                                  {preset.tagline}
+                                </div>
+                              </div>
+                            </div>
+                            <span
+                              className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
+                                active
+                                  ? 'bg-cyan-400 border-cyan-300 text-[#0e1542]'
+                                  : 'border-white/30 bg-white/5 text-transparent'
+                              }`}
+                            >
+                              <Check className="w-3.5 h-3.5 stroke-[3]" />
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-indigo-100">Причёска:</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(
-                      (draftAvatar.gender ?? 'male') === 'male'
-                        ? ([
-                            ['quiff', 'Кроп'],
-                            ['short', 'Полубокс'],
-                            ['long_m', 'Удлинённые'],
-                          ] as [AvatarHairStyle, string][])
-                        : ([
-                            ['bob', 'Каре'],
-                            ['ponytail', 'Хвост'],
-                            ['bun', 'Пучок'],
-                            ['wavy', 'Локоны'],
-                          ] as [AvatarHairStyle, string][])
-                    ).map(([st, label]) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => {
-                          const next = { ...draftAvatar, presetId: 'custom', hairStyle: st };
-                          setDraftAvatar(next);
-                          controllerRef.current?.setPlayerAvatar(next);
-                        }}
-                        className={`px-3 py-1 rounded-xl text-xs font-bold cursor-pointer ${
-                          draftAvatar.hairStyle === st
-                            ? 'bg-cyan-400 text-[#0e1542]'
-                            : 'bg-white/10 text-white/85 hover:bg-white/20'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
+                  {/* Accessories Grid */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-100/90">
+                        Аксессуары и предметы
+                      </span>
+                      <span className="text-[11px] text-indigo-200/75">можно выбрать несколько</span>
+                    </div>
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                      {(
+                        [
+                          { field: 'hasBook', label: 'Книга', Icon: BookOpen },
+                          { field: 'hasLaptop', label: 'Ноутбук', Icon: Laptop },
+                          { field: 'headphones', label: 'Наушники', Icon: Headphones },
+                          { field: 'glasses', label: 'Очки', Icon: Glasses },
+                          { field: 'scarf', label: 'Шарф', Icon: Sparkles },
+                          { field: 'hasCamera', label: 'Камера', Icon: Camera },
+                          { field: 'hasCoffee', label: 'Кофе', Icon: Coffee },
+                        ] as const
+                      ).map(({ field, label, Icon }) => {
+                        const active = Boolean(draftAvatar[field]);
+                        return (
+                          <button
+                            key={field}
+                            type="button"
+                            onClick={() => {
+                              const next = {
+                                ...draftAvatar,
+                                presetId: 'custom',
+                                [field]: !draftAvatar[field],
+                              };
+                              setDraftAvatar(next);
+                              controllerRef.current?.setPlayerAvatar(next);
+                            }}
+                            className={`relative flex flex-col items-center justify-center gap-1.5 rounded-2xl py-2.5 px-2 border transition-all cursor-pointer ${
+                              active
+                                ? 'bg-cyan-400/20 border-cyan-300 text-white shadow-[0_0_12px_rgba(56,189,248,0.25)]'
+                                : 'bg-white/6 border-white/15 text-white/80 hover:bg-white/12'
+                            }`}
+                          >
+                            {active && (
+                              <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-cyan-400 text-[#0e1542] flex items-center justify-center">
+                                <Check className="w-2.5 h-2.5 stroke-[3]" />
+                              </span>
+                            )}
+                            <Icon className={`w-5 h-5 ${active ? 'text-cyan-300' : 'text-indigo-200/80'}`} />
+                            <span className="text-xs font-bold leading-none">{label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {(
-                    [
-                      ['glasses', 'Очки'],
-                      ['headphones', 'Наушники'],
-                      ['scarf', 'Шарф'],
-                      ['hasBook', 'Книга в руке'],
-                      ['hasLaptop', 'Ноутбук'],
-                    ] as const
-                  ).map(([field, label]) => (
-                    <button
-                      key={field}
-                      type="button"
-                      onClick={() => {
-                        const next = {
-                          ...draftAvatar,
-                          presetId: 'custom',
-                          [field]: !draftAvatar[field],
-                        };
-                        setDraftAvatar(next);
-                        controllerRef.current?.setPlayerAvatar(next);
-                      }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                        draftAvatar[field]
-                          ? 'bg-amber-300 text-[#13294b] border-amber-200'
-                          : 'bg-white/8 text-white/85 border-white/20 hover:bg-white/15'
-                      }`}
-                    >
-                      {draftAvatar[field] ? `✓ ${label}` : label}
-                    </button>
-                  ))}
+                  <div className="flex items-center gap-2 text-xs text-indigo-200/80 pt-0.5">
+                    <Info className="w-4 h-4 text-cyan-300 shrink-0" />
+                    <span>Одежда и стиль подбираются автоматически под выбранный трек.</span>
+                  </div>
                 </div>
               </div>
 
@@ -2184,9 +2251,9 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                   onUpdateAvatar?.(draftAvatar);
                   setAvatarModalOpen(false);
                 }}
-                className="w-full min-h-[46px] rounded-2xl bg-gradient-to-r from-[#38bdf8] to-[#6366f1] hover:brightness-110 text-sm sm:text-base font-display font-extrabold text-white shadow-md cursor-pointer"
+                className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-[#e11d48] to-[#f43f5e] hover:brightness-110 text-base font-display font-extrabold text-white shadow-lg cursor-pointer transition-all"
               >
-                Готово · Начать прогулку →
+                Войти в Инфополис →
               </button>
             </div>
           </div>

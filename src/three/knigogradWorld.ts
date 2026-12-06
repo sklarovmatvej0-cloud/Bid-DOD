@@ -572,28 +572,34 @@ function buildCharacter(options: {
 
   const style = options.hairStyle ?? 'quiff';
   if (style === 'quiff') {
-    hairCrown.scale.set(1.01, 1.11, 1.02);
-    const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12), hairMat);
-    backTrim.scale.set(0.95, 0.85, 0.72);
+    hairCrown.scale.set(1.01, 1.07, 1.01);
+    const topWave = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 12), hairMat);
+    topWave.scale.set(1.12, 0.62, 1.08);
+    topWave.position.set(0.015, 0.435, 0.02);
+    topWave.rotation.set(0.12, 0, -0.08);
+    const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.202, 14, 12), hairMat);
+    backTrim.scale.set(0.94, 0.84, 0.72);
     backTrim.position.set(0, 0.23, -0.09);
-    hairGroup.add(backTrim);
+    hairGroup.add(topWave, backTrim);
   } else if (style === 'short') {
-    const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 12), hairMat);
-    backTrim.scale.set(0.98, 0.9, 0.78);
-    backTrim.position.set(0, 0.24, -0.07);
+    hairCrown.scale.set(0.99, 0.98, 0.99);
+    hairCrown.position.set(0, 0.258, -0.015);
+    const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12), hairMat);
+    backTrim.scale.set(0.95, 0.85, 0.74);
+    backTrim.position.set(0, 0.24, -0.08);
     hairGroup.add(backTrim);
   } else if (style === 'long_m') {
-    hairCrown.scale.set(1.03, 1.09, 1.04);
-    const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.215, 14, 12), hairMat);
-    backTrim.scale.set(1.02, 1.05, 0.85);
-    backTrim.position.set(0, 0.21, -0.09);
-    [-0.17, 0.17].forEach((hx) => {
-      const temple = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.12, 6, 8), hairMat);
-      temple.position.set(hx, 0.23, -0.02);
-      temple.rotation.z = hx < 0 ? 0.1 : -0.1;
-      hairGroup.add(temple);
+    hairCrown.scale.set(1.04, 1.08, 1.05);
+    const backFlow = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.19, 8, 12), hairMat);
+    backFlow.scale.set(1.22, 1.0, 0.68);
+    backFlow.position.set(0, 0.165, -0.135);
+    [-0.185, 0.185].forEach((hx) => {
+      const sideLock = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.17, 8, 10), hairMat);
+      sideLock.position.set(hx, 0.195, 0.015);
+      sideLock.rotation.z = hx < 0 ? 0.14 : -0.14;
+      hairGroup.add(sideLock);
     });
-    hairGroup.add(backTrim);
+    hairGroup.add(backFlow);
   } else if (style === 'bob' || style === 'wavy') {
     [-0.175, 0.175].forEach((hx) => {
       const sideLock = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.2, 8, 10), hairMat);

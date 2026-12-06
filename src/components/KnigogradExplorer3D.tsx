@@ -642,14 +642,16 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     }
 
     // Camera state (starts in Walk mode following the character cleanly!)
-    let camYaw = 0.08;
+    // Cinematic intro fly-in camera state (sweeps smoothly from overview down to hero)
+    let camYaw = -0.58;
     let targetCamYaw = 0.08;
-    let camPitch = 0.62;
+    let camPitch = 0.95;
     let targetCamPitch = 0.62;
-    let camDist = 10.6;
+    let camDist = 22.8;
     let targetCamDist = 10.6;
     const targetOrbitCenter = new THREE.Vector3(spawnX, 1.0, spawnZ);
-    const currentOrbitCenter = new THREE.Vector3(spawnX, 1.0, spawnZ);
+    const currentOrbitCenter = new THREE.Vector3(0, 2.2, -1.8);
+    let cameraCinematicTimer = 2.0;
 
     const initHoriz = Math.cos(camPitch) * camDist;
     const initHeight = currentOrbitCenter.y + Math.sin(camPitch) * camDist;
@@ -704,6 +706,7 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
     const switchCameraMode = (mode: CameraMode) => {
       cameraModeRef.current = mode;
       setCameraMode(mode);
+      cameraCinematicTimer = 1.25;
       if (mode === 'walk') {
         targetCamDist = 10.6;
         targetCamPitch = 0.62;
@@ -1103,10 +1106,20 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       const w3T2 = Boolean(sNow.w3[2]?.completed);
       const w3T3 = Boolean(sNow.w3[3]?.completed);
 
-      if (rotKeys.left) targetCamYaw += 1.75 * dt;
-      if (rotKeys.right) targetCamYaw -= 1.75 * dt;
+      if (rotKeys.left) {
+        targetCamYaw += 1.75 * dt;
+        cameraCinematicTimer = 0;
+      }
+      if (rotKeys.right) {
+        targetCamYaw -= 1.75 * dt;
+        cameraCinematicTimer = 0;
+      }
 
-      const orbitLambda = isSoftwareGl ? 14 : 8.5;
+      if (cameraCinematicTimer > 0) {
+        cameraCinematicTimer = Math.max(0, cameraCinematicTimer - dt);
+      }
+      const orbitLambda =
+        cameraCinematicTimer > 0 ? (isSoftwareGl ? 7.5 : 3.4) : isSoftwareGl ? 14 : 8.5;
       camYaw = THREE.MathUtils.damp(camYaw, targetCamYaw, orbitLambda, dt);
       camPitch = THREE.MathUtils.damp(camPitch, targetCamPitch, orbitLambda, dt);
       camDist = THREE.MathUtils.damp(camDist, targetCamDist, orbitLambda, dt);
@@ -1451,7 +1464,8 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
       );
       _desiredLook.copy(currentOrbitCenter);
 
-      const camLambda = isSoftwareGl ? 13 : 8.2;
+      const camLambda =
+        cameraCinematicTimer > 0 ? (isSoftwareGl ? 7.5 : 3.6) : isSoftwareGl ? 13 : 8.2;
       camera.position.x = THREE.MathUtils.damp(camera.position.x, _desiredCamPos.x, camLambda, dt);
       camera.position.y = THREE.MathUtils.damp(camera.position.y, _desiredCamPos.y, camLambda, dt);
       camera.position.z = THREE.MathUtils.damp(camera.position.z, _desiredCamPos.z, camLambda, dt);

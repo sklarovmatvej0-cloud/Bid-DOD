@@ -558,45 +558,32 @@ function buildCharacter(options: {
     headGroup.add(gGroup);
   }
 
-  // Sculpted volumetric hairstyle (multi-part crown + bangs + back locks/ponytail/bun)
+  // Sculpted volumetric hairstyle (clean smooth crown + back locks/ponytail/bun, no forehead bumps)
   const hairGroup = new THREE.Group();
   const hairCrown = new THREE.Mesh(
-    new THREE.SphereGeometry(0.232, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    new THREE.SphereGeometry(0.228, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.56),
     hairMat
   );
-  hairCrown.scale.set(1.01, 1.05, 1.02);
-  hairCrown.position.set(0, 0.265, -0.02);
-  hairCrown.rotation.x = -0.22;
+  hairCrown.scale.set(1.01, 1.05, 1.01);
+  hairCrown.position.set(0, 0.248, -0.005);
+  hairCrown.rotation.x = -0.05;
   hairCrown.castShadow = true;
   hairGroup.add(hairCrown);
 
-  // Smooth single-piece front hairline (no dual side horns)
-  const frontHair = new THREE.Mesh(new THREE.SphereGeometry(0.185, 18, 12), hairMat);
-  frontHair.scale.set(1.12, 0.48, 0.68);
-  frontHair.position.set(0, 0.378, 0.088);
-  frontHair.rotation.x = 0.22;
-  hairGroup.add(frontHair);
-
   const style = options.hairStyle ?? 'quiff';
   if (style === 'quiff') {
-    const crest = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 12), hairMat);
-    crest.scale.set(1.22, 0.52, 0.95);
-    crest.position.set(0, 0.415, 0.055);
-    crest.rotation.x = 0.28;
+    hairCrown.scale.set(1.01, 1.11, 1.02);
     const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12), hairMat);
     backTrim.scale.set(0.95, 0.85, 0.72);
     backTrim.position.set(0, 0.23, -0.09);
-    hairGroup.add(crest, backTrim);
+    hairGroup.add(backTrim);
   } else if (style === 'short') {
     const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 12), hairMat);
     backTrim.scale.set(0.98, 0.9, 0.78);
     backTrim.position.set(0, 0.24, -0.07);
     hairGroup.add(backTrim);
   } else if (style === 'long_m') {
-    const topVol = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), hairMat);
-    topVol.scale.set(1.25, 0.55, 1.05);
-    topVol.position.set(0, 0.405, 0.015);
-    topVol.rotation.x = 0.15;
+    hairCrown.scale.set(1.03, 1.09, 1.04);
     const backTrim = new THREE.Mesh(new THREE.SphereGeometry(0.215, 14, 12), hairMat);
     backTrim.scale.set(1.02, 1.05, 0.85);
     backTrim.position.set(0, 0.21, -0.09);
@@ -606,7 +593,7 @@ function buildCharacter(options: {
       temple.rotation.z = hx < 0 ? 0.1 : -0.1;
       hairGroup.add(temple);
     });
-    hairGroup.add(topVol, backTrim);
+    hairGroup.add(backTrim);
   } else if (style === 'bob' || style === 'wavy') {
     [-0.175, 0.175].forEach((hx) => {
       const sideLock = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.2, 8, 10), hairMat);

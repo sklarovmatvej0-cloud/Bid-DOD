@@ -19,7 +19,6 @@ import {
   Glasses,
   GraduationCap,
   Headphones,
-  Info,
   Laptop,
   Maximize2,
   RotateCcw,
@@ -1952,15 +1951,10 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
         {avatarModalOpen && (
           <div className="absolute inset-0 z-30 bg-[#070f24]/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
             <div className="w-full max-w-3xl rounded-3xl border border-cyan-300/40 bg-[#0b133b]/97 text-white p-4 sm:p-6 shadow-[0_0_48px_rgba(56,189,248,0.32)] space-y-4 animate-card-in max-h-[94%] overflow-y-auto">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-extrabold leading-tight">
-                    Выбери образ будущего специалиста
-                  </h3>
-                  <p className="text-xs sm:text-sm text-indigo-100/80 mt-0.5">
-                    Выбор займёт пару секунд — образ задаёт стиль героя и аксессуары.
-                  </p>
-                </div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-xl sm:text-2xl font-extrabold leading-tight">
+                  Выбери образ будущего специалиста
+                </h3>
                 <button
                   type="button"
                   onClick={() => {
@@ -2236,11 +2230,6 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
                         );
                       })}
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-xs text-indigo-200/80 pt-0.5">
-                    <Info className="w-4 h-4 text-cyan-300 shrink-0" />
-                    <span>Одежда и стиль подбираются автоматически под выбранный трек.</span>
                   </div>
                 </div>
               </div>

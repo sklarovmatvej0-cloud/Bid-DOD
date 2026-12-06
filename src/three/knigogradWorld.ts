@@ -558,15 +558,15 @@ function buildCharacter(options: {
     headGroup.add(gGroup);
   }
 
-  // Sculpted volumetric hairstyle (clean smooth crown + back locks/ponytail/bun, no forehead bumps)
+  // Sculpted volumetric hairstyle (clean smooth crown sitting cleanly above brows/eyes)
   const hairGroup = new THREE.Group();
   const hairCrown = new THREE.Mesh(
-    new THREE.SphereGeometry(0.228, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.56),
+    new THREE.SphereGeometry(0.226, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.44),
     hairMat
   );
-  hairCrown.scale.set(1.01, 1.05, 1.01);
-  hairCrown.position.set(0, 0.248, -0.005);
-  hairCrown.rotation.x = -0.05;
+  hairCrown.scale.set(1.01, 1.04, 1.01);
+  hairCrown.position.set(0, 0.262, -0.012);
+  hairCrown.rotation.x = -0.24;
   hairCrown.castShadow = true;
   hairGroup.add(hairCrown);
 

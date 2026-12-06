@@ -28,7 +28,6 @@ import {
 import { MEDIA } from '../game/assets';
 import {
   DEPARTMENT_PROGRAMS,
-  DEPARTMENT_RESEARCH_HIGHLIGHTS,
   WORKSHOPS,
 } from '../game/knigogradData';
 import { KnigogradSave, ScreenRoute, WorkshopId } from '../game/knigogradTypes';
@@ -143,30 +142,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               </div>;
             })}
           </div>
-          {/* Distinct editorial science section: varied layouts, readable dark-on-light text. */}
-          <section aria-labelledby="bid-research-title" className="bid-academy-research mt-9 overflow-hidden rounded-[28px]">
-            <div className="bid-academy-research-heading px-5 py-7 sm:px-8">
-              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#5eead4]"><FlaskConical className="h-5 w-5" /> НАУКА И ПРАКТИКА</div>
-              <h2 id="bid-research-title" className="mt-3 font-display text-xl font-extrabold sm:text-[28px]">Научная и практическая база кафедры</h2>
-              <p className="mt-2 text-[15px] text-slate-200">Исследования, профессиональные конференции и практическая подготовка.</p>
-            </div>
-            <div className="bid-academy-research-content grid grid-cols-1 gap-4 p-4 sm:p-6 md:grid-cols-2">
-              {DEPARTMENT_RESEARCH_HIGHLIGHTS.map((item, idx) => {
-                const titles=['Лаборатория и база практики','Научная школа кафедры','Всероссийский форум','Конференция молодых учёных'];
-                const researchIcons=[BookOpen,FlaskConical,Award,Users];
-                const Icon=researchIcons[idx] ?? BookOpen;
-                return (
-                  <article key={item} className={`bid-academy-research-item bid-academy-research-item--${idx} relative flex gap-4 rounded-[19px] p-5`}>
-                    <div className="bid-academy-research-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"><Icon className="h-6 w-6" /></div>
-                    <div>
-                      <h3 className="font-display text-[15px] font-extrabold leading-snug">{titles[idx]}</h3>
-                      <p className="mt-3 text-[15px] leading-[1.6]">{item}</p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
         </section>
       </div>
 

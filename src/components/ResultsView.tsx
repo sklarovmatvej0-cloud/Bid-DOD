@@ -335,14 +335,9 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                   <div className="w-11 h-11 rounded-2xl bg-[#c41e2e] text-white flex items-center justify-center shrink-0 shadow-sm">
                     <Gift className="w-5 h-5" />
                   </div>
-                  <div>
-                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#c41e2e]">
-                      Подарки участникам на стенде кафедры БИД
-                    </div>
-                    <h2 className="font-display font-extrabold text-lg sm:text-xl text-[#13294b]">
-                      Твой подарочный набор · БИД БГИИК
-                    </h2>
-                  </div>
+                  <h2 className="font-display font-extrabold text-lg sm:text-xl text-[#13294b]">
+                    Твой подарочный набор · БИД БГИИК
+                  </h2>
                 </div>
 
                 <div className="inline-flex items-center gap-2.5 rounded-2xl bg-[#f0f7ff] border border-[#0284c7]/30 px-4 py-2">

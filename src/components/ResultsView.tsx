@@ -324,9 +324,6 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               bg: '#ecfdf5',
             },
           ];
-          const unlockedGift =
-            [...giftItems].reverse().find((t) => totalBibliks >= t.minBibliks) ?? null;
-          const nextGift = giftItems.find((t) => totalBibliks < t.minBibliks) ?? null;
 
           return (
             <section className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-[#0284c7]/25 shadow-md space-y-4">
@@ -400,22 +397,6 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     </div>
                   );
                 })}
-              </div>
-
-              <div className="rounded-2xl bg-[#13294b] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-                <div className="flex items-center gap-2.5">
-                  <Sparkles className="w-4 h-4 text-[#ffd66b] shrink-0" />
-                  <span>
-                    {unlockedGift
-                      ? 'Покажи этот экран преподавателю или волонтёру на стенде кафедры БИД — памятные подарки получают все участники!'
-                      : 'Выполни хотя бы одно задание в залах «Инфополиса», чтобы открыть подарочный стикерпак, а от 12 Б — весь набор со стикерпаком и брелоком!'}
-                  </span>
-                </div>
-                {nextGift && (
-                  <span className="font-mono-tabular text-xs font-extrabold text-[#ffd66b] whitespace-nowrap">
-                    До брелока: +{nextGift.minBibliks - totalBibliks} Б
-                  </span>
-                )}
               </div>
             </section>
           );

@@ -1611,15 +1611,13 @@ export const KnigogradExplorer3D: React.FC<KnigogradExplorer3DProps> = ({
   }
 
   const selectedDone = isStationDone(selectedStation.workshop, selectedStation.taskIdx);
-  const prizePct = Math.min(100, Math.round((totalBibliks / 30) * 100));
+  const prizePct = Math.min(100, Math.round((totalBibliks / 12) * 100));
   const unlockedPrizeLabel =
-    totalBibliks >= 30
-      ? 'Золотой приз открыт!'
-      : totalBibliks >= 20
-        ? 'Серебряный приз открыт'
-        : totalBibliks >= 10
-          ? 'Бронзовый приз открыт'
-          : `До первого приза: ${10 - totalBibliks} Б`;
+    totalBibliks >= 12
+      ? 'Подарочный набор открыт!'
+      : totalBibliks >= 1
+        ? `Стикерпак открыт · до брелока ${12 - totalBibliks} Б`
+        : 'Выполни 1 задание для подарка';
 
   return (
     <div className="h-full w-full flex flex-col lg:flex-row overflow-hidden bg-[#132642] select-none">

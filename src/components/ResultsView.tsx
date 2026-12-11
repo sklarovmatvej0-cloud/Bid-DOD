@@ -302,37 +302,31 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           </div>
         </section>
 
-        {/* Prize Exchange Booth Card («Заработай библики — обменяй на приз!») */}
+        {/* Real Department Gifts Card («Стикерпак и брелок для участников») */}
         {(() => {
-          const prizeTiers = [
+          const giftItems = [
             {
-              id: 'bronze',
-              minBibliks: 10,
-              label: 'Бронзовый приз',
-              reward: 'Фирменная закладка или наклейка кафедры БИД',
-              accent: '#b45309',
-              bg: '#fefce8',
-            },
-            {
-              id: 'silver',
-              minBibliks: 20,
-              label: 'Серебряный приз',
-              reward: 'Мини-стикерпак или значок «Инфополис БИД»',
+              id: 'stickerpack',
+              minBibliks: 1,
+              badge: 'Всем участникам · от 1 Б',
+              label: 'Фирменный стикерпак «БИД · БГИИК»',
+              reward: 'Большой лист авторских стикеров с маскотом БИДиком и цитатами из игры',
               accent: '#0369a1',
               bg: '#f0f9ff',
             },
             {
-              id: 'gold',
-              minBibliks: 30,
-              label: 'Золотой приз',
-              reward: 'Главный фирменный сувенир кафедры БИД · БГИИК',
+              id: 'keychain',
+              minBibliks: 12,
+              badge: 'Полный набор · от 12 Б',
+              label: 'Брелок «Библиотекарь плохому не научит»',
+              reward: 'Фирменный акриловый брелок кафедры БИД · БГИИК в пару к стикерпаку',
               accent: '#157a4f',
               bg: '#ecfdf5',
             },
           ];
-          const unlockedTier =
-            [...prizeTiers].reverse().find((t) => totalBibliks >= t.minBibliks) ?? null;
-          const nextTier = prizeTiers.find((t) => totalBibliks < t.minBibliks) ?? null;
+          const unlockedGift =
+            [...giftItems].reverse().find((t) => totalBibliks >= t.minBibliks) ?? null;
+          const nextGift = giftItems.find((t) => totalBibliks < t.minBibliks) ?? null;
 
           return (
             <section className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-[#0284c7]/25 shadow-md space-y-4">
@@ -343,10 +337,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                   </div>
                   <div>
                     <div className="text-xs font-extrabold uppercase tracking-wider text-[#c41e2e]">
-                      Обмен библиков на стенде кафедры БИД
+                      Подарки участникам на стенде кафедры БИД
                     </div>
                     <h2 className="font-display font-extrabold text-lg sm:text-xl text-[#13294b]">
-                      Твой купон на приз
+                      Твой подарочный набор · БИД БГИИК
                     </h2>
                   </div>
                 </div>
@@ -357,52 +351,56 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     {totalBibliks} / 36 Б
                   </span>
                   <span className="text-xs font-bold text-[#135c75]">
-                    {unlockedTier
-                      ? `· ${unlockedTier.label} открыт!`
-                      : `· до первого приза ещё ${10 - totalBibliks} Б`}
+                    {totalBibliks >= 12
+                      ? '· Полный набор открыт!'
+                      : totalBibliks >= 1
+                        ? '· Стикерпак открыт!'
+                        : '· Выполни 1 задание для подарка'}
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                {prizeTiers.map((tier) => {
-                  const unlocked = totalBibliks >= tier.minBibliks;
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {giftItems.map((gift) => {
+                  const unlocked = totalBibliks >= gift.minBibliks;
                   return (
                     <div
-                      key={tier.id}
-                      className={`rounded-2xl p-4 border-2 flex flex-col justify-between gap-2 transition-all ${
+                      key={gift.id}
+                      className={`rounded-2xl p-4 sm:p-5 border-2 flex flex-col justify-between gap-2.5 transition-all ${
                         unlocked
                           ? 'border-[#16a34a]/45 shadow-xs'
-                          : 'bg-[#f6f8fc] border-dashed border-[#13294b]/15 opacity-80'
+                          : 'bg-[#f6f8fc] border-dashed border-[#13294b]/15 opacity-85'
                       }`}
-                      style={unlocked ? { backgroundColor: tier.bg } : undefined}
+                      style={unlocked ? { backgroundColor: gift.bg } : undefined}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
-                          className="font-display font-extrabold text-sm"
-                          style={{ color: unlocked ? tier.accent : '#13294b' }}
+                          className="font-display font-extrabold text-sm sm:text-base"
+                          style={{ color: unlocked ? gift.accent : '#13294b' }}
                         >
-                          {tier.label}
+                          {gift.label}
                         </span>
                         <span
-                          className={`font-mono-tabular text-xs font-extrabold px-2 py-0.5 rounded-lg ${
+                          className={`font-mono-tabular text-xs font-extrabold px-2.5 py-0.5 rounded-lg shrink-0 ${
                             unlocked
                               ? 'bg-[#157a4f] text-white'
                               : 'bg-white text-[#13294b]/70 border border-[#13294b]/10'
                           }`}
                         >
-                          от {tier.minBibliks} Б
+                          {gift.badge}
                         </span>
                       </div>
-                      <p className="text-xs text-[#13294b]/85 leading-snug">{tier.reward}</p>
+                      <p className="text-xs sm:text-sm text-[#13294b]/85 leading-relaxed">
+                        {gift.reward}
+                      </p>
                       <div
-                        className={`text-[11px] font-extrabold ${
-                          unlocked ? 'text-[#157a4f]' : 'text-[#13294b]/55'
+                        className={`text-xs font-extrabold ${
+                          unlocked ? 'text-[#157a4f]' : 'text-[#13294b]/60'
                         }`}
                       >
                         {unlocked
-                          ? '✓ Доступно к получению'
-                          : `Не хватает ${tier.minBibliks - totalBibliks} Б`}
+                          ? '✓ Готово к получению на стенде кафедры'
+                          : `Осталось набрать ${gift.minBibliks - totalBibliks} Б`}
                       </div>
                     </div>
                   );
@@ -413,14 +411,14 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 <div className="flex items-center gap-2.5">
                   <Sparkles className="w-4 h-4 text-[#ffd66b] shrink-0" />
                   <span>
-                    {unlockedTier
-                      ? 'Покажи этот экран преподавателю или волонтёру кафедры БИД, чтобы обменять библики на приз!'
-                      : 'Выполни несколько заданий и набери от 10 библиков, чтобы получить первый приз на стенде кафедры!'}
+                    {unlockedGift
+                      ? 'Покажи этот экран преподавателю или волонтёру на стенде кафедры БИД — памятные подарки получают все участники!'
+                      : 'Выполни хотя бы одно задание в залах «Инфополиса», чтобы открыть подарочный стикерпак, а от 12 Б — весь набор со стикерпаком и брелоком!'}
                   </span>
                 </div>
-                {nextTier && (
+                {nextGift && (
                   <span className="font-mono-tabular text-xs font-extrabold text-[#ffd66b] whitespace-nowrap">
-                    До «{nextTier.label}»: +{nextTier.minBibliks - totalBibliks} Б
+                    До брелока: +{nextGift.minBibliks - totalBibliks} Б
                   </span>
                 )}
               </div>
